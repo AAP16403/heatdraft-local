@@ -1,0 +1,707 @@
+{
+  "metric_definition": {
+    "error": "predicted rejection minus measured rejection, percentage points",
+    "mae": "mean absolute error in rejection percentage points",
+    "bias": "mean signed error; positive means overprediction"
+  },
+  "dataset_summary": [
+    {
+      "category": "Nature main set",
+      "n": 1501,
+      "mae": 13.918,
+      "rmse": 23.869,
+      "bias": 4.315,
+      "r2": 0.212,
+      "within_20_pct": 78.0
+    },
+    {
+      "category": "Radjenović/WATRES external",
+      "n": 16,
+      "mae": 15.166,
+      "rmse": 22.284,
+      "bias": 1.274,
+      "r2": -0.216,
+      "within_20_pct": 75.0
+    }
+  ],
+  "main_rejection_bands": [
+    {
+      "category": "0–20%",
+      "n": 107,
+      "mae": 38.439,
+      "rmse": 50.58,
+      "bias": 37.43,
+      "r2": -74.319,
+      "within_20_pct": 44.9
+    },
+    {
+      "category": "20–40%",
+      "n": 99,
+      "mae": 35.534,
+      "rmse": 43.018,
+      "bias": 29.875,
+      "r2": -49.189,
+      "within_20_pct": 36.4
+    },
+    {
+      "category": "40–60%",
+      "n": 115,
+      "mae": 25.947,
+      "rmse": 30.498,
+      "bias": 16.448,
+      "r2": -30.368,
+      "within_20_pct": 40.0
+    },
+    {
+      "category": "60–80%",
+      "n": 202,
+      "mae": 20.476,
+      "rmse": 25.059,
+      "bias": 4.859,
+      "r2": -20.65,
+      "within_20_pct": 53.0
+    },
+    {
+      "category": "80–100%",
+      "n": 978,
+      "mae": 6.278,
+      "rmse": 12.967,
+      "bias": -3.434,
+      "r2": -4.938,
+      "within_20_pct": 95.5
+    }
+  ],
+  "main_charge_classes": [
+    {
+      "category": "neutral",
+      "n": 749,
+      "mae": 16.489,
+      "rmse": 26.438,
+      "bias": 1.63,
+      "r2": 0.223,
+      "within_20_pct": 72.8
+    },
+    {
+      "category": "negative",
+      "n": 581,
+      "mae": 12.304,
+      "rmse": 22.517,
+      "bias": 8.152,
+      "r2": -0.014,
+      "within_20_pct": 82.3
+    },
+    {
+      "category": "positive",
+      "n": 171,
+      "mae": 8.141,
+      "rmse": 14.729,
+      "bias": 3.039,
+      "r2": 0.443,
+      "within_20_pct": 86.5
+    }
+  ],
+  "main_solute_size_bands": [
+    {
+      "category": "0.30–0.35 nm",
+      "n": 169,
+      "mae": 20.401,
+      "rmse": 30.163,
+      "bias": 2.253,
+      "r2": 0.143,
+      "within_20_pct": 69.2
+    },
+    {
+      "category": "0.35–0.45 nm",
+      "n": 767,
+      "mae": 16.622,
+      "rmse": 27.002,
+      "bias": 5.605,
+      "r2": 0.008,
+      "within_20_pct": 72.8
+    },
+    {
+      "category": "<0.30 nm",
+      "n": 43,
+      "mae": 16.438,
+      "rmse": 25.256,
+      "bias": -1.558,
+      "r2": 0.284,
+      "within_20_pct": 72.1
+    },
+    {
+      "category": "≥0.45 nm",
+      "n": 522,
+      "mae": 7.639,
+      "rmse": 14.829,
+      "bias": 3.571,
+      "r2": 0.216,
+      "within_20_pct": 89.1
+    }
+  ],
+  "main_pore_bands": [
+    {
+      "category": "0.25–0.30 nm",
+      "n": 96,
+      "mae": 21.558,
+      "rmse": 31.016,
+      "bias": 8.571,
+      "r2": -0.259,
+      "within_20_pct": 62.5
+    },
+    {
+      "category": "0.30–0.40 nm",
+      "n": 246,
+      "mae": 17.767,
+      "rmse": 30.556,
+      "bias": 0.784,
+      "r2": 0.03,
+      "within_20_pct": 72.4
+    },
+    {
+      "category": "≥0.40 nm",
+      "n": 482,
+      "mae": 17.24,
+      "rmse": 26.796,
+      "bias": 6.132,
+      "r2": 0.143,
+      "within_20_pct": 70.1
+    },
+    {
+      "category": "<0.25 nm",
+      "n": 677,
+      "mae": 9.071,
+      "rmse": 16.624,
+      "bias": 3.701,
+      "r2": 0.25,
+      "within_20_pct": 87.9
+    }
+  ],
+  "main_membrane_types": [
+    {
+      "category": "NF",
+      "n": 910,
+      "mae": 16.155,
+      "rmse": 26.417,
+      "bias": 5.248,
+      "r2": 0.155,
+      "within_20_pct": 72.6
+    },
+    {
+      "category": "RO",
+      "n": 591,
+      "mae": 10.473,
+      "rmse": 19.301,
+      "bias": 2.879,
+      "r2": 0.174,
+      "within_20_pct": 86.3
+    }
+  ],
+  "main_membranes": [
+    {
+      "category": "DK",
+      "n": 13,
+      "mae": 50.377,
+      "rmse": 62.567,
+      "bias": -50.141,
+      "r2": -31.037,
+      "within_20_pct": 30.8
+    },
+    {
+      "category": "NF70",
+      "n": 16,
+      "mae": 48.012,
+      "rmse": 51.747,
+      "bias": -31.665,
+      "r2": -5.277,
+      "within_20_pct": 0.0
+    },
+    {
+      "category": "TS80",
+      "n": 71,
+      "mae": 26.717,
+      "rmse": 38.687,
+      "bias": 12.864,
+      "r2": -0.419,
+      "within_20_pct": 54.9
+    },
+    {
+      "category": "XLE440",
+      "n": 14,
+      "mae": 26.272,
+      "rmse": 38.224,
+      "bias": 8.565,
+      "r2": -0.48,
+      "within_20_pct": 64.3
+    },
+    {
+      "category": "UTC60",
+      "n": 38,
+      "mae": 24.626,
+      "rmse": 33.877,
+      "bias": 21.162,
+      "r2": -0.49,
+      "within_20_pct": 55.3
+    },
+    {
+      "category": "ES20",
+      "n": 10,
+      "mae": 22.541,
+      "rmse": 30.992,
+      "bias": -11.648,
+      "r2": -1.669,
+      "within_20_pct": 60.0
+    },
+    {
+      "category": "TFC-SR2",
+      "n": 18,
+      "mae": 20.625,
+      "rmse": 25.413,
+      "bias": 16.514,
+      "r2": -1.684,
+      "within_20_pct": 55.6
+    },
+    {
+      "category": "LE440",
+      "n": 39,
+      "mae": 20.471,
+      "rmse": 29.82,
+      "bias": 12.226,
+      "r2": -0.233,
+      "within_20_pct": 76.9
+    },
+    {
+      "category": "NE90",
+      "n": 10,
+      "mae": 18.08,
+      "rmse": 27.034,
+      "bias": -14.695,
+      "r2": -0.027,
+      "within_20_pct": 70.0
+    },
+    {
+      "category": "NF270",
+      "n": 277,
+      "mae": 17.746,
+      "rmse": 27.653,
+      "bias": 7.956,
+      "r2": 0.084,
+      "within_20_pct": 70.8
+    },
+    {
+      "category": "Desal5DL",
+      "n": 18,
+      "mae": 17.693,
+      "rmse": 29.093,
+      "bias": 9.99,
+      "r2": -0.004,
+      "within_20_pct": 72.2
+    },
+    {
+      "category": "Desal51HL",
+      "n": 18,
+      "mae": 17.681,
+      "rmse": 28.552,
+      "bias": -5.53,
+      "r2": 0.398,
+      "within_20_pct": 66.7
+    },
+    {
+      "category": "SB50",
+      "n": 11,
+      "mae": 16.261,
+      "rmse": 23.54,
+      "bias": -1.268,
+      "r2": -1.261,
+      "within_20_pct": 63.6
+    },
+    {
+      "category": "NF200",
+      "n": 69,
+      "mae": 14.254,
+      "rmse": 23.737,
+      "bias": 9.018,
+      "r2": 0.234,
+      "within_20_pct": 78.3
+    },
+    {
+      "category": "NTR7450",
+      "n": 40,
+      "mae": 13.723,
+      "rmse": 24.62,
+      "bias": 3.507,
+      "r2": 0.578,
+      "within_20_pct": 77.5
+    },
+    {
+      "category": "UTC70",
+      "n": 27,
+      "mae": 13.459,
+      "rmse": 25.482,
+      "bias": 7.319,
+      "r2": 0.186,
+      "within_20_pct": 85.2
+    },
+    {
+      "category": "SW30XLE",
+      "n": 31,
+      "mae": 12.121,
+      "rmse": 21.145,
+      "bias": -11.37,
+      "r2": -0.909,
+      "within_20_pct": 90.3
+    },
+    {
+      "category": "NF",
+      "n": 41,
+      "mae": 10.701,
+      "rmse": 16.325,
+      "bias": 5.925,
+      "r2": 0.314,
+      "within_20_pct": 82.9
+    },
+    {
+      "category": "NF90",
+      "n": 264,
+      "mae": 9.188,
+      "rmse": 16.282,
+      "bias": 5.118,
+      "r2": 0.352,
+      "within_20_pct": 85.2
+    },
+    {
+      "category": "X20",
+      "n": 20,
+      "mae": 8.533,
+      "rmse": 23.238,
+      "bias": -7.413,
+      "r2": -155.758,
+      "within_20_pct": 90.0
+    },
+    {
+      "category": "XLE",
+      "n": 154,
+      "mae": 7.205,
+      "rmse": 11.444,
+      "bias": 2.314,
+      "r2": 0.279,
+      "within_20_pct": 89.6
+    },
+    {
+      "category": "HL",
+      "n": 39,
+      "mae": 6.856,
+      "rmse": 9.727,
+      "bias": 2.565,
+      "r2": 0.599,
+      "within_20_pct": 94.9
+    },
+    {
+      "category": "CPA3",
+      "n": 28,
+      "mae": 5.901,
+      "rmse": 7.643,
+      "bias": 5.505,
+      "r2": -0.7,
+      "within_20_pct": 100.0
+    },
+    {
+      "category": "BW30",
+      "n": 51,
+      "mae": 4.616,
+      "rmse": 7.078,
+      "bias": 0.643,
+      "r2": 0.022,
+      "within_20_pct": 96.1
+    },
+    {
+      "category": "ESPA1",
+      "n": 30,
+      "mae": 3.291,
+      "rmse": 3.944,
+      "bias": -2.658,
+      "r2": -2.101,
+      "within_20_pct": 100.0
+    },
+    {
+      "category": "LFC1",
+      "n": 35,
+      "mae": 2.291,
+      "rmse": 2.504,
+      "bias": -2.291,
+      "r2": -21.676,
+      "within_20_pct": 100.0
+    },
+    {
+      "category": "SWC1",
+      "n": 28,
+      "mae": 1.858,
+      "rmse": 1.99,
+      "bias": -1.858,
+      "r2": -5.998,
+      "within_20_pct": 100.0
+    }
+  ],
+  "external_membranes": [
+    {
+      "category": "NF90",
+      "n": 12,
+      "mae": 17.62,
+      "rmse": 25.092,
+      "bias": 1.315,
+      "r2": -0.321,
+      "within_20_pct": 66.7
+    },
+    {
+      "category": "BW30-RO",
+      "n": 4,
+      "mae": 7.805,
+      "rmse": 9.879,
+      "bias": 1.151,
+      "r2": 0.197,
+      "within_20_pct": 100.0
+    }
+  ],
+  "external_rejection_bands": [
+    {
+      "category": "20–40%",
+      "n": 1,
+      "mae": 60.791,
+      "rmse": 60.791,
+      "bias": 60.791,
+      "r2": null,
+      "within_20_pct": 0.0
+    },
+    {
+      "category": "60–80%",
+      "n": 2,
+      "mae": 25.897,
+      "rmse": 27.1,
+      "bias": 25.897,
+      "r2": -16.118,
+      "within_20_pct": 50.0
+    },
+    {
+      "category": "40–60%",
+      "n": 1,
+      "mae": 11.629,
+      "rmse": 11.629,
+      "bias": -11.629,
+      "r2": null,
+      "within_20_pct": 100.0
+    },
+    {
+      "category": "80–100%",
+      "n": 12,
+      "mae": 9.871,
+      "rmse": 14.849,
+      "bias": -6.714,
+      "r2": -12.139,
+      "within_20_pct": 83.3
+    }
+  ],
+  "worst_main_rows": [
+    {
+      "dataset": "Nature main set",
+      "name": "Carbadox",
+      "membrane": "TS80",
+      "actual": 1.7,
+      "predicted": 96.3,
+      "error": 94.6,
+      "absolute_error": 94.6,
+      "failure": "overprediction"
+    },
+    {
+      "dataset": "Nature main set",
+      "name": "Linuron",
+      "membrane": "DK",
+      "actual": 93.6,
+      "predicted": 0.5,
+      "error": -93.1,
+      "absolute_error": 93.1,
+      "failure": "underprediction"
+    },
+    {
+      "dataset": "Nature main set",
+      "name": "Benzoic acid",
+      "membrane": "NTR7450",
+      "actual": 2.6,
+      "predicted": 93.3,
+      "error": 90.7,
+      "absolute_error": 90.7,
+      "failure": "overprediction"
+    },
+    {
+      "dataset": "Nature main set",
+      "name": "Chlortoluron",
+      "membrane": "DK",
+      "actual": 90.2,
+      "predicted": 0.1,
+      "error": -90.0,
+      "absolute_error": 90.0,
+      "failure": "underprediction"
+    },
+    {
+      "dataset": "Nature main set",
+      "name": "Bromoform",
+      "membrane": "NF90",
+      "actual": 0.8,
+      "predicted": 87.7,
+      "error": 86.9,
+      "absolute_error": 86.9,
+      "failure": "overprediction"
+    },
+    {
+      "dataset": "Nature main set",
+      "name": "Benzoic acid",
+      "membrane": "UTC20",
+      "actual": 6.5,
+      "predicted": 93.3,
+      "error": 86.8,
+      "absolute_error": 86.8,
+      "failure": "overprediction"
+    },
+    {
+      "dataset": "Nature main set",
+      "name": "Carbamazepine",
+      "membrane": "TS80",
+      "actual": 8.9,
+      "predicted": 94.8,
+      "error": 85.9,
+      "absolute_error": 85.9,
+      "failure": "overprediction"
+    },
+    {
+      "dataset": "Nature main set",
+      "name": "Diuron",
+      "membrane": "DK",
+      "actual": 86.0,
+      "predicted": 0.2,
+      "error": -85.8,
+      "absolute_error": 85.8,
+      "failure": "underprediction"
+    },
+    {
+      "dataset": "Nature main set",
+      "name": "Bromoform",
+      "membrane": "LE440",
+      "actual": 6.2,
+      "predicted": 91.7,
+      "error": 85.5,
+      "absolute_error": 85.5,
+      "failure": "overprediction"
+    },
+    {
+      "dataset": "Nature main set",
+      "name": "Chlortoluron",
+      "membrane": "DK",
+      "actual": 85.7,
+      "predicted": 1.0,
+      "error": -84.8,
+      "absolute_error": 84.8,
+      "failure": "underprediction"
+    }
+  ],
+  "worst_external_rows": [
+    {
+      "dataset": "Radjenović/WATRES external",
+      "name": "Mefenamic acid",
+      "membrane": "NF90",
+      "actual": 32.0,
+      "predicted": 92.8,
+      "error": 60.8,
+      "absolute_error": 60.8,
+      "failure": "overprediction"
+    },
+    {
+      "dataset": "Radjenović/WATRES external",
+      "name": "Carbamazepine",
+      "membrane": "NF90",
+      "actual": 98.0,
+      "predicted": 60.0,
+      "error": -38.0,
+      "absolute_error": 38.0,
+      "failure": "underprediction"
+    },
+    {
+      "dataset": "Radjenović/WATRES external",
+      "name": "Gemfibrozil",
+      "membrane": "NF90",
+      "actual": 60.0,
+      "predicted": 93.9,
+      "error": 33.9,
+      "absolute_error": 33.9,
+      "failure": "overprediction"
+    },
+    {
+      "dataset": "Radjenović/WATRES external",
+      "name": "Propyphenazone",
+      "membrane": "NF90",
+      "actual": 97.0,
+      "predicted": 68.7,
+      "error": -28.3,
+      "absolute_error": 28.3,
+      "failure": "underprediction"
+    },
+    {
+      "dataset": "Radjenović/WATRES external",
+      "name": "Acetaminophen",
+      "membrane": "BW30-RO",
+      "actual": 73.1,
+      "predicted": 91.0,
+      "error": 17.9,
+      "absolute_error": 17.9,
+      "failure": "overprediction"
+    },
+    {
+      "dataset": "Radjenović/WATRES external",
+      "name": "Glibenclamide",
+      "membrane": "NF90",
+      "actual": 85.0,
+      "predicted": 97.4,
+      "error": 12.4,
+      "absolute_error": 12.4,
+      "failure": "overprediction"
+    },
+    {
+      "dataset": "Radjenović/WATRES external",
+      "name": "Acetaminophen",
+      "membrane": "NF90",
+      "actual": 44.8,
+      "predicted": 33.2,
+      "error": -11.6,
+      "absolute_error": 11.6,
+      "failure": "underprediction"
+    },
+    {
+      "dataset": "Radjenović/WATRES external",
+      "name": "Hydrochlorothiazide",
+      "membrane": "NF90",
+      "actual": 90.0,
+      "predicted": 78.5,
+      "error": -11.5,
+      "absolute_error": 11.5,
+      "failure": "underprediction"
+    },
+    {
+      "dataset": "Radjenović/WATRES external",
+      "name": "Carbamazepine",
+      "membrane": "BW30-RO",
+      "actual": 99.0,
+      "predicted": 93.0,
+      "error": -6.0,
+      "absolute_error": 6.0,
+      "failure": "underprediction"
+    },
+    {
+      "dataset": "Radjenović/WATRES external",
+      "name": "Sulfamethoxazole",
+      "membrane": "BW30-RO",
+      "actual": 100.0,
+      "predicted": 94.5,
+      "error": -5.5,
+      "absolute_error": 5.5,
+      "failure": "underprediction"
+    }
+  ],
+  "combined_row_count": 1517
+}

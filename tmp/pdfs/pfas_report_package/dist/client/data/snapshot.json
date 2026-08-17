@@ -1,0 +1,492 @@
+{
+  "version": 1,
+  "generatedAt": "2026-07-28T12:30:00Z",
+  "status": "ready",
+  "datasets": {
+    "headline": [
+      {
+        "pfas_hybrid_mae": 10.5766,
+        "pfas_physics_mae": 10.7031,
+        "pfas_mae_change": -0.1265,
+        "unseen_hybrid_mae": 11.8339,
+        "unseen_physics_mae": 12.3961,
+        "unseen_mae_change": -0.5622,
+        "within20_hybrid": 0.8576,
+        "within20_physics": 0.8419,
+        "within20_change": 0.0157,
+        "ro_hybrid_mae": 2.9597,
+        "nf_hybrid_mae": 11.2035
+      }
+    ],
+    "validation_sets": [
+      {
+        "evaluation_set": "Molecule held-out",
+        "model": "Physics",
+        "mae": 17.953,
+        "rmse": 28.1585,
+        "n": 205,
+        "scope": "39 held-out molecules"
+      },
+      {
+        "evaluation_set": "Molecule held-out",
+        "model": "Hybrid",
+        "mae": 16.0072,
+        "rmse": 24.7977,
+        "n": 205,
+        "scope": "39 held-out molecules"
+      },
+      {
+        "evaluation_set": "WATRES external",
+        "model": "Physics",
+        "mae": 15.1663,
+        "rmse": 22.2845,
+        "n": 16,
+        "scope": "Small literature benchmark; 5 molecules overlap training"
+      },
+      {
+        "evaluation_set": "WATRES external",
+        "model": "Hybrid",
+        "mae": 14.4948,
+        "rmse": 21.6291,
+        "n": 16,
+        "scope": "Small literature benchmark; 5 molecules overlap training"
+      },
+      {
+        "evaluation_set": "PFAS all",
+        "model": "Physics",
+        "mae": 10.7031,
+        "rmse": 17.9193,
+        "n": 2170,
+        "scope": "All scoreable uncensored RO/NF observations"
+      },
+      {
+        "evaluation_set": "PFAS all",
+        "model": "Hybrid",
+        "mae": 10.5766,
+        "rmse": 17.0306,
+        "n": 2170,
+        "scope": "All scoreable uncensored RO/NF observations"
+      },
+      {
+        "evaluation_set": "PFAS unseen",
+        "model": "Physics",
+        "mae": 12.3961,
+        "rmse": 19.553,
+        "n": 933,
+        "scope": "Canonical molecule absent from training"
+      },
+      {
+        "evaluation_set": "PFAS unseen",
+        "model": "Hybrid",
+        "mae": 11.8339,
+        "rmse": 18.2404,
+        "n": 933,
+        "scope": "Canonical molecule absent from training"
+      },
+      {
+        "evaluation_set": "PFAS complete",
+        "model": "Physics",
+        "mae": 10.3367,
+        "rmse": 17.3334,
+        "n": 1423,
+        "scope": "Complete operating conditions"
+      },
+      {
+        "evaluation_set": "PFAS complete",
+        "model": "Hybrid",
+        "mae": 9.9178,
+        "rmse": 16.4085,
+        "n": 1423,
+        "scope": "Complete operating conditions"
+      }
+    ],
+    "rejection_bands": [
+      {
+        "observed_band": "0–20",
+        "model": "Physics",
+        "mae": 80.5659,
+        "n": 6,
+        "hybrid_bias": 76.3761
+      },
+      {
+        "observed_band": "0–20",
+        "model": "Hybrid",
+        "mae": 76.3761,
+        "n": 6,
+        "hybrid_bias": 76.3761
+      },
+      {
+        "observed_band": "20–40",
+        "model": "Physics",
+        "mae": 61.1626,
+        "n": 25,
+        "hybrid_bias": 58.1515
+      },
+      {
+        "observed_band": "20–40",
+        "model": "Hybrid",
+        "mae": 58.1515,
+        "n": 25,
+        "hybrid_bias": 58.1515
+      },
+      {
+        "observed_band": "40–60",
+        "model": "Physics",
+        "mae": 38.2576,
+        "n": 85,
+        "hybrid_bias": 29.7656
+      },
+      {
+        "observed_band": "40–60",
+        "model": "Hybrid",
+        "mae": 34.9167,
+        "n": 85,
+        "hybrid_bias": 29.7656
+      },
+      {
+        "observed_band": "60–80",
+        "model": "Physics",
+        "mae": 22.1908,
+        "n": 239,
+        "hybrid_bias": 9.6795
+      },
+      {
+        "observed_band": "60–80",
+        "model": "Hybrid",
+        "mae": 17.5357,
+        "n": 239,
+        "hybrid_bias": 9.6795
+      },
+      {
+        "observed_band": "80–100",
+        "model": "Physics",
+        "mae": 6.974,
+        "n": 1815,
+        "hybrid_bias": -5.0992
+      },
+      {
+        "observed_band": "80–100",
+        "model": "Hybrid",
+        "mae": 7.6476,
+        "n": 1815,
+        "hybrid_bias": -5.0992
+      }
+    ],
+    "pfas_classes": [
+      {
+        "pfas_class": "PFECA",
+        "model": "Physics",
+        "mae": 16.2206,
+        "n": 103,
+        "hybrid_bias": -8.4052
+      },
+      {
+        "pfas_class": "PFECA",
+        "model": "Hybrid",
+        "mae": 14.4642,
+        "n": 103,
+        "hybrid_bias": -8.4052
+      },
+      {
+        "pfas_class": "FASA",
+        "model": "Physics",
+        "mae": 11.9977,
+        "n": 31,
+        "hybrid_bias": -1.8691
+      },
+      {
+        "pfas_class": "FASA",
+        "model": "Hybrid",
+        "mae": 12.7769,
+        "n": 31,
+        "hybrid_bias": -1.8691
+      },
+      {
+        "pfas_class": "PFCA",
+        "model": "Physics",
+        "mae": 12.3539,
+        "n": 1009,
+        "hybrid_bias": -2.4181
+      },
+      {
+        "pfas_class": "PFCA",
+        "model": "Hybrid",
+        "mae": 11.9757,
+        "n": 1009,
+        "hybrid_bias": -2.4181
+      },
+      {
+        "pfas_class": "FTSA",
+        "model": "Physics",
+        "mae": 11.1644,
+        "n": 61,
+        "hybrid_bias": -5.8492
+      },
+      {
+        "pfas_class": "FTSA",
+        "model": "Hybrid",
+        "mae": 11.2559,
+        "n": 61,
+        "hybrid_bias": -5.8492
+      },
+      {
+        "pfas_class": "PFSA",
+        "model": "Physics",
+        "mae": 8.339,
+        "n": 957,
+        "hybrid_bias": 1.3163
+      },
+      {
+        "pfas_class": "PFSA",
+        "model": "Hybrid",
+        "mae": 8.6105,
+        "n": 957,
+        "hybrid_bias": 1.3163
+      },
+      {
+        "pfas_class": "Precursor",
+        "model": "Physics",
+        "mae": 6.2791,
+        "n": 9,
+        "hybrid_bias": -4.3278
+      },
+      {
+        "pfas_class": "Precursor",
+        "model": "Hybrid",
+        "mae": 6.1174,
+        "n": 9,
+        "hybrid_bias": -4.3278
+      }
+    ],
+    "dataset_quality": [
+      {
+        "order": 1,
+        "measure": "Workbook rows",
+        "value": 2517,
+        "interpretation": "164 more than the 2,353 stated in the paper"
+      },
+      {
+        "order": 2,
+        "measure": "Exact duplicate rows",
+        "value": 4,
+        "interpretation": "Removed before scoring"
+      },
+      {
+        "order": 3,
+        "measure": "Unique references",
+        "value": 62,
+        "interpretation": "Heterogeneous study protocols"
+      },
+      {
+        "order": 4,
+        "measure": "Unique PFAS labels",
+        "value": 37,
+        "interpretation": "Two proprietary labels unresolved"
+      },
+      {
+        "order": 5,
+        "measure": "Unresolved identifier rows",
+        "value": 34,
+        "interpretation": "Excluded because structures could not be resolved"
+      },
+      {
+        "order": 6,
+        "measure": "UF rows",
+        "value": 28,
+        "interpretation": "Excluded; benchmark scope is RO/NF"
+      },
+      {
+        "order": 7,
+        "measure": "Eligible RO/NF rows",
+        "value": 2449,
+        "interpretation": "Includes 279 scoreable right-censored rows"
+      },
+      {
+        "order": 8,
+        "measure": "Uncensored scored rows",
+        "value": 2170,
+        "interpretation": "Primary point-error cohort"
+      },
+      {
+        "order": 9,
+        "measure": "Complete-condition uncensored rows",
+        "value": 1423,
+        "interpretation": "65.6% of primary cohort"
+      },
+      {
+        "order": 10,
+        "measure": "Unseen-molecule uncensored rows",
+        "value": 933,
+        "interpretation": "43.0% of primary cohort"
+      },
+      {
+        "order": 11,
+        "measure": "Feed concentration clipped",
+        "value": 505,
+        "interpretation": "Input below training minimum; extrapolation safeguard activated"
+      },
+      {
+        "order": 12,
+        "measure": "Canonical structures overlapping training",
+        "value": 6,
+        "interpretation": "External set is not entirely chemistry-disjoint"
+      }
+    ],
+    "study_extremes": [
+      {
+        "performance_group": "Highest error",
+        "reference": "Hang, 2015",
+        "n": 34,
+        "physics_mae": 41.5168,
+        "hybrid_mae": 41.5472,
+        "mae_change": 0.0304
+      },
+      {
+        "performance_group": "Highest error",
+        "reference": "Zeng, 2017",
+        "n": 43,
+        "physics_mae": 33.2347,
+        "hybrid_mae": 34.6975,
+        "mae_change": 1.4628
+      },
+      {
+        "performance_group": "Highest error",
+        "reference": "H. Hara-Yamamura, 2022",
+        "n": 10,
+        "physics_mae": 34.9662,
+        "hybrid_mae": 31.9922,
+        "mae_change": -2.974
+      },
+      {
+        "performance_group": "Highest error",
+        "reference": "Li et al, 2021",
+        "n": 23,
+        "physics_mae": 32.4604,
+        "hybrid_mae": 30.6928,
+        "mae_change": -1.7676
+      },
+      {
+        "performance_group": "Highest error",
+        "reference": "Toure, 2019",
+        "n": 6,
+        "physics_mae": 24.9005,
+        "hybrid_mae": 25.7249,
+        "mae_change": 0.8244
+      },
+      {
+        "performance_group": "Highest error",
+        "reference": "Wang et al, 2018",
+        "n": 26,
+        "physics_mae": 26.4068,
+        "hybrid_mae": 24.8979,
+        "mae_change": -1.5089
+      },
+      {
+        "performance_group": "Highest error",
+        "reference": "Zhang, 2024",
+        "n": 33,
+        "physics_mae": 26.5914,
+        "hybrid_mae": 23.6348,
+        "mae_change": -2.9566
+      },
+      {
+        "performance_group": "Highest error",
+        "reference": "Yu, 2016",
+        "n": 16,
+        "physics_mae": 22.0831,
+        "hybrid_mae": 21.2591,
+        "mae_change": -0.824
+      },
+      {
+        "performance_group": "Lowest error",
+        "reference": "Zhao, 2020",
+        "n": 31,
+        "physics_mae": 1.7074,
+        "hybrid_mae": 2.3631,
+        "mae_change": 0.6557
+      },
+      {
+        "performance_group": "Lowest error",
+        "reference": "Zhao, 2018",
+        "n": 25,
+        "physics_mae": 1.707,
+        "hybrid_mae": 1.7958,
+        "mae_change": 0.0888
+      },
+      {
+        "performance_group": "Lowest error",
+        "reference": "Pilevar et al, 2025",
+        "n": 4,
+        "physics_mae": 2.7479,
+        "hybrid_mae": 1.6811,
+        "mae_change": -1.0668
+      },
+      {
+        "performance_group": "Lowest error",
+        "reference": "Tang, 2006",
+        "n": 24,
+        "physics_mae": 2.2177,
+        "hybrid_mae": 1.3852,
+        "mae_change": -0.8325
+      },
+      {
+        "performance_group": "Lowest error",
+        "reference": "Boo, 2018",
+        "n": 6,
+        "physics_mae": 4.2648,
+        "hybrid_mae": 0.9805,
+        "mae_change": -3.2843
+      }
+    ],
+    "segment_summary": [
+      {
+        "segment_type": "Membrane",
+        "segment": "NF",
+        "n": 2005,
+        "physics_mae": 11.2702,
+        "hybrid_mae": 11.2035,
+        "mae_change": -0.0667
+      },
+      {
+        "segment_type": "Membrane",
+        "segment": "RO",
+        "n": 165,
+        "physics_mae": 3.812,
+        "hybrid_mae": 2.9597,
+        "mae_change": -0.8523
+      },
+      {
+        "segment_type": "Feed type",
+        "segment": "Missing label",
+        "n": 12,
+        "physics_mae": 12.8339,
+        "hybrid_mae": 13.8594,
+        "mae_change": 1.0255
+      },
+      {
+        "segment_type": "Feed type",
+        "segment": "Pure water",
+        "n": 836,
+        "physics_mae": 12.4411,
+        "hybrid_mae": 12.1891,
+        "mae_change": -0.252
+      },
+      {
+        "segment_type": "Feed type",
+        "segment": "Lab",
+        "n": 1004,
+        "physics_mae": 9.899,
+        "hybrid_mae": 9.9053,
+        "mae_change": 0.0063
+      },
+      {
+        "segment_type": "Feed type",
+        "segment": "Raw",
+        "n": 318,
+        "physics_mae": 8.5921,
+        "hybrid_mae": 8.3332,
+        "mae_change": -0.2589
+      }
+    ]
+  }
+}

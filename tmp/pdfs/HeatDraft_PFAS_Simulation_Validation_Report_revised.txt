@@ -1,0 +1,227 @@
+PFAS Rejection Model: What Works and What Still Fails
+Executive Summary
+The hybrid model is a cautious improvement, not a breakthrough. Across 2,170 uncensored external PFAS records, the
+average miss falls from 10.70 to 10.58 rejection percentage points.
+The improvement is more useful on unfamiliar chemistry. For 933 records from molecules not used in model fitting, the
+average miss falls from 12.40 to 11.83 points.
+The headline average hides a serious weak spot. About 84% of the test records already have 80–100% observed
+rejection, where both models perform well. When observed rejection is below 60%, the model often predicts far too high.
+Recommended decision: use the model for high-rejection screening with an uncertainty warning, while building a
+separate bounded specialist for low-rejection and breakthrough-risk cases.
+Overall average miss
+10.58
+Physics-only miss10.7
+ MAE reduced by0.13
+Unseen-molecule miss
+11.83
+Physics-only miss12.4
+ MAE reduced by0.56
+PFAS Rejection Model: What Works and What Still Fails Jul 28, 2026, 6:30 PM
+Predictions within 20 points
+85.8%
+Physics-only84.2%
+ Improvement+1.6%
+Low-rejection average miss
+58.15
+Average overprediction58.15
+How to Read the Results
+A rejection prediction is expressed in percentage points. If the measured rejection is 70% and the model predicts 82%, the
+miss is 12 points. The report uses mean absolute error (MAE) as the main score because it answers a simple question: “How
+far away is the prediction on average?” Lower is better.
+Terms Used in This Report
+1 Rejection (%) The share of a contaminant stopped by
+the membrane.
+100% means complete removal; 0%
+means no removal.
+2 MAE The average size of the prediction miss,
+ignoring direction.
+Lower is better. A MAE of 10 means an
+average miss of 10 rejection points.
+3 Bias The average direction of the error.Positive means predictions are too high;
+negative means they are too low.
+4 Unseen molecule A molecular structure absent from
+model fitting.
+This is the stronger test of chemistry
+generalization.
+5 Right-censored The study reports a lower bound rather
+than an exact value.
+These rows use one-sided scoring and
+are not treated as exact measurements.
+6 Situation gate A 0-to-1 control on how much ML
+correction is allowed.
+Near 0 keeps the physics result; near 1
+allows more bounded correction.
+7 Out of distribution The case differs from the conditions
+used to fit the model.
+A larger distance should trigger more
+caution and wider uncertainty.
+Order Term Plain-language meaning How to interpret it
+How the Physics and Machine Learning Pieces Connect
+The model always starts with the mechanistic equation. A small machine-learning model then estimates the remaining error
+pattern, but its correction is limited by empirical bounds and a situation-aware gate. This keeps the model anchored to
+physics while allowing context-specific adjustments.
+How One Prediction Is Produced
+1 Physics baseline The mechanistic equation estimates
+rejection from molecular, membrane,
+and operating inputs.
+The calculation remains the anchor for
+every prediction.
+2 Empirical bounds Missing pore radius is represented by
+membrane-specific RO or NF bounds
+inferred from permeance.
+Inputs cannot drift outside physically
+plausible ranges.
+3 Small residual ML A 27-feature gradient-boosting model
+predicts the error left by the physics
+equation.
+It learns a correction, not the full rejection
+value.
+4 Situation-aware gateThe correction is scaled according to
+the validated operating regime and
+chemistry context.
+Weakly supported situations stay closer
+to physics.
+5 Bounded final result The correction is capped at 45 points
+and the final rejection is constrained to
+0–100%.
+Prevents extreme or impossible model
+outputs.
+6 External evaluation Performance is measured on held-out
+molecules and external PFAS studies.
+The Tomsovic workbook remains
+evaluation-only to avoid leakage.
+Step Stage What happens Why it is controlled
+The Hybrid Helps, but the Overall Gain Is Small
+The model improves consistently across the reported validation cohorts. The strongest practical evidence is the reduction on
+unseen molecules, where chemistry generalization matters most. The small all-PFAS improvement means the correction
+should remain conservative rather than being allowed to dominate the equation.
+Physics Hybrid
+Average Prediction Error Across Validation Sets
+Molecule held-outWATRES external PFAS all PFAS unseen PFAS complete
+Evaluation cohort
+0
+5
+10
+15
+20
+MAE (percentage points)
+Why the Overall Average Looks Better Than the Risky Cases
+The test set is heavily concentrated in high-rejection experiments. That makes the overall score look reassuring even though
+low-rejection cases fail badly. The two charts below should be read together: the first shows where most of the data are; the
+second shows where the errors are.
+Evaluated PFAS Records by Observed Rejection Band
+0–20 20–40 40–60 60–80 80–100
+Observed rejection (%)
+0
+500
+1,000
+1,500
+2,000
+Number of uncensored records
+6 25 85
+239
+1,815
+Physics Hybrid
+Average Error by Observed Rejection Band
+0–20 20–40 40–60 60–80 80–100
+Observed rejection (%)
+0
+25
+50
+75
+100
+MAE (percentage points)
+Performance Depends on Membrane and Chemistry
+RO is the strongest sufficiently sized membrane cohort at 2.96 MAE, while NF reaches 11.20. PFECA is the hardest
+adequately sized PFAS class at 14.46 MAE. The hybrid also slightly worsens FASA, FTSA, and PFSA, showing why corrections
+should be switched on only when validation supports them.
+Physics Hybrid
+Average Error Across PFAS Chemical Classes
+PFECA FASA PFCA FTSA PFSA Precursor
+PFAS class
+0
+5
+10
+15
+20
+MAE (percentage points)
+Membrane and Feed-Water Segments
+Feed type Missing label 12 12.83 13.86 +1.03
+Feed type Pure water 836 12.44 12.19 -0.25
+Membrane NF 2,005 11.27 11.2 -0.07
+Feed type Lab 1,004 9.9 9.91 +0.01
+Feed type Raw 318 8.59 8.33 -0.26
+Membrane RO 165 3.81 2.96 -0.85
+Segment type Segment Rows Physics MAE Hybrid MAE Hybrid − physics
+Recommended Next Steps
+1. Build a low-rejection specialist for cases likely below 60% rejection, where severe overprediction concentrates.
+2. Use a regime classifier to choose between physics-only, the current bounded hybrid, and the low-rejection specialist.
+3. Learn bounded parameters separately by membrane family and experimental regime, with monotonic or physically
+constrained ML.
+4. Add prediction intervals and a visible warning when pore-radius sensitivity or out-of-distribution distance is high.
+5. Require improvement on both molecule-held-out and study-held-out tests before enabling a correction for a PFAS class.
+6. Keep the Tomsovic workbook locked as evaluation-only data to avoid benchmark leakage.
+How Much Confidence Should We Place in the Evidence?
+The external workbook is large and diverse, but not perfectly clean. It contains 2,517 rows, which is 164 more than the
+paper’s stated 2,353. Four exact duplicates were removed. After excluding UF records and unresolved identifiers, 2,449
+RO/NF rows remain; 279 are right-censored and 2,170 have exact values for point-error scoring.
+Dataset Coverage and Quality Checks
+1 Workbook rows 2,517 164 more than the 2,353 stated in the
+paper
+2 Exact duplicate rows 4 Removed before scoring
+3 Unique references 62 Heterogeneous study protocols
+4 Unique PFAS labels 37 Two proprietary labels unresolved
+5 Unresolved identifier rows 34 Excluded because structures could not be
+resolved
+6 UF rows 28 Excluded; benchmark scope is RO/NF
+7 Eligible RO/NF rows 2,449 Includes 279 scoreable right-censored
+rows
+8 Uncensored scored rows 2,170 Primary point-error cohort
+9 Complete-condition uncensored rows 1,423 65.6% of primary cohort
+10 Unseen-molecule uncensored rows 933 43.0% of primary cohort
+11 Feed concentration clipped 505 Input below training minimum;
+extrapolation safeguard activated
+12 Canonical structures overlapping
+training 6 External set is not entirely chemistry-
+disjoint
+Order Measure Rows / countInterpretation
+Results Vary Substantially Across Studies
+The highest study-level hybrid MAE is 41.55 for Hang (2015), while the lowest is 0.98 for Boo (2018). These rankings are
+descriptive rather than definitive because some studies contain very few records. The spread indicates that experimental
+protocol and membrane context still matter beyond the current feature set.
+Highest- and Lowest-Error PFAS Studies
+Highest error Hang, 2015 34 41.52 41.55 +0.03
+Highest error Zeng, 2017 43 33.23 34.7 +1.46
+Highest error H. Hara-Yamamura, 2022 10 34.97 31.99 -2.97
+Highest error Li et al, 2021 23 32.46 30.69 -1.77
+Highest error Toure, 2019 6 24.9 25.72 +0.82
+Highest error Wang et al, 2018 26 26.41 24.9 -1.51
+Highest error Zhang, 2024 33 26.59 23.63 -2.96
+Highest error Yu, 2016 16 22.08 21.26 -0.82
+Lowest error Zhao, 2020 31 1.71 2.36 +0.66
+Lowest error Zhao, 2018 25 1.71 1.8 +0.09
+Lowest error Pilevar et al, 2025 4 2.75 1.68 -1.07
+Lowest error Tang, 2006 24 2.22 1.39 -0.83
+Lowest error Boo, 2018 6 4.26 0.98 -3.28
+Group Study Rows Physics MAE Hybrid MAE Hybrid − physics
+Caveats and Assumptions
+Pore radius is not reported, so pure-water permeance is mapped into bounded RO and NF pore ranges. The median
+sensitivity to those bounds is zero, but the 90th-percentile prediction span is 6.01 points.
+Only 1,423 uncensored rows have complete operating conditions, and 505 feed concentrations are below the training
+range and therefore clipped.
+Six external molecular structures overlap the training chemistry; the unseen-molecule cohort is the cleaner generalization
+check.
+The all-PFAS hybrid R² is −0.54. In plain language, the model is not yet reliable for ranking all cases precisely, even
+though its average absolute error is useful for bounded screening.
+The WATRES external set contains only 16 records, so it is supporting evidence rather than a standalone validation result.
+Further Questions
+The next design choice depends on the intended decision. Is the model mainly for screening high-rejection membranes,
+warning about breakthrough risk, or ranking membranes within one chemistry? Each use case needs a different loss
+function, validation threshold, and uncertainty policy.
+Sources and Reproducibility
+Tomsovic et al. (2026), supplementary workbook es6c02287_si_002.xlsx , DOI 10.1021/acs.est.6c02287, CC-BY 4.0.
+Model evaluation outputs: pfas_external_results.json , pfas_external_predictions.csv , and
+hybrid_training_results.json .
+Small literature benchmark: radjenovic_2008_watres.csv .
+Reproducible report aggregations: report_queries.sql .
+Report data state: July 28, 2026 at 12:30 UTC.

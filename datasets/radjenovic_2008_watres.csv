@@ -1,0 +1,17 @@
+SMILES,name,MB pore radius rp (nm),MB MWCO (Da),MB contact angle (deg),Pressure (bar),pH,pKa1,Compound charge,Membrane,Rejection (%)
+CC(=O)Nc1ccc(O)cc1,Acetaminophen,0.34,200,63.2,5.9,5.9,9.38,-1,NF90,44.8
+CC(C)(CCCOc1ccc(C)cc1C)C(=O)O,Gemfibrozil,0.34,200,63.2,5.9,5.9,4.43,-1,NF90,60
+CC(C(=O)O)c1cccc(C(=O)c2ccccc2)c1,Ketoprofen,0.34,200,63.2,5.9,5.9,4.45,-1,NF90,96
+NC(=O)N1c2ccccc2C=Cc2ccccc21,Carbamazepine,0.34,200,63.2,5.9,5.9,13.9,0,NF90,98
+OC(=O)Cc1ccccc1Nc1c(Cl)cccc1Cl,Diclofenac,0.34,200,63.2,5.9,5.9,4.2,-1,NF90,96
+Cc1cccc(C)c1Nc1ccccc1C(=O)O,Mefenamic acid,0.34,200,63.2,5.9,5.9,4.2,-1,NF90,32
+Cc1cc(NS(=O)(=O)c2ccc(N)cc2)no1,Sulfamethoxazole,0.34,200,63.2,5.9,5.9,5.7,-1,NF90,96.4
+CC(C)C1=C(C)N(C)N(c2ccccc2)C1=O,Propyphenazone,0.34,200,63.2,5.9,5.9,,0,NF90,97
+NS(=O)(=O)c1cc2c(cc1Cl)NCNS2(=O)=O,Hydrochlorothiazide,0.34,200,63.2,5.9,5.9,7.9,-1,NF90,90
+COCCc1ccc(OCC(O)CNC(C)C)cc1,Metoprolol,0.34,200,63.2,5.9,5.9,9.6,1,NF90,92
+CC(C)NCC(O)c1ccc(NS(C)(=O)=O)cc1,Sotalol,0.34,200,63.2,5.9,5.9,8.2,1,NF90,92
+COc1ccc(Cl)cc1C(=O)NCCc1ccc(S(=O)(=O)NC(=O)NC2CCCCC2)cc1,Glibenclamide,0.34,200,63.2,5.9,5.9,6.3,-1,NF90,85
+CC(=O)Nc1ccc(O)cc1,Acetaminophen,0.18,,,8.0,5.9,9.38,-1,BW30-RO,73.1
+NS(=O)(=O)c1cc2c(cc1Cl)NCNS2(=O)=O,Hydrochlorothiazide,0.18,,,8.0,5.9,7.9,-1,BW30-RO,96
+Cc1cc(NS(=O)(=O)c2ccc(N)cc2)no1,Sulfamethoxazole,0.18,,,8.0,5.9,5.7,-1,BW30-RO,100
+NC(=O)N1c2ccccc2C=Cc2ccccc21,Carbamazepine,0.18,,,8.0,5.9,13.9,0,BW30-RO,99

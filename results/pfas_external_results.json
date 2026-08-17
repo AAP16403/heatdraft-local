@@ -1,0 +1,656 @@
+{
+  "source": {
+    "citation": "Tomsovic et al. (2026), Mechanistic Insights into PFAS Rejection in Nanofiltration and Reverse Osmosis from Data-Driven Analysis",
+    "doi": "10.1021/acs.est.6c02287",
+    "article_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13173650/",
+    "license": "CC-BY 4.0",
+    "workbook": "datasets\\external\\PMC13173650_supplementary\\es6c02287_si_002.xlsx",
+    "downloaded_as_of": "2026-07-28"
+  },
+  "quality": {
+    "workbook_rows": 2517,
+    "paper_claimed_rows": 2353,
+    "workbook_minus_paper_claim": 164,
+    "exact_duplicate_rows": 4,
+    "unique_references": 62,
+    "unique_pfas_labels": 37,
+    "unresolved_pfas_labels": [
+      "C1007311I",
+      "T100731"
+    ],
+    "unresolved_rows": 34,
+    "excluded_uf_rows": 28,
+    "right_censored_source_rows": 306,
+    "eligible_ro_nf_rows": 2449,
+    "uncensored_scored_rows": 2170,
+    "complete_condition_uncensored_rows": 1423,
+    "unseen_molecule_uncensored_rows": 933,
+    "overlapping_molecule_rows": 1394,
+    "feed_concentration_clipped_rows": 505,
+    "pore_radius_reported": false,
+    "pore_proxy_method": "log pure-water-permeance percentile mapped into bounded RO 0.20-0.35 nm and NF 0.35-0.80 nm ranges",
+    "structure_mass_check": {
+      "checked_labels": 30,
+      "median_relative_error_pct": 0.0,
+      "labels_over_5pct": [
+        {
+          "pfas": "PFBS_K",
+          "reported_mw": 338.188,
+          "structure_mw": 300.098,
+          "relative_error_pct": 11.263
+        }
+      ]
+    }
+  },
+  "training_overlap": {
+    "unique_external_molecules": 34,
+    "canonical_molecule_overlap_count": 6,
+    "overlapping_canonical_smiles": [
+      "O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+      "O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+      "O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+      "O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+      "O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+      "O=S(=O)(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F"
+    ]
+  },
+  "uncensored_all": {
+    "physics": {
+      "n": 2170,
+      "mae": 10.7031,
+      "rmse": 17.9193,
+      "bias": 2.0243,
+      "r2": -0.7032,
+      "within_20_pct": 84.19,
+      "over_by_more_than_20": 201,
+      "under_by_more_than_20": 142
+    },
+    "hybrid": {
+      "n": 2170,
+      "mae": 10.5766,
+      "rmse": 17.0306,
+      "bias": -1.1519,
+      "r2": -0.5384,
+      "within_20_pct": 85.76,
+      "over_by_more_than_20": 165,
+      "under_by_more_than_20": 144
+    }
+  },
+  "censoring_aware_all": {
+    "physics": {
+      "n": 2449,
+      "right_censored_n": 279,
+      "one_sided_mae": 10.1585,
+      "within_20_or_above_limit_pct": 85.55
+    },
+    "hybrid": {
+      "n": 2449,
+      "right_censored_n": 279,
+      "one_sided_mae": 10.3272,
+      "within_20_or_above_limit_pct": 86.93
+    }
+  },
+  "complete_conditions_uncensored": {
+    "physics": {
+      "n": 1423,
+      "mae": 10.3367,
+      "rmse": 17.3334,
+      "bias": 0.2368,
+      "r2": -1.1076,
+      "within_20_pct": 84.54,
+      "over_by_more_than_20": 93,
+      "under_by_more_than_20": 127
+    },
+    "hybrid": {
+      "n": 1423,
+      "mae": 9.9178,
+      "rmse": 16.4085,
+      "bias": -3.239,
+      "r2": -0.8887,
+      "within_20_pct": 86.23,
+      "over_by_more_than_20": 66,
+      "under_by_more_than_20": 130
+    }
+  },
+  "unseen_molecules_uncensored": {
+    "physics": {
+      "n": 933,
+      "mae": 12.3961,
+      "rmse": 19.553,
+      "bias": 4.492,
+      "r2": -0.6084,
+      "within_20_pct": 80.49,
+      "over_by_more_than_20": 123,
+      "under_by_more_than_20": 59
+    },
+    "hybrid": {
+      "n": 933,
+      "mae": 11.8339,
+      "rmse": 18.2404,
+      "bias": 0.7207,
+      "r2": -0.3997,
+      "within_20_pct": 82.53,
+      "over_by_more_than_20": 102,
+      "under_by_more_than_20": 61
+    }
+  },
+  "equal_reference_weighted": {
+    "references": 60,
+    "physics_macro_mae": 11.2132,
+    "hybrid_macro_mae": 11.05
+  },
+  "by_membrane_class": [
+    {
+      "segment": "NF",
+      "n": 2005,
+      "physics_mae": 11.2702,
+      "hybrid_mae": 11.2035,
+      "hybrid_minus_physics_mae": -0.0667,
+      "hybrid_bias": -1.1661
+    },
+    {
+      "segment": "RO",
+      "n": 165,
+      "physics_mae": 3.812,
+      "hybrid_mae": 2.9597,
+      "hybrid_minus_physics_mae": -0.8523,
+      "hybrid_bias": -0.9793
+    }
+  ],
+  "by_pfas_class": [
+    {
+      "segment": "PFECA",
+      "n": 103,
+      "physics_mae": 16.2206,
+      "hybrid_mae": 14.4642,
+      "hybrid_minus_physics_mae": -1.7564,
+      "hybrid_bias": -8.4052
+    },
+    {
+      "segment": "FASA",
+      "n": 31,
+      "physics_mae": 11.9977,
+      "hybrid_mae": 12.7769,
+      "hybrid_minus_physics_mae": 0.7792,
+      "hybrid_bias": -1.8691
+    },
+    {
+      "segment": "PFCA",
+      "n": 1009,
+      "physics_mae": 12.3539,
+      "hybrid_mae": 11.9757,
+      "hybrid_minus_physics_mae": -0.3782,
+      "hybrid_bias": -2.4181
+    },
+    {
+      "segment": "FTSA",
+      "n": 61,
+      "physics_mae": 11.1644,
+      "hybrid_mae": 11.2559,
+      "hybrid_minus_physics_mae": 0.0915,
+      "hybrid_bias": -5.8492
+    },
+    {
+      "segment": "PFSA",
+      "n": 957,
+      "physics_mae": 8.339,
+      "hybrid_mae": 8.6105,
+      "hybrid_minus_physics_mae": 0.2715,
+      "hybrid_bias": 1.3163
+    },
+    {
+      "segment": "Precursor",
+      "n": 9,
+      "physics_mae": 6.2791,
+      "hybrid_mae": 6.1174,
+      "hybrid_minus_physics_mae": -0.1617,
+      "hybrid_bias": -4.3278
+    }
+  ],
+  "by_actual_rejection_band": [
+    {
+      "segment": "0-20",
+      "n": 6,
+      "physics_mae": 80.5659,
+      "hybrid_mae": 76.3761,
+      "hybrid_minus_physics_mae": -4.1898,
+      "hybrid_bias": 76.3761
+    },
+    {
+      "segment": "20-40",
+      "n": 25,
+      "physics_mae": 61.1626,
+      "hybrid_mae": 58.1515,
+      "hybrid_minus_physics_mae": -3.0111,
+      "hybrid_bias": 58.1515
+    },
+    {
+      "segment": "40-60",
+      "n": 85,
+      "physics_mae": 38.2576,
+      "hybrid_mae": 34.9167,
+      "hybrid_minus_physics_mae": -3.3409,
+      "hybrid_bias": 29.7656
+    },
+    {
+      "segment": "60-80",
+      "n": 239,
+      "physics_mae": 22.1908,
+      "hybrid_mae": 17.5357,
+      "hybrid_minus_physics_mae": -4.6551,
+      "hybrid_bias": 9.6795
+    },
+    {
+      "segment": "80-100",
+      "n": 1815,
+      "physics_mae": 6.974,
+      "hybrid_mae": 7.6476,
+      "hybrid_minus_physics_mae": 0.6736,
+      "hybrid_bias": -5.0992
+    }
+  ],
+  "by_feed_type": [
+    {
+      "segment": "nan",
+      "n": 12,
+      "physics_mae": 12.8339,
+      "hybrid_mae": 13.8594,
+      "hybrid_minus_physics_mae": 1.0255,
+      "hybrid_bias": -13.8594
+    },
+    {
+      "segment": "Pure water",
+      "n": 836,
+      "physics_mae": 12.4411,
+      "hybrid_mae": 12.1891,
+      "hybrid_minus_physics_mae": -0.252,
+      "hybrid_bias": -0.4657
+    },
+    {
+      "segment": "Lab",
+      "n": 1004,
+      "physics_mae": 9.899,
+      "hybrid_mae": 9.9053,
+      "hybrid_minus_physics_mae": 0.0063,
+      "hybrid_bias": -0.753
+    },
+    {
+      "segment": "Raw",
+      "n": 318,
+      "physics_mae": 8.5921,
+      "hybrid_mae": 8.3332,
+      "hybrid_minus_physics_mae": -0.2589,
+      "hybrid_bias": -3.7358
+    }
+  ],
+  "by_reference": [
+    {
+      "reference": "Hang, 2015",
+      "n": 34,
+      "physics_mae": 41.516760217084794,
+      "hybrid_mae": 41.54723974827422
+    },
+    {
+      "reference": "Zeng, 2017",
+      "n": 43,
+      "physics_mae": 33.23465792813254,
+      "hybrid_mae": 34.69747264251797
+    },
+    {
+      "reference": "H. Hara-Yamamura, 2022",
+      "n": 10,
+      "physics_mae": 34.96620147121264,
+      "hybrid_mae": 31.99218293689889
+    },
+    {
+      "reference": "Li et al, 2021",
+      "n": 23,
+      "physics_mae": 32.4603606105235,
+      "hybrid_mae": 30.692785432721138
+    },
+    {
+      "reference": "Toure, 2019",
+      "n": 6,
+      "physics_mae": 24.900453945781976,
+      "hybrid_mae": 25.724857081563645
+    },
+    {
+      "reference": "Wang et al, 2018",
+      "n": 26,
+      "physics_mae": 26.406809197629645,
+      "hybrid_mae": 24.89793937807485
+    },
+    {
+      "reference": "Zhang, 2024",
+      "n": 33,
+      "physics_mae": 26.591368500691306,
+      "hybrid_mae": 23.634757151846962
+    },
+    {
+      "reference": "Yu, 2016",
+      "n": 16,
+      "physics_mae": 22.083125460803842,
+      "hybrid_mae": 21.25912846319743
+    },
+    {
+      "reference": "Steinle-Darling et al, 2010",
+      "n": 3,
+      "physics_mae": 26.02494856339926,
+      "hybrid_mae": 20.502385244302147
+    },
+    {
+      "reference": "Yang et al, 2024",
+      "n": 4,
+      "physics_mae": 18.670610491843945,
+      "hybrid_mae": 20.438741122821444
+    },
+    {
+      "reference": "Zhi et al, 2025",
+      "n": 175,
+      "physics_mae": 17.123234733091408,
+      "hybrid_mae": 17.45669528975238
+    },
+    {
+      "reference": "Minhas et al, 2025",
+      "n": 14,
+      "physics_mae": 18.681139944821552,
+      "hybrid_mae": 15.771790034426285
+    },
+    {
+      "reference": "Rattanaoudom, 2011",
+      "n": 3,
+      "physics_mae": 20.543781195997706,
+      "hybrid_mae": 15.154183581211214
+    },
+    {
+      "reference": "Bi et al, 2024",
+      "n": 67,
+      "physics_mae": 13.74021004934428,
+      "hybrid_mae": 13.313805787773346
+    },
+    {
+      "reference": "Wang et al, 2025 (2)",
+      "n": 17,
+      "physics_mae": 14.380857608892851,
+      "hybrid_mae": 13.276752450740261
+    },
+    {
+      "reference": "Turk et al, 2025",
+      "n": 32,
+      "physics_mae": 13.236068667728777,
+      "hybrid_mae": 12.672545808064974
+    },
+    {
+      "reference": "Chen et al, 2023",
+      "n": 90,
+      "physics_mae": 10.840227951104263,
+      "hybrid_mae": 12.251062027234196
+    },
+    {
+      "reference": "Fujioka, 2024",
+      "n": 15,
+      "physics_mae": 14.721594484490106,
+      "hybrid_mae": 12.14209639980049
+    },
+    {
+      "reference": "Liu et al, 2023",
+      "n": 53,
+      "physics_mae": 12.556761813427194,
+      "hybrid_mae": 11.204720096910759
+    },
+    {
+      "reference": "Abdikheibari, 2022",
+      "n": 3,
+      "physics_mae": 10.62173939334287,
+      "hybrid_mae": 11.036722836553702
+    },
+    {
+      "reference": "Appleman et al, 2013",
+      "n": 8,
+      "physics_mae": 4.906552779994257,
+      "hybrid_mae": 10.794947230300862
+    },
+    {
+      "reference": "Rychlewska, 2024",
+      "n": 170,
+      "physics_mae": 14.084085258370235,
+      "hybrid_mae": 10.774845776925211
+    },
+    {
+      "reference": "Griffin, 2024",
+      "n": 27,
+      "physics_mae": 8.590667933845479,
+      "hybrid_mae": 10.751364515057677
+    },
+    {
+      "reference": "Pramanik, 2017",
+      "n": 20,
+      "physics_mae": 13.11351149771738,
+      "hybrid_mae": 9.933791948411296
+    },
+    {
+      "reference": "Steinle-Darling & Reinhard, 2008",
+      "n": 49,
+      "physics_mae": 8.665712664279608,
+      "hybrid_mae": 9.930784353065143
+    },
+    {
+      "reference": "Jeong et al, 2024",
+      "n": 77,
+      "physics_mae": 8.97550616963876,
+      "hybrid_mae": 9.709670713123645
+    },
+    {
+      "reference": "Pica, 2019",
+      "n": 1,
+      "physics_mae": 5.180955455879612,
+      "hybrid_mae": 9.411629362007702
+    },
+    {
+      "reference": "Kim et al, 2025",
+      "n": 16,
+      "physics_mae": 10.240558314766478,
+      "hybrid_mae": 9.365157996208012
+    },
+    {
+      "reference": "Lu et al, 2025",
+      "n": 134,
+      "physics_mae": 10.34765595898672,
+      "hybrid_mae": 9.18767582210759
+    },
+    {
+      "reference": "Wang, 2021",
+      "n": 16,
+      "physics_mae": 15.147363549035,
+      "hybrid_mae": 8.774703396213642
+    },
+    {
+      "reference": "Liu Z et al, 2024",
+      "n": 15,
+      "physics_mae": 7.993411094241889,
+      "hybrid_mae": 8.69840960486506
+    },
+    {
+      "reference": "Safulko et al., 2023",
+      "n": 33,
+      "physics_mae": 9.712538171184985,
+      "hybrid_mae": 8.39111101692494
+    },
+    {
+      "reference": "L√©niz-Pizarro, 2022",
+      "n": 11,
+      "physics_mae": 9.306265453820288,
+      "hybrid_mae": 8.228849447840679
+    },
+    {
+      "reference": "Zhai et al, 2025",
+      "n": 24,
+      "physics_mae": 3.067204689301196,
+      "hybrid_mae": 8.06775136847729
+    },
+    {
+      "reference": "Lipp et al, 2010",
+      "n": 13,
+      "physics_mae": 4.936481459731232,
+      "hybrid_mae": 7.720983248867393
+    },
+    {
+      "reference": "Qi et al, 2022",
+      "n": 16,
+      "physics_mae": 4.106069195815068,
+      "hybrid_mae": 7.525990764384453
+    },
+    {
+      "reference": "Liu et al, 2021",
+      "n": 80,
+      "physics_mae": 2.3856706201457953,
+      "hybrid_mae": 7.414297262784531
+    },
+    {
+      "reference": "Liu Z et al, 2024 (2)",
+      "n": 29,
+      "physics_mae": 8.153474440774414,
+      "hybrid_mae": 7.072277603002948
+    },
+    {
+      "reference": "Zhi et al, 2022",
+      "n": 55,
+      "physics_mae": 9.736757348245721,
+      "hybrid_mae": 6.899641565825867
+    },
+    {
+      "reference": "Franke, 2019",
+      "n": 2,
+      "physics_mae": 2.0845507492984865,
+      "hybrid_mae": 6.727604470208242
+    },
+    {
+      "reference": "Le et al, 2022",
+      "n": 5,
+      "physics_mae": 7.040118593244256,
+      "hybrid_mae": 6.704128937525939
+    },
+    {
+      "reference": "Ma J., 2022",
+      "n": 35,
+      "physics_mae": 5.08264850119574,
+      "hybrid_mae": 6.553998792856923
+    },
+    {
+      "reference": "Luo et al, 2025",
+      "n": 28,
+      "physics_mae": 4.789686415984712,
+      "hybrid_mae": 6.370642823401679
+    },
+    {
+      "reference": "Ge et al, 2025",
+      "n": 42,
+      "physics_mae": 8.857905745135207,
+      "hybrid_mae": 5.9699119939608085
+    },
+    {
+      "reference": "Luo, 2016",
+      "n": 48,
+      "physics_mae": 8.457601920219956,
+      "hybrid_mae": 5.732893403307433
+    },
+    {
+      "reference": "Wu Y, 2023",
+      "n": 44,
+      "physics_mae": 4.149226844412703,
+      "hybrid_mae": 4.885994437228584
+    },
+    {
+      "reference": "Zhao, 2016",
+      "n": 35,
+      "physics_mae": 1.5994765416636305,
+      "hybrid_mae": 4.745388969442829
+    },
+    {
+      "reference": "Wang et al, 2025",
+      "n": 24,
+      "physics_mae": 3.5665873023501793,
+      "hybrid_mae": 4.6889792400840005
+    },
+    {
+      "reference": "Zhao, 2013",
+      "n": 104,
+      "physics_mae": 2.0269633064835735,
+      "hybrid_mae": 4.572647159624998
+    },
+    {
+      "reference": "Soriano, 2019",
+      "n": 62,
+      "physics_mae": 6.205925766693875,
+      "hybrid_mae": 3.835833233707235
+    },
+    {
+      "reference": "Boonya-atichart, 2017",
+      "n": 2,
+      "physics_mae": 4.235728003127768,
+      "hybrid_mae": 3.6351341530639942
+    },
+    {
+      "reference": "Ma et al, 2024",
+      "n": 76,
+      "physics_mae": 2.5870208402411468,
+      "hybrid_mae": 3.3877027406922435
+    },
+    {
+      "reference": "Ma et al, 2024 (2)",
+      "n": 40,
+      "physics_mae": 1.9708427682560097,
+      "hybrid_mae": 3.044235074049482
+    },
+    {
+      "reference": "Tang, 2007",
+      "n": 28,
+      "physics_mae": 2.865834292606692,
+      "hybrid_mae": 2.9873197313876583
+    },
+    {
+      "reference": "Wang, 2015",
+      "n": 44,
+      "physics_mae": 2.677182758156945,
+      "hybrid_mae": 2.63012066271983
+    },
+    {
+      "reference": "Zhao, 2020",
+      "n": 31,
+      "physics_mae": 1.7073942477765722,
+      "hybrid_mae": 2.363143588249244
+    },
+    {
+      "reference": "Zhao, 2018",
+      "n": 25,
+      "physics_mae": 1.7069998309340855,
+      "hybrid_mae": 1.7958064787626733
+    },
+    {
+      "reference": "Pilevar et al, 2025",
+      "n": 4,
+      "physics_mae": 2.7478912941026756,
+      "hybrid_mae": 1.6810781123820568
+    },
+    {
+      "reference": "Tang, 2006",
+      "n": 24,
+      "physics_mae": 2.217667062079887,
+      "hybrid_mae": 1.3851886716939017
+    },
+    {
+      "reference": "Boo, 2018",
+      "n": 6,
+      "physics_mae": 4.264841891980903,
+      "hybrid_mae": 0.9804855658147034
+    }
+  ],
+  "safeguards": {
+    "mean_situation_gate": 0.4977,
+    "median_situation_gate": 0.5303,
+    "mean_ood_distance": 0.0435,
+    "median_pore_sensitivity_span": 0.0,
+    "p90_pore_sensitivity_span": 6.0122
+  },
+  "seconds": 23.4
+}

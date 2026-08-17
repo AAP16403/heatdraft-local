@@ -1,1 +1,32 @@
 .claude/
+.agents/
+.codex/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local environments and secrets
+.venv/
+venv/
+.env
+.env.*
+
+# Generated ML artifacts
+*.pkl
+*.pth
+*.pt
+optuna_tuning_history.db
+*.db-journal
+
+# Pipeline-generated datasets and exports
+heatdraft_dataset_ready.csv
+heatdraft_reference_database.csv
+heatdraft_data.json
+
+# Generated analysis/report outputs
+visualizations/
+HeatDraft_Comprehensive_Report.pdf
+HeatDraft_Project_Defense_Report.pdf
+*_Presentation.pptx

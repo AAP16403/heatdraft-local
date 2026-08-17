@@ -1,0 +1,224 @@
+{
+  "4:2 FTSA": {
+    "query": "4:2 FTSA",
+    "smiles": "C(CS(=O)(=O)O)C(C(C(C(F)(F)F)(F)F)(F)F)(F)F",
+    "canonical_smiles": "O=S(=O)(O)CCC(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/4%3A2%20FTSA/property/CanonicalSMILES/JSON"
+  },
+  "6:2 FTSA": {
+    "query": "6:2 FTSA",
+    "smiles": "C(CS(=O)(=O)O)C(C(C(C(C(C(F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F",
+    "canonical_smiles": "O=S(=O)(O)CCC(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/6%3A2%20FTSA/property/CanonicalSMILES/JSON"
+  },
+  "8:2 FTSA": {
+    "query": "8:2 FTSA",
+    "smiles": "C(CS(=O)(=O)O)C(C(C(C(C(C(C(C(F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F",
+    "canonical_smiles": "O=S(=O)(O)CCC(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/8%3A2%20FTSA/property/CanonicalSMILES/JSON"
+  },
+  "C1007311I": {
+    "query": "C1007311I",
+    "smiles": null,
+    "canonical_smiles": null,
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/C1007311I/property/CanonicalSMILES/JSON"
+  },
+  "DONA": {
+    "query": "ADONA",
+    "smiles": "C(C(C(=O)O)(F)F)(OC(C(C(OC(F)(F)F)(F)F)(F)F)(F)F)F",
+    "canonical_smiles": "O=C(O)C(F)(F)C(F)OC(F)(F)C(F)(F)C(F)(F)OC(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/ADONA/property/CanonicalSMILES/JSON"
+  },
+  "FOSA": {
+    "query": "FOSA",
+    "smiles": "C(C(C(C(C(F)(F)S(=O)(=O)N)(F)F)(F)F)(F)F)(C(C(C(F)(F)F)(F)F)(F)F)(F)F",
+    "canonical_smiles": "NS(=O)(=O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/FOSA/property/CanonicalSMILES/JSON"
+  },
+  "HFPO-DA": {
+    "query": "HFPO-DA",
+    "smiles": "C(=O)(C(C(F)(F)F)(OC(C(C(F)(F)F)(F)F)(F)F)F)O",
+    "canonical_smiles": "O=C(O)C(F)(OC(F)(F)C(F)(F)C(F)(F)F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/HFPO-DA/property/CanonicalSMILES/JSON"
+  },
+  "OBS": {
+    "query": "OBS",
+    "smiles": "C1=CC(=CC=C1OC(=C(C(C(F)(F)F)(C(F)(F)F)F)C(C(F)(F)F)(C(F)(F)F)F)C(F)(F)F)S(=O)(=O)O",
+    "canonical_smiles": "O=S(=O)(O)c1ccc(OC(=C(C(F)(C(F)(F)F)C(F)(F)F)C(F)(C(F)(F)F)C(F)(F)F)C(F)(F)F)cc1",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/OBS/property/CanonicalSMILES/JSON"
+  },
+  "PFBA": {
+    "query": "PFBA",
+    "smiles": "C(=O)(C(C(C(F)(F)F)(F)F)(F)F)O",
+    "canonical_smiles": "O=C(O)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/PFBA/property/CanonicalSMILES/JSON"
+  },
+  "PFBS": {
+    "query": "PFBS",
+    "smiles": "C(C(C(F)(F)S(=O)(=O)O)(F)F)(C(F)(F)F)(F)F",
+    "canonical_smiles": "O=S(=O)(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/PFBS/property/CanonicalSMILES/JSON"
+  },
+  "PFBSAm": {
+    "query": "perfluorobutane sulfonamide",
+    "smiles": "CN(C)CCCNS(=O)(=O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "canonical_smiles": "CN(C)CCCNS(=O)(=O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/"
+  },
+  "PFBS_K": {
+    "query": "perfluorobutanesulfonic acid",
+    "smiles": "C(C(C(F)(F)S(=O)(=O)O)(F)F)(C(F)(F)F)(F)F",
+    "canonical_smiles": "O=S(=O)(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/perfluorobutanesulfonic%20acid/property/CanonicalSMILES/JSON"
+  },
+  "PFDA": {
+    "query": "PFDA",
+    "smiles": "C(=O)(C(C(C(C(C(C(C(C(C(F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)O",
+    "canonical_smiles": "O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/PFDA/property/CanonicalSMILES/JSON"
+  },
+  "PFDS": {
+    "query": "PFDS",
+    "smiles": "C(C(C(C(C(C(F)(F)S(=O)(=O)O)(F)F)(F)F)(F)F)(F)F)(C(C(C(C(F)(F)F)(F)F)(F)F)(F)F)(F)F",
+    "canonical_smiles": "O=S(=O)(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/PFDS/property/CanonicalSMILES/JSON"
+  },
+  "PFDoDA": {
+    "query": "PFDoDA",
+    "smiles": "C(=O)(C(C(C(C(C(C(C(C(C(C(C(F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)O",
+    "canonical_smiles": "O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/PFDoDA/property/CanonicalSMILES/JSON"
+  },
+  "PFHpA": {
+    "query": "PFHpA",
+    "smiles": "C(=O)(C(C(C(C(C(C(F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)O",
+    "canonical_smiles": "O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/PFHpA/property/CanonicalSMILES/JSON"
+  },
+  "PFHpS": {
+    "query": "PFHpS",
+    "smiles": "C(C(C(C(F)(F)F)(F)F)(F)F)(C(C(C(F)(F)S(=O)(=O)O)(F)F)(F)F)(F)F",
+    "canonical_smiles": "O=S(=O)(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/PFHpS/property/CanonicalSMILES/JSON"
+  },
+  "PFHxA": {
+    "query": "PFHxA",
+    "smiles": "C(=O)(C(C(C(C(C(F)(F)F)(F)F)(F)F)(F)F)(F)F)O",
+    "canonical_smiles": "O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/PFHxA/property/CanonicalSMILES/JSON"
+  },
+  "PFHxDA": {
+    "query": "PFHxDA",
+    "smiles": "C(=O)(C(C(C(C(C(C(C(C(C(C(C(C(C(C(C(F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)O",
+    "canonical_smiles": "O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/PFHxDA/property/CanonicalSMILES/JSON"
+  },
+  "PFHxS": {
+    "query": "PFHxS",
+    "smiles": "C(C(C(C(F)(F)S(=O)(=O)O)(F)F)(F)F)(C(C(F)(F)F)(F)F)(F)F",
+    "canonical_smiles": "O=S(=O)(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/PFHxS/property/CanonicalSMILES/JSON"
+  },
+  "PFMOBA": {
+    "query": "perfluoro-4-methoxybutanoic acid",
+    "smiles": "C(=O)(C(C(C(OC(F)(F)F)(F)F)(F)F)(F)F)O",
+    "canonical_smiles": "O=C(O)C(F)(F)C(F)(F)C(F)(F)OC(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/perfluoro-4-methoxybutanoic%20acid/property/CanonicalSMILES/JSON"
+  },
+  "PFMOPrA": {
+    "query": "perfluoro-3-methoxypropanoic acid",
+    "smiles": "C(=O)(C(C(OC(F)(F)F)(F)F)(F)F)O",
+    "canonical_smiles": "O=C(O)C(F)(F)C(F)(F)OC(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/perfluoro-3-methoxypropanoic%20acid/property/CanonicalSMILES/JSON"
+  },
+  "PFNA": {
+    "query": "PFNA",
+    "smiles": "C(=O)(C(C(C(C(C(C(C(C(F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)O",
+    "canonical_smiles": "O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/PFNA/property/CanonicalSMILES/JSON"
+  },
+  "PFNS": {
+    "query": "PFNS",
+    "smiles": "C(C(C(C(C(F)(F)F)(F)F)(F)F)(F)F)(C(C(C(C(F)(F)S(=O)(=O)O)(F)F)(F)F)(F)F)(F)F",
+    "canonical_smiles": "O=S(=O)(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/PFNS/property/CanonicalSMILES/JSON"
+  },
+  "PFOA": {
+    "query": "PFOA",
+    "smiles": "C(=O)(C(C(C(C(C(C(C(F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)O",
+    "canonical_smiles": "O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/PFOA/property/CanonicalSMILES/JSON"
+  },
+  "PFODA": {
+    "query": "PFODA",
+    "smiles": "C(=O)(C(C(C(C(C(C(C(C(C(C(C(C(C(C(C(C(C(F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)O",
+    "canonical_smiles": "O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/PFODA/property/CanonicalSMILES/JSON"
+  },
+  "PFOS": {
+    "query": "PFOS",
+    "smiles": "C(C(C(C(C(F)(F)S(=O)(=O)O)(F)F)(F)F)(F)F)(C(C(C(F)(F)F)(F)F)(F)F)(F)F",
+    "canonical_smiles": "O=S(=O)(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/PFOS/property/CanonicalSMILES/JSON"
+  },
+  "PFPeA": {
+    "query": "PFPeA",
+    "smiles": "C(=O)(C(C(C(C(F)(F)F)(F)F)(F)F)(F)F)O",
+    "canonical_smiles": "O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/PFPeA/property/CanonicalSMILES/JSON"
+  },
+  "PFPeS": {
+    "query": "PFPeS",
+    "smiles": "C(C(C(F)(F)F)(F)F)(C(C(F)(F)S(=O)(=O)O)(F)F)(F)F",
+    "canonical_smiles": "O=S(=O)(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/PFPeS/property/CanonicalSMILES/JSON"
+  },
+  "PFPrA": {
+    "query": "PFPrA",
+    "smiles": "C(=O)(C(C(F)(F)F)(F)F)O",
+    "canonical_smiles": "O=C(O)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/PFPrA/property/CanonicalSMILES/JSON"
+  },
+  "PFPrS": {
+    "query": "PFPrS",
+    "smiles": "C(C(F)(F)F)(C(F)(F)S(=O)(=O)[O-])(F)F",
+    "canonical_smiles": "O=S(=O)([O-])C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/PFPrS/property/CanonicalSMILES/JSON"
+  },
+  "PFTA": {
+    "query": "perfluorotetradecanoic acid",
+    "smiles": "C(=O)(C(C(C(C(C(C(C(C(C(C(C(C(C(F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)O",
+    "canonical_smiles": "O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/perfluorotetradecanoic%20acid/property/CanonicalSMILES/JSON"
+  },
+  "PFTrDA": {
+    "query": "PFTrDA",
+    "smiles": "C(=O)(C(C(C(C(C(C(C(C(C(C(C(C(F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)O",
+    "canonical_smiles": "O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/PFTrDA/property/CanonicalSMILES/JSON"
+  },
+  "PFUnDA": {
+    "query": "PFUnDA",
+    "smiles": "C(=O)(C(C(C(C(C(C(C(C(C(C(F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)(F)F)O",
+    "canonical_smiles": "O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/PFUnDA/property/CanonicalSMILES/JSON"
+  },
+  "T100731": {
+    "query": "T100731",
+    "smiles": null,
+    "canonical_smiles": null,
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/T100731/property/CanonicalSMILES/JSON"
+  },
+  "TFA": {
+    "query": "TFA",
+    "smiles": "C(=O)(C(F)(F)F)O",
+    "canonical_smiles": "O=C(O)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/TFA/property/CanonicalSMILES/JSON"
+  },
+  "TFMS": {
+    "query": "TFMS",
+    "smiles": "C(F)(F)(F)S(=O)(=O)O",
+    "canonical_smiles": "O=S(=O)(O)C(F)(F)F",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/TFMS/property/CanonicalSMILES/JSON"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "artifactId": "4b008ddd0899237df6f671f024c4586a3baf78792503178a12e55ee90d475806",
+  "artifactRuntime": "datascience-artifact-widget.html",
+  "deliveryMode": "site_creator",
+  "exportedAt": "2026-07-28T13:10:55.189Z",
+  "handoffPluginName": "Data Analytics",
+  "hostedEditing": null,
+  "hostedReadOnly": true,
+  "controls": {
+    "delete": false,
+    "edit": false,
+    "export": false,
+    "exportHostedLink": false,
+    "refresh": false,
+    "hostedLink": false,
+    "html": false,
+    "pdf": false,
+    "document": false,
+    "slides": false
+  }
+}
