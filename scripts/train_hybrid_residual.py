@@ -10,6 +10,7 @@ import pandas as pd
 from rdkit import Chem
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.model_selection import GroupShuffleSplit
+import optuna
 
 from hybrid_rejection import (
     FEATURE_NAMES,
@@ -19,10 +20,10 @@ from hybrid_rejection import (
 from simulate_removal import OmniMembraneSimulator
 
 
-MODEL_PATH = "hybrid_residual_model.joblib"
-RESULTS_PATH = "hybrid_training_results.json"
-HOLDOUT_PATH = "hybrid_holdout_predictions.csv"
-EXTERNAL_RESULTS_PATH = "hybrid_external_predictions.csv"
+MODEL_PATH = "models/hybrid_residual_model.joblib"
+RESULTS_PATH = "results/hybrid_training_results.json"
+HOLDOUT_PATH = "results/hybrid_holdout_predictions.csv"
+EXTERNAL_RESULTS_PATH = "results/hybrid_external_predictions.csv"
 
 COL = {
     "smiles": "SMILES",
@@ -77,15 +78,19 @@ def _canonical(smiles):
     return Chem.MolToSmiles(molecule) if molecule is not None else str(smiles)
 
 
-def _model():
+def _model(params=None):
+    if params is None:
+        params = {
+            "learning_rate": 0.05,
+            "max_iter": 220,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 20,
+            "l2_regularization": 5.0,
+        }
     return HistGradientBoostingRegressor(
         loss="absolute_error",
-        learning_rate=0.05,
-        max_iter=220,
-        max_leaf_nodes=15,
-        min_samples_leaf=20,
-        l2_regularization=5.0,
         random_state=42,
+        **params
     )
 
 
@@ -130,7 +135,7 @@ def _band_comparison(actual, physics, hybrid):
 
 
 def _main_rows(simulator):
-    frame = pd.read_excel("Nature paper.xlsx", header=1)
+    frame = pd.read_excel("data/Nature paper.xlsx", header=1)
     frame = frame.dropna(subset=[COL["smiles"], COL["target"]]).copy()
     
     # --- Anomaly Scrubbing ---

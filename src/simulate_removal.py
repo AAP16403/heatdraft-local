@@ -996,10 +996,16 @@ class OmniMembraneSimulator:
             J_w = P_z / (self.mu * R_m_swollen)
             relaxation = self.empirical["picard_relaxation"]
             for _ in range(self.empirical["picard_iterations"]):
-                CP = math.exp(min(
-                    J_w / k_mt,
-                    self.empirical["concentration_polarization_exp_cap"],
-                ))
+                exp_factor = math.exp(min(J_w / k_mt, self.empirical["concentration_polarization_exp_cap"]))
+                if C_z < 0.001:
+                    # Freundlich Isotherm for trace: non-linear adsorption buildup
+                    n_F = 1.5
+                    K_F = 0.5
+                    C_film = C_z * exp_factor
+                    C_m = C_z + K_F * (C_film ** (1.0 / n_F))
+                    CP = C_m / max(C_z, 1e-12)
+                else:
+                    CP = exp_factor
                 phi_osm = self.osmotic_coefficient(C_z * CP)
                 pi_m = phi_osm * (C_z * CP) * self.R * self.T
                 pi_b = self.osmotic_coefficient(C_z) * C_z * self.R * self.T
@@ -1115,6 +1121,13 @@ class OmniMembraneSimulator:
 
         # --- Combining Bridge (Phase 2: Dynamic Weighting) ---
         final_R, dyn_lser_weight = self.combine_removal_mechanisms(R_obs_phys, R_precipitation, lser_R, effective_logp, r_s, r_p)
+
+        # --- Empirical Temperature Correction ---
+        T_C = self.T - 273.15
+        if T_C != 25.0:
+            b_temp = 0.002 # empirical ~0.2% drop in rejection per degree C above 25
+            final_R = final_R - b_temp * (T_C - 25.0)
+            final_R = min(max(final_R, 0.0), 1.0)
 
         if verbose:
             flux_lmh = (total_permeate/(self.L*self.W))*3600*1000

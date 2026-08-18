@@ -1,0 +1,151 @@
+{
+  "split": {
+    "train_rows": 735,
+    "validation_rows": 225,
+    "test_rows": 158,
+    "train_molecules": 110,
+    "validation_molecules": 37,
+    "test_molecules": 37
+  },
+  "validation_regime_gates": [
+    {
+      "physics_band": "0\u201340",
+      "n_validation": 0,
+      "gate": 1.0,
+      "physics_mae": NaN,
+      "gated_mae": NaN
+    },
+    {
+      "physics_band": "40\u201360",
+      "n_validation": 0,
+      "gate": 1.0,
+      "physics_mae": NaN,
+      "gated_mae": NaN
+    },
+    {
+      "physics_band": "60\u201380",
+      "n_validation": 0,
+      "gate": 1.0,
+      "physics_mae": NaN,
+      "gated_mae": NaN
+    },
+    {
+      "physics_band": "80\u2013100",
+      "n_validation": 225,
+      "gate": 0.9,
+      "physics_mae": 20.153,
+      "gated_mae": 10.346
+    }
+  ],
+  "holdout": {
+    "physics": {
+      "n": 158,
+      "mae": 29.2731,
+      "rmse": 43.9753,
+      "bias": 29.2731,
+      "r2": -0.7898,
+      "within_20_pct": 59.49
+    },
+    "hybrid": {
+      "n": 158,
+      "mae": 13.5592,
+      "rmse": 21.49,
+      "bias": 8.8243,
+      "r2": 0.5726,
+      "within_20_pct": 77.85
+    },
+    "by_actual_rejection_band": [
+      {
+        "actual_rejection_band": "0\u201320",
+        "n": 25,
+        "physics_mae": 90.6822,
+        "hybrid_mae": 39.4428,
+        "mae_change": -51.2394
+      },
+      {
+        "actual_rejection_band": "20\u201340",
+        "n": 9,
+        "physics_mae": 71.4282,
+        "hybrid_mae": 27.2067,
+        "mae_change": -44.2215
+      },
+      {
+        "actual_rejection_band": "40\u201360",
+        "n": 12,
+        "physics_mae": 52.3937,
+        "hybrid_mae": 22.4424,
+        "mae_change": -29.9512
+      },
+      {
+        "actual_rejection_band": "60\u201380",
+        "n": 18,
+        "physics_mae": 27.1288,
+        "hybrid_mae": 13.0348,
+        "mae_change": -14.094
+      },
+      {
+        "actual_rejection_band": "80\u2013100",
+        "n": 94,
+        "physics_mae": 6.3638,
+        "hybrid_mae": 4.335,
+        "mae_change": -2.0288
+      }
+    ]
+  },
+  "external": {
+    "physics": {
+      "n": 16,
+      "mae": 15.7892,
+      "rmse": 25.6351,
+      "bias": 15.7892,
+      "r2": -0.6098,
+      "within_20_pct": 75.0
+    },
+    "hybrid": {
+      "n": 16,
+      "mae": 12.8025,
+      "rmse": 20.3924,
+      "bias": 7.6186,
+      "r2": -0.0187,
+      "within_20_pct": 75.0
+    },
+    "by_actual_rejection_band": [
+      {
+        "actual_rejection_band": "20\u201340",
+        "n": 1,
+        "physics_mae": 68.0,
+        "hybrid_mae": 60.2808,
+        "mae_change": -7.7192
+      },
+      {
+        "actual_rejection_band": "40\u201360",
+        "n": 1,
+        "physics_mae": 55.1269,
+        "hybrid_mae": 29.2944,
+        "mae_change": -25.8324
+      },
+      {
+        "actual_rejection_band": "60\u201380",
+        "n": 2,
+        "physics_mae": 33.45,
+        "hybrid_mae": 29.0456,
+        "mae_change": -4.4044
+      },
+      {
+        "actual_rejection_band": "80\u2013100",
+        "n": 12,
+        "physics_mae": 5.2167,
+        "hybrid_mae": 4.7644,
+        "mae_change": -0.4523
+      }
+    ],
+    "canonical_molecule_overlap_with_training": 5
+  },
+  "model": {
+    "type": "HistGradientBoostingRegressor residual correction",
+    "feature_count": 53,
+    "correction_cap_points": 100.0,
+    "artifact": "models/hybrid_residual_model.joblib"
+  },
+  "seconds": 157.8
+}

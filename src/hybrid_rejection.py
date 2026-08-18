@@ -53,6 +53,18 @@ FEATURE_NAMES = [
     "S_eff",
     "lser_affinity",
     "dyn_lser_weight",
+    # --- New Dataset Features ---
+    "membrane_thickness_m",
+    "diffusion_coeff_m2s",
+    "solute_density_gcm3",
+    "log_d_55",
+    "log_d_74",
+    "delta_gs_m",
+    "surface_tension_solute",
+    "surface_energy_membrane",
+    "rms_roughness_nm",
+    "measurement_time_min",
+    "mwco_da",
 ]
 
 
@@ -249,6 +261,18 @@ def build_hybrid_features(
             internals["S_eff"],
             internals["lser_affinity"],
             internals["dyn_lser_weight"],
+            # --- New Dataset Features ---
+            np.nan_to_num(_finite(membrane_thickness_m), nan=-1.0),
+            np.nan_to_num(_finite(diffusion_coeff_m2s), nan=-1.0),
+            np.nan_to_num(_finite(solute_density_gcm3), nan=-1.0),
+            np.nan_to_num(_finite(log_d_55), nan=-99.0),
+            np.nan_to_num(_finite(log_d_74), nan=-99.0),
+            np.nan_to_num(_finite(delta_gs_m), nan=0.0),
+            np.nan_to_num(_finite(surface_tension_solute), nan=-1.0),
+            np.nan_to_num(_finite(surface_energy_membrane), nan=-1.0),
+            np.nan_to_num(_finite(rms_roughness_nm), nan=-1.0),
+            np.nan_to_num(_finite(measurement_time_min), nan=-1.0),
+            np.nan_to_num(_finite(mwco_da), nan=-1.0),
         ],
         dtype=float,
     )
