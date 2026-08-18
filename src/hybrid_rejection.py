@@ -65,6 +65,10 @@ FEATURE_NAMES = [
     "rms_roughness_nm",
     "measurement_time_min",
     "mwco_da",
+    "flag_donnan_active",
+    "flag_xdlvo_active",
+    "flag_compaction_active",
+    "flag_wenzel_active",
 ]
 
 
@@ -273,6 +277,10 @@ def build_hybrid_features(
             np.nan_to_num(_finite(rms_roughness_nm), nan=-1.0),
             np.nan_to_num(_finite(measurement_time_min), nan=-1.0),
             np.nan_to_num(_finite(mwco_da), nan=-1.0),
+            internals.get("flag_donnan_active", 1.0),
+            internals.get("flag_xdlvo_active", 1.0),
+            internals.get("flag_compaction_active", 0.0),
+            internals.get("flag_wenzel_active", 0.0),
         ],
         dtype=float,
     )

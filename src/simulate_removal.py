@@ -874,6 +874,51 @@ class OmniMembraneSimulator:
         if membrane_charge_density_molm3 is not None:
             X_d = self.bounded_value("membrane_charge_density", membrane_charge_density_molm3)
 
+        # Calculate base molecule properties first to get LogP for flags
+        mw, r_s, z_est, logp, asphericity, hbd, hba, tpsa, ecc, n_arom = self.estimate_molecule(smiles)
+        
+        # Use pH-dependent log D instead of pH-independent LogP
+        effective_logp = logp
+        log_d_interpolated = self.interpolate_log_d(log_d_55, log_d_74, pH_local)
+        if log_d is not None:
+            effective_logp = log_d
+        elif log_d_interpolated is not None:
+            effective_logp = log_d_interpolated
+
+        # --- ROBUST THERMODYNAMIC PHYSICS FLAGS & GATES ---
+        
+        # 1. Debye Length (Donnan Electrostatics Gate)
+        # lambda_D = sqrt( e * e0 * k_B * T / (2 * N_A * e^2 * I) )
+        e_charge = 1.602e-19
+        eps_0 = 8.854e-12
+        N_A = 6.022e23
+        I_mol_m3 = max(C_feed, 1e-6) # Ionic strength approx
+        debye_length_m = math.sqrt( (self.epsilon * eps_0 * self.k_B * self.T) / (2.0 * N_A * (e_charge**2) * I_mol_m3) )
+        flag_donnan_active = 1.0 if (debye_length_m > 0.1 * r_p) else 0.0
+
+        # 2. Thermodynamic Adhesion (XDLVO Fouling Gate)
+        # Spontaneous irreversible adhesion occurs when Delta G_s-m < -20 mJ/m^2
+        flag_xdlvo_active = 1.0 if (delta_gs_m is not None and delta_gs_m < -20.0) else 0.0
+
+        # 3. Viscoelastic Compaction (Hooke's Law Strain)
+        # E_membrane roughly 20 MPa for swollen polyamide
+        E_membrane_Pa = 20.0e6
+        flag_compaction_active = min(max(P_0 / E_membrane_Pa, 0.0), 0.2) # continuous strain cap at 20%
+        r_p = r_p * (1.0 - flag_compaction_active)
+
+        # 4. Wenzel Amplification (Cassie-Baxter Breakthrough Pressure)
+        # P_crit ~ -2 * gamma_L * cos(theta) / r_roughness
+        flag_wenzel_active = 0.0
+        if rms_roughness_nm is not None and rms_roughness_nm > 0 and contact_angle_deg is not None:
+            gamma_L = 0.072 # surface tension of water N/m
+            theta_rad = math.radians(contact_angle_deg)
+            # Breakthrough only relevant if membrane is hydrophobic (theta > 90)
+            if contact_angle_deg > 90.0:
+                P_crit = (-2.0 * gamma_L * math.cos(theta_rad)) / (rms_roughness_nm * 1e-9)
+                flag_wenzel_active = 1.0 if (P_0 > P_crit) else 0.0
+            else:
+                flag_wenzel_active = 1.0 # Hydrophilic readily enters Wenzel state
+
         # --- Membrane thickness & resistance from MWCO ---
         # DISABLED: ablation study showed MWCO correlation adds +1.04 MAE (crude empirical fit).
         # Kept as infrastructure for when a calibrated correlation is available.
@@ -881,21 +926,14 @@ class OmniMembraneSimulator:
         R_m_local = self.R_m_base
         if membrane_thickness_m is not None:
             delta_m_local = membrane_thickness_m
-        # if mwco_da is not None:
-        #     delta_m_est, R_m_est = self.estimate_from_mwco(mwco_da, pore_radius_nm or (self.r_p * 1e9))
-        #     if membrane_thickness_m is None:
-        #         delta_m_local = delta_m_est
-        #     R_m_est = R_m_est
 
         # --- Wenzel roughness correction on contact angle ---
-        if contact_angle_deg is not None and rms_roughness_nm is not None:
+        if flag_wenzel_active and contact_angle_deg is not None and rms_roughness_nm is not None:
             contact_angle_deg = self.wenzel_contact_angle(contact_angle_deg, rms_roughness_nm)
 
         e_pore, mu_pore = self.confined_viscosity_dielectric(r_p * 1e9)
 
-        # Membrane hydrophobicity from contact angle: a hydrophobic membrane (high
-        # contact angle) dissolves greasy solutes and lets them permeate; a
-        # hydrophilic one rejects them. Neutral (=1) when contact angle is unknown.
+        # Membrane hydrophobicity from contact angle
         if contact_angle_deg is None:
             G_wet = 1.0
         else:
@@ -905,23 +943,8 @@ class OmniMembraneSimulator:
             ) / self.empirical["contact_angle_scale_deg"]
             G_wet = math.exp(self.p["hydro_wet"] * mem_hydrophob)
 
-        mw, r_s, z_est, logp, asphericity, hbd, hba, tpsa, ecc, n_arom = self.estimate_molecule(smiles)
-
-        # --- Override with dataset values when available ---
-        # DISABLED: ablation study showed dataset Stokes radii add +2.98 MAE
-        # (systematic mismatch with RDKit-derived radii used during calibration).
-        # if stokes_radius_nm is not None:
-        #     r_s = stokes_radius_nm * 1e-9
         if solute_density_gcm3 is not None:
-            # Recalculate molar volume with actual density for Wilke-Chang
             pass  # density is used downstream in Wilke-Chang
-        # Use pH-dependent log D instead of pH-independent LogP
-        effective_logp = logp
-        log_d_interpolated = self.interpolate_log_d(log_d_55, log_d_74, pH_local)
-        if log_d is not None:
-            effective_logp = log_d
-        elif log_d_interpolated is not None:
-            effective_logp = log_d_interpolated
 
         if solute_charge is None:
             # The descriptor estimate is nominal and needs pH speciation when possible.
@@ -987,7 +1010,7 @@ class OmniMembraneSimulator:
             K_d, K_c = self.hindrance_factors(lam_eff)
 
             # Total partition = steric x dielectric x Donnan x dehydration
-            phi_donnan = self.donnan_exclusion(z, C_z, X_d, ionic_strength_mM)
+            phi_donnan = self.donnan_exclusion(z, C_z, X_d, ionic_strength_mM) if flag_donnan_active else 1.0
             Phi_total = phi_orient * phi_diel * phi_donnan * phi_dehyd
             sigma = 1.0 - K_c * Phi_total if lam_eff < 1.0 else 1.0
             sigma = min(max(sigma, 0.0), 1.0)
@@ -1080,7 +1103,7 @@ class OmniMembraneSimulator:
         # In NF/RO, adsorptive fouling (negative ΔGs-m) typically INCREASES observed
         # rejection by adding a secondary barrier layer on the membrane surface,
         # narrowing effective pore radii.  Only extreme fouling degrades rejection.
-        fouling_factor = self.xdlvo_fouling_factor(delta_gs_m, C_feed)
+        fouling_factor = self.xdlvo_fouling_factor(delta_gs_m, C_feed) if flag_xdlvo_active else 1.0
 
         # --- Time-dependent fouling ---
         # Longer measurement times allow fouling buildup, which generally increases
@@ -1141,7 +1164,11 @@ class OmniMembraneSimulator:
                 "phi_dehyd": phi_dehyd if 'phi_dehyd' in locals() else 1.0,
                 "S_eff": S_eff if S_eff is not None else -1.0,
                 "lser_affinity": affinity if 'affinity' in locals() else 1.0,
-                "dyn_lser_weight": dyn_lser_weight
+                "dyn_lser_weight": dyn_lser_weight,
+                "flag_donnan_active": flag_donnan_active,
+                "flag_xdlvo_active": flag_xdlvo_active,
+                "flag_compaction_active": flag_compaction_active,
+                "flag_wenzel_active": flag_wenzel_active
             }
             return final_R * 100, internals
             
