@@ -1,0 +1,257 @@
+{
+  "question": "Do measured parameters plus shared fitted coefficients make the equations predict unseen references accurately?",
+  "split": {
+    "method": "literature-reference-disjoint",
+    "train_rows": 1224,
+    "test_rows": 277,
+    "train_references": 44,
+    "test_references": 14,
+    "test_reference_names": [
+      "A highly selective surface coating for enhanced membrane rejection ofendocrine disrupting compounds: Mechanistic insights andimplications",
+      "Artiﬁcial neural network models based on QSAR for predicting rejection of neutral organic compounds by polyamide nanoﬁltration and reverse osmosis membranes",
+      "Eﬀects of organic fouling and cleaning on the retention of pharmaceutically active compounds by ceramic nanoﬁltration membranes",
+      "Nanofilltration of perfluorooctanoic acid and perfluorooctane sulfonic acid as a function of water matrix properties",
+      "Nanofiltration and granular activated carbon treatment of perfluoroalkyl acids",
+      "Nanofiltration of perfluorooctanoic acid and perfluorooctane sulfonic acid as a function of water matrix properties",
+      "Rejection of Organic Micropollutants by Clean and Fouled Nanofiltration Membranes",
+      "Rejection of organic compounds by ultra-low pressure reverse osmosis membrane",
+      "Rejection of organic micropollutants (disinfection by-products, endocrine disrupting compounds, and pharmaceutically active compounds) by NF/RO membranes",
+      "Rejection of pharmaceuticals and personal care products (PPCPs) and endocrine disrupting chemicals (EDCs) by low pressure reverse osmosis membranes",
+      "Rejection of pharmaceuticals by nanofiltration (NF) membranes: Effect of fouling on rejection behaviour",
+      "Selection of High Flux Membrane for the Eﬀective Removal of ShortChain Perﬂuorocarboxylic Acids",
+      "Solute transport model for trace organic neutral and charged compounds through nanofilltration and reverse osmosis membranes",
+      "The eﬀect of water matrix, feed concentration and recovery on the rejection of pesticides using NF/RO membranes in water treatment"
+    ],
+    "optimizer_fit_rows": 180
+  },
+  "optimizer": {
+    "algorithm": "bounded differential evolution followed by Powell local refinement",
+    "objective": "stratified robust absolute error plus weak parameter regularization",
+    "maxiter": 4,
+    "popsize": 4,
+    "global_objective": 24.461031951199754,
+    "final_objective": 23.125185901594847
+  },
+  "fitted_parameters": {
+    "pore_scale": 1.321211955471239,
+    "donnan_scale": 0.9516065444529065,
+    "reject_gain": 1.4999995350487147,
+    "hydro_gain": 0.01101169700669618
+  },
+  "parameter_bounds": {
+    "pore_scale": [
+      0.7,
+      2.0
+    ],
+    "donnan_scale": [
+      0.05,
+      2.5
+    ],
+    "reject_gain": [
+      0.3,
+      1.5
+    ],
+    "hydro_gain": [
+      0.0,
+      3.0
+    ]
+  },
+  "scenarios": {
+    "core_existing": {
+      "train": {
+        "n": 1224,
+        "mae": 22.8919,
+        "rmse": 35.6986,
+        "bias": 22.8915,
+        "r2": -0.6901,
+        "within_20_pct": 65.11
+      },
+      "test": {
+        "n": 277,
+        "mae": 20.7,
+        "rmse": 31.7985,
+        "bias": 20.7,
+        "r2": -0.7322,
+        "within_20_pct": 65.34
+      },
+      "test_bands": [
+        {
+          "band": "0-20",
+          "n": 12,
+          "mae": 89.6151,
+          "rmse": 89.8578,
+          "bias": 89.6151,
+          "r2": -180.138,
+          "within_20_pct": 0.0
+        },
+        {
+          "band": "20-40",
+          "n": 17,
+          "mae": 66.9187,
+          "rmse": 67.0923,
+          "bias": 66.9187,
+          "r2": -191.6445,
+          "within_20_pct": 0.0
+        },
+        {
+          "band": "40-60",
+          "n": 26,
+          "mae": 49.4119,
+          "rmse": 49.6611,
+          "bias": 49.4119,
+          "r2": -100.303,
+          "within_20_pct": 0.0
+        },
+        {
+          "band": "60-80",
+          "n": 41,
+          "mae": 27.1377,
+          "rmse": 27.5654,
+          "bias": 27.1377,
+          "r2": -31.4746,
+          "within_20_pct": 0.0
+        },
+        {
+          "band": "80-100",
+          "n": 181,
+          "mae": 6.2075,
+          "rmse": 7.9347,
+          "bias": 6.2075,
+          "r2": -1.5612,
+          "within_20_pct": 100.0
+        }
+      ]
+    },
+    "all_measured_existing": {
+      "train": {
+        "n": 1224,
+        "mae": 22.912,
+        "rmse": 35.7259,
+        "bias": 22.9118,
+        "r2": -0.6926,
+        "within_20_pct": 65.11
+      },
+      "test": {
+        "n": 277,
+        "mae": 20.7194,
+        "rmse": 31.8212,
+        "bias": 20.7194,
+        "r2": -0.7347,
+        "within_20_pct": 65.34
+      },
+      "test_bands": [
+        {
+          "band": "0-20",
+          "n": 12,
+          "mae": 89.6712,
+          "rmse": 89.9179,
+          "bias": 89.6712,
+          "r2": -180.3804,
+          "within_20_pct": 0.0
+        },
+        {
+          "band": "20-40",
+          "n": 17,
+          "mae": 66.9237,
+          "rmse": 67.0973,
+          "bias": 66.9237,
+          "r2": -191.6736,
+          "within_20_pct": 0.0
+        },
+        {
+          "band": "40-60",
+          "n": 26,
+          "mae": 49.4896,
+          "rmse": 49.7368,
+          "bias": 49.4896,
+          "r2": -100.6121,
+          "within_20_pct": 0.0
+        },
+        {
+          "band": "60-80",
+          "n": 41,
+          "mae": 27.1528,
+          "rmse": 27.58,
+          "bias": 27.1528,
+          "r2": -31.5092,
+          "within_20_pct": 0.0
+        },
+        {
+          "band": "80-100",
+          "n": 181,
+          "mae": 6.2183,
+          "rmse": 7.945,
+          "bias": 6.2183,
+          "r2": -1.5678,
+          "within_20_pct": 100.0
+        }
+      ]
+    },
+    "all_measured_fitted_shared": {
+      "train": {
+        "n": 1224,
+        "mae": 33.4445,
+        "rmse": 41.9153,
+        "bias": -18.664,
+        "r2": -1.33,
+        "within_20_pct": 38.24
+      },
+      "test": {
+        "n": 277,
+        "mae": 30.4016,
+        "rmse": 38.7476,
+        "bias": -11.0038,
+        "r2": -1.5721,
+        "within_20_pct": 42.24
+      },
+      "test_bands": [
+        {
+          "band": "0-20",
+          "n": 12,
+          "mae": 51.6414,
+          "rmse": 63.1726,
+          "bias": 50.0965,
+          "r2": -88.5272,
+          "within_20_pct": 33.33
+        },
+        {
+          "band": "20-40",
+          "n": 17,
+          "mae": 42.5346,
+          "rmse": 48.4754,
+          "bias": 37.1319,
+          "r2": -99.5667,
+          "within_20_pct": 29.41
+        },
+        {
+          "band": "40-60",
+          "n": 26,
+          "mae": 35.9685,
+          "rmse": 37.3266,
+          "bias": 14.0694,
+          "r2": -56.2304,
+          "within_20_pct": 11.54
+        },
+        {
+          "band": "60-80",
+          "n": 41,
+          "mae": 23.1902,
+          "rmse": 27.1108,
+          "bias": 5.8524,
+          "r2": -30.4125,
+          "within_20_pct": 51.22
+        },
+        {
+          "band": "80-100",
+          "n": 181,
+          "mae": 28.6877,
+          "rmse": 38.0233,
+          "bias": -26.9956,
+          "r2": -57.814,
+          "within_20_pct": 46.41
+        }
+      ]
+    }
+  },
+  "seconds": 98.3
+}

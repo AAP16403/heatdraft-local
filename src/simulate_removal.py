@@ -4,6 +4,8 @@ from rdkit.Chem import Descriptors
 from rdkit.Chem import Crippen
 import math
 
+from parameter_resolution import JsonReferenceParameterProvider, ParameterResolver
+
 class OmniMembraneSimulator:
 
     # ------------------------------------------------------------------ #
@@ -197,11 +199,29 @@ class OmniMembraneSimulator:
                  n_quad=32,
                  feed_concentration_molm3=10.0,
                  empirical_conditions=None,
-                 bounds_policy="raise"):
+                 bounds_policy="raise",
+                 missing_parameter_policy="legacy",
+                 parameter_estimator=None,
+                 parameter_reference_provider=None):
 
         if bounds_policy not in ("raise", "clip"):
             raise ValueError("bounds_policy must be 'raise' or 'clip'")
         self.bounds_policy = bounds_policy
+        if parameter_reference_provider is None and missing_parameter_policy == "infer":
+            import os
+            prior_path = os.path.join(
+                os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                "models", "parameter_priors.json",
+            )
+            if os.path.exists(prior_path):
+                parameter_reference_provider = JsonReferenceParameterProvider(prior_path)
+        self.missing_parameter_policy = missing_parameter_policy
+        self.parameter_resolver = ParameterResolver(
+            policy=missing_parameter_policy,
+            estimator=parameter_estimator,
+            reference_provider=parameter_reference_provider,
+        )
+        self._last_parameter_resolution = {}
         self.empirical = self._validated_mapping(
             self.EMPIRICAL_DEFAULTS,
             self.EMPIRICAL_BOUNDS,
@@ -363,6 +383,17 @@ class OmniMembraneSimulator:
         self.p.update(params)
         self.epsilon_pore = self.p["eps_pore"]
         return self
+
+    def _resolve_ro_parameters(self, supplied, parameter_context=None):
+        """Resolve missing RO/NF inputs without consulting measured rejection."""
+        context = {
+            "C_feed": supplied.get("C_feed", self.C_feed_default),
+            "default_membrane_thickness_m": self.delta_m,
+        }
+        context.update(parameter_context or {})
+        resolved = self.parameter_resolver.resolve(supplied, context=context)
+        self._last_parameter_resolution = resolved
+        return resolved
 
     @staticmethod
     def _load_calibration(path=None):
@@ -832,6 +863,13 @@ class OmniMembraneSimulator:
                          rms_roughness_nm=None,
                          measurement_time_min=None,
                          mwco_da=None,
+                         defect_fraction=None,
+                         pore_distribution_sigma=None,
+                         inferred_pore_scale=None,
+                         donnan_screening=None,
+                         polymer_permeability_multiplier=None,
+                         concentration_polarization_multiplier=None,
+                         parameter_context=None,
                          ):
         """Mode 1: RO/NF with transient fouling, orientation-resolved steric
         partitioning, dielectric + Donnan exclusion, and SKK rejection.
@@ -846,6 +884,47 @@ class OmniMembraneSimulator:
         default because many membrane datasets already report fractional, speciated
         charge. Set ``solute_charge_is_effective=False`` only when supplying a nominal
         integer valence that still needs Henderson-Hasselbalch speciation."""
+        # --- Resolve missing parameters before evaluating the equations. ---
+        # Legacy mode intentionally preserves the historical None/default path.
+        if self.missing_parameter_policy != "legacy":
+            resolved = self._resolve_ro_parameters({
+                "C_feed": C_feed,
+                "pore_radius_nm": pore_radius_nm,
+                "pressure_bar": pressure_bar,
+                "membrane_zeta_mv": membrane_zeta_mv,
+                "contact_angle_deg": contact_angle_deg,
+                "pH": pH,
+                "pka": pka,
+                "ionic_strength_mM": ionic_strength_mM,
+                "membrane_thickness_m": membrane_thickness_m,
+                "rms_roughness_nm": rms_roughness_nm,
+                "measurement_time_min": measurement_time_min,
+                "mwco_da": mwco_da,
+                "defect_fraction": defect_fraction,
+                "pore_scale": inferred_pore_scale,
+                "pore_distribution_sigma": pore_distribution_sigma,
+                "donnan_screening": donnan_screening,
+                "polymer_permeability_multiplier": polymer_permeability_multiplier,
+                "concentration_polarization_multiplier": concentration_polarization_multiplier,
+            }, parameter_context=parameter_context)
+            pore_radius_nm = resolved["pore_radius_nm"].value
+            pressure_bar = resolved["pressure_bar"].value
+            membrane_zeta_mv = resolved["membrane_zeta_mv"].value
+            contact_angle_deg = resolved["contact_angle_deg"].value
+            pH = resolved["pH"].value
+            pka = resolved["pka"].value
+            ionic_strength_mM = resolved["ionic_strength_mM"].value
+            membrane_thickness_m = resolved["membrane_thickness_m"].value
+            rms_roughness_nm = resolved["rms_roughness_nm"].value
+            measurement_time_min = resolved["measurement_time_min"].value
+            mwco_da = resolved["mwco_da"].value
+            defect_fraction = resolved["defect_fraction"].value
+            inferred_pore_scale = resolved["pore_scale"].value
+            pore_distribution_sigma = resolved["pore_distribution_sigma"].value
+            donnan_screening = resolved["donnan_screening"].value
+            polymer_permeability_multiplier = resolved["polymer_permeability_multiplier"].value
+            concentration_polarization_multiplier = resolved["concentration_polarization_multiplier"].value
+
         # --- Per-row operating point (overrides hardcoded defaults) ---
         C_feed = (
             self.C_feed_default
@@ -861,6 +940,8 @@ class OmniMembraneSimulator:
         pH_local = self.bounded_value("pH", pH)
 
         r_p = self.r_p if pore_radius_nm is None else pore_radius_nm * 1e-9
+        if inferred_pore_scale is not None:
+            r_p *= float(inferred_pore_scale)
         P_0 = self.P_0 if pressure_bar is None else pressure_bar * 1e5
         if membrane_zeta_mv is None:
             X_d = self.X_d
@@ -873,6 +954,8 @@ class OmniMembraneSimulator:
         # --- Membrane charge density: use dataset value if provided ---
         if membrane_charge_density_molm3 is not None:
             X_d = self.bounded_value("membrane_charge_density", membrane_charge_density_molm3)
+        if donnan_screening is not None:
+            X_d *= min(max(float(donnan_screening), 0.0), 1.0)
 
         # Calculate base molecule properties first to get LogP for flags
         mw, r_s, z_est, logp, asphericity, hbd, hba, tpsa, ecc, n_arom = self.estimate_molecule(smiles)
@@ -919,6 +1002,11 @@ class OmniMembraneSimulator:
             else:
                 flag_wenzel_active = 1.0 # Hydrophilic readily enters Wenzel state
 
+        # 5. Steric Assumption Breakdown (False Physics Flag)
+        # Triggers when a small, neutral, hydrophobic molecule bypasses the pore via dissolution.
+        # This warns the ML model that the Spiegler-Kedem physics equation is hallucinating.
+        flag_steric_breakdown = 1.0 if (mw < 250.0 and effective_logp > 1.0) else 0.0
+
         # --- Membrane thickness & resistance from MWCO ---
         # DISABLED: ablation study showed MWCO correlation adds +1.04 MAE (crude empirical fit).
         # Kept as infrastructure for when a calibrated correlation is available.
@@ -930,6 +1018,26 @@ class OmniMembraneSimulator:
         # --- Wenzel roughness correction on contact angle ---
         if flag_wenzel_active and contact_angle_deg is not None and rms_roughness_nm is not None:
             contact_angle_deg = self.wenzel_contact_angle(contact_angle_deg, rms_roughness_nm)
+
+        if solute_charge is None:
+            z = self.effective_ionization(z_est, pka_local, pH_local)
+        elif solute_charge_is_effective:
+            z = float(solute_charge)
+        else:
+            z = self.effective_ionization(solute_charge, pka_local, pH_local)
+
+        # 5. Plasticization-Induced Free Volume Expansion (Local Swelling)
+        # Small, greasy, neutral molecules dissolve into the polyamide matrix and
+        # push polymer chains apart, dynamically expanding the effective pore radius.
+        if abs(z) < 0.1 and mw < 250.0 and effective_logp > 1.0:
+            # Alpha controls the intensity of the swelling
+            alpha_plastic = 0.35
+            # Exponential decay based on mass: a massive greasy molecule can't easily push chains apart
+            mass_decay = math.exp(-mw / 100.0)
+            plastic_strain = alpha_plastic * (effective_logp - 1.0) * mass_decay
+            # Cap the maximum local expansion to prevent physically impossible pore blowouts (e.g., +80% max)
+            plastic_strain = min(plastic_strain, 0.80)
+            r_p = r_p * (1.0 + plastic_strain)
 
         e_pore, mu_pore = self.confined_viscosity_dielectric(r_p * 1e9)
 
@@ -945,14 +1053,6 @@ class OmniMembraneSimulator:
 
         if solute_density_gcm3 is not None:
             pass  # density is used downstream in Wilke-Chang
-
-        if solute_charge is None:
-            # The descriptor estimate is nominal and needs pH speciation when possible.
-            z = self.effective_ionization(z_est, pka_local, pH_local)
-        elif solute_charge_is_effective:
-            z = float(solute_charge)
-        else:
-            z = self.effective_ionization(solute_charge, pka_local, pH_local)
 
         r_hyd = r_s * (1.0 + self.p["hydration_k"] * (hbd + hba)
                        + self.p["ion_hydration"] * abs(z))
@@ -1014,12 +1114,28 @@ class OmniMembraneSimulator:
             Phi_total = phi_orient * phi_diel * phi_donnan * phi_dehyd
             sigma = 1.0 - K_c * Phi_total if lam_eff < 1.0 else 1.0
             sigma = min(max(sigma, 0.0), 1.0)
+            if pore_distribution_sigma is not None and float(pore_distribution_sigma) > 1e-9:
+                sigma_psd = self.psd_weighted_sigma(
+                    r_steric, r_p, sigma_p=float(pore_distribution_sigma)
+                )
+                # Combine steric PSD reflection with the remaining independent
+                # barriers.  Replacing total reflection with sigma_psd would
+                # incorrectly erase Donnan, dielectric, and dehydration exclusion.
+                nonsteric_partition = phi_diel * phi_donnan * phi_dehyd
+                sigma_nonsteric = min(
+                    max(1.0 - K_c * nonsteric_partition, 0.0), 1.0
+                )
+                sigma = 1.0 - (1.0 - sigma_psd) * (1.0 - sigma_nonsteric)
 
             # Flux loop (Picard with under-relaxation)
             J_w = P_z / (self.mu * R_m_swollen)
             relaxation = self.empirical["picard_relaxation"]
             for _ in range(self.empirical["picard_iterations"]):
-                exp_factor = math.exp(min(J_w / k_mt, self.empirical["concentration_polarization_exp_cap"]))
+                cp_multiplier = 1.0 if concentration_polarization_multiplier is None else float(concentration_polarization_multiplier)
+                exp_factor = math.exp(min(
+                    cp_multiplier * J_w / k_mt,
+                    self.empirical["concentration_polarization_exp_cap"],
+                ))
                 if C_z < 0.001:
                     # Freundlich Isotherm for trace: non-linear adsorption buildup
                     n_F = 1.5
@@ -1049,6 +1165,8 @@ class OmniMembraneSimulator:
                 h_bond_friction = math.exp(-self.p["hbond_k"] * (hba + hbd))
                 D_m = D_i * self.p["dm_factor"] * entanglement_factor * h_bond_friction
                 P_SD = (D_m * K_m) / delta_m_local
+                if polymer_permeability_multiplier is not None:
+                    P_SD *= float(polymer_permeability_multiplier)
 
                 P_s_dynamic = P_s_pore + P_SD
 
@@ -1115,6 +1233,12 @@ class OmniMembraneSimulator:
         passage = passage ** self.p["reject_gain"]
         passage = passage * fouling_factor * time_factor
         passage = min(max(passage, 0.0), 1.0)
+
+        # Explicit non-selective defect pathway is combined after selective
+        # transport corrections so it cannot be erased by the reject-gain term.
+        if defect_fraction is not None:
+            defect = min(max(float(defect_fraction), 0.0), 0.20)
+            passage = (1.0 - defect) * passage + defect
         overall_rejection = 1.0 - passage
 
         # --- Phase 1C: Sorption Breakthrough ---
@@ -1168,11 +1292,132 @@ class OmniMembraneSimulator:
                 "flag_donnan_active": flag_donnan_active,
                 "flag_xdlvo_active": flag_xdlvo_active,
                 "flag_compaction_active": flag_compaction_active,
-                "flag_wenzel_active": flag_wenzel_active
+                "flag_wenzel_active": flag_wenzel_active,
+                "flag_steric_breakdown": flag_steric_breakdown
             }
+            if self._last_parameter_resolution:
+                internals["parameter_resolution"] = self.parameter_resolver.serialize(
+                    self._last_parameter_resolution
+                )
+            internals["defect_fraction"] = 0.0 if defect_fraction is None else float(defect_fraction)
+            internals["pore_distribution_sigma"] = (
+                -1.0 if pore_distribution_sigma is None else float(pore_distribution_sigma)
+            )
             return final_R * 100, internals
             
         return final_R * 100
+
+    def simulate_mode_RO_distribution(self, smiles, confidence_level=0.80,
+                                      samples=32, **conditions):
+        """Return central rejection plus uncertainty from missing parameters.
+
+        The measured rejection is never an input.  Explicit values have zero
+        sampling width; inferred values are sampled inside their plausible
+        bounds and passed through the same RO/NF equations.
+        """
+        conditions = dict(conditions)
+        conditions.pop("verbose", None)
+        conditions.pop("return_internals", None)
+        if not 0.0 < float(confidence_level) < 1.0:
+            raise ValueError("confidence_level must be between 0 and 1")
+        if int(samples) < 2:
+            raise ValueError("samples must be at least 2")
+
+        registry_inputs = {
+            "pore_radius_nm": conditions.get("pore_radius_nm"),
+            "pressure_bar": conditions.get("pressure_bar"),
+            "membrane_zeta_mv": conditions.get("membrane_zeta_mv"),
+            "contact_angle_deg": conditions.get("contact_angle_deg"),
+            "pH": conditions.get("pH"),
+            "pka": conditions.get("pka"),
+            "ionic_strength_mM": conditions.get("ionic_strength_mM"),
+            "membrane_thickness_m": conditions.get("membrane_thickness_m"),
+            "rms_roughness_nm": conditions.get("rms_roughness_nm"),
+            "measurement_time_min": conditions.get("measurement_time_min"),
+            "mwco_da": conditions.get("mwco_da"),
+            "defect_fraction": conditions.get("defect_fraction"),
+            "pore_scale": conditions.get("inferred_pore_scale"),
+            "pore_distribution_sigma": conditions.get("pore_distribution_sigma"),
+            "donnan_screening": conditions.get("donnan_screening"),
+            "polymer_permeability_multiplier": conditions.get("polymer_permeability_multiplier"),
+            "concentration_polarization_multiplier": conditions.get("concentration_polarization_multiplier"),
+        }
+        context = {
+            "C_feed": conditions.get("C_feed", self.C_feed_default),
+            "default_membrane_thickness_m": self.delta_m,
+            "smiles": smiles,
+        }
+        context.update(conditions.get("parameter_context") or {})
+        resolved = self.parameter_resolver.resolve(registry_inputs, context=context)
+
+        central_conditions = dict(conditions)
+        key_map = {
+            "pore_scale": "inferred_pore_scale",
+        }
+        for name, item in resolved.items():
+            central_conditions[key_map.get(name, name)] = item.value
+
+        central, internals = self.simulate_mode_RO(
+            smiles, return_internals=True, verbose=False, **central_conditions
+        )
+        seed = self.parameter_resolver.deterministic_seed(
+            {"smiles": smiles, **central_conditions}
+        )
+        draws = self.parameter_resolver.sample(resolved, int(samples), seed)
+        predictions = []
+        sampled_values = {name: [] for name in resolved}
+        for draw in draws:
+            draw_conditions = dict(conditions)
+            for name, value in draw.items():
+                draw_conditions[key_map.get(name, name)] = value
+                sampled_values[name].append(value)
+            predictions.append(self.simulate_mode_RO(
+                smiles, verbose=False, **draw_conditions
+            ))
+
+        prediction_array = np.asarray(predictions, dtype=float)
+        tail = (1.0 - float(confidence_level)) / 2.0
+        lower, upper = np.quantile(prediction_array, [tail, 1.0 - tail])
+        sensitivity = {}
+        for name, values in sampled_values.items():
+            x = np.asarray(values, dtype=float)
+            if np.ptp(x) <= 1e-15 or np.std(prediction_array) <= 1e-15:
+                sensitivity[name] = 0.0
+            else:
+                sensitivity[name] = float(np.corrcoef(x, prediction_array)[0, 1])
+
+        serialized = self.parameter_resolver.serialize(resolved)
+        warnings = []
+        inferred = [name for name, item in resolved.items() if item.inferred]
+        if inferred:
+            warnings.append("Missing parameters were inferred: " + ", ".join(inferred))
+        if upper - lower > 20.0:
+            warnings.append("Prediction is highly sensitive to missing-parameter uncertainty")
+        low_confidence = [
+            name for name, item in resolved.items() if item.inferred and item.confidence < 0.4
+        ]
+        if low_confidence:
+            warnings.append("Low-confidence parameter estimates: " + ", ".join(low_confidence))
+
+        return {
+            "prediction": float(central),
+            "prediction_interval": {
+                "lower": float(lower),
+                "upper": float(upper),
+                "level": float(confidence_level),
+                "samples": int(samples),
+            },
+            "physics_prediction": float(central),
+            "resolved_parameters": serialized,
+            "parameter_confidences": {
+                name: item.confidence for name, item in resolved.items()
+            },
+            "sensitivity": sensitivity,
+            "internals": internals,
+            "warnings": warnings,
+            "missing_parameter_policy": self.missing_parameter_policy,
+            "model_version": "physics-missing-parameter-v1",
+        }
 
     # ------------------------------------------------------------------ #
     #  PINN FEATURE EXTRACTION                                           #
@@ -1189,6 +1434,22 @@ class OmniMembraneSimulator:
         membrane x operating point) rather than one default. Arguments left None
         fall back to the instance defaults."""
         try:
+            if self.missing_parameter_policy != "legacy":
+                resolved = self._resolve_ro_parameters({
+                    "C_feed": C_feed,
+                    "pore_radius_nm": pore_radius_nm,
+                    "pressure_bar": pressure_bar,
+                    "membrane_zeta_mv": membrane_zeta_mv,
+                    "contact_angle_deg": contact_angle_deg,
+                    "pH": pH,
+                    "pka": pka,
+                })
+                pore_radius_nm = resolved["pore_radius_nm"].value
+                pressure_bar = resolved["pressure_bar"].value
+                membrane_zeta_mv = resolved["membrane_zeta_mv"].value
+                contact_angle_deg = resolved["contact_angle_deg"].value
+                pH = resolved["pH"].value
+                pka = resolved["pka"].value
             # --- per-row operating point (mirrors simulate_mode_RO) ---
             C_feed = (
                 self.C_feed_default
@@ -1228,7 +1489,9 @@ class OmniMembraneSimulator:
             r_steric = r_s * (1.0 + self.p["ion_hydration"] * abs(z))
             a_ax, b_ax, p_aspect = self.ellipsoid_axes(r_steric, asphericity, ecc)
 
-            phi_diel, z_eff = self.dielectric_exclusion(z, r_steric, tpsa, mw, self.e_w, self.e_w)
+            phi_diel, z_eff = self.dielectric_exclusion(
+                z, r_steric, tpsa, mw, self.epsilon_pore, self.epsilon
+            )
             phi_donnan = self.donnan_exclusion(z, C_feed, X_d)
             phi_dehyd = self.dehydration_barrier(r_s, r_hyd, r_p, hbd, hba, mw)
 

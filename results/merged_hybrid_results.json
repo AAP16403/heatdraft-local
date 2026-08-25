@@ -1,0 +1,246 @@
+{
+  "architecture": "parameter-informed confidence-gated residual",
+  "split": {
+    "train_rows": 735,
+    "validation_rows": 225,
+    "test_rows": 158
+  },
+  "selected_parameter_gate_floor": 1.0,
+  "validation_floor_trials": [
+    {
+      "floor": 0.0,
+      "mae": 16.6894
+    },
+    {
+      "floor": 0.05,
+      "mae": 16.0678
+    },
+    {
+      "floor": 0.1,
+      "mae": 15.4619
+    },
+    {
+      "floor": 0.15,
+      "mae": 14.8813
+    },
+    {
+      "floor": 0.2,
+      "mae": 14.3314
+    },
+    {
+      "floor": 0.25,
+      "mae": 13.8274
+    },
+    {
+      "floor": 0.3,
+      "mae": 13.3669
+    },
+    {
+      "floor": 0.35,
+      "mae": 12.9491
+    },
+    {
+      "floor": 0.4,
+      "mae": 12.5564
+    },
+    {
+      "floor": 0.45,
+      "mae": 12.1987
+    },
+    {
+      "floor": 0.5,
+      "mae": 11.8932
+    },
+    {
+      "floor": 0.55,
+      "mae": 11.6164
+    },
+    {
+      "floor": 0.6,
+      "mae": 11.3695
+    },
+    {
+      "floor": 0.65,
+      "mae": 11.1552
+    },
+    {
+      "floor": 0.7,
+      "mae": 10.9838
+    },
+    {
+      "floor": 0.75,
+      "mae": 10.8274
+    },
+    {
+      "floor": 0.8,
+      "mae": 10.6774
+    },
+    {
+      "floor": 0.85,
+      "mae": 10.5783
+    },
+    {
+      "floor": 0.9,
+      "mae": 10.5092
+    },
+    {
+      "floor": 0.95,
+      "mae": 10.4499
+    },
+    {
+      "floor": 1.0,
+      "mae": 10.4054
+    }
+  ],
+  "validation_regime_gates": [
+    {
+      "physics_band": "0\u201340",
+      "n_validation": 0,
+      "gate": 1.0,
+      "physics_mae": null,
+      "gated_mae": null
+    },
+    {
+      "physics_band": "40\u201360",
+      "n_validation": 0,
+      "gate": 1.0,
+      "physics_mae": null,
+      "gated_mae": null
+    },
+    {
+      "physics_band": "60\u201380",
+      "n_validation": 0,
+      "gate": 1.0,
+      "physics_mae": null,
+      "gated_mae": null
+    },
+    {
+      "physics_band": "80\u2013100",
+      "n_validation": 225,
+      "gate": 0.95,
+      "physics_mae": 20.178,
+      "gated_mae": 10.41
+    }
+  ],
+  "holdout": {
+    "parameter_informed_physics": {
+      "n": 158,
+      "mae": 29.2973,
+      "rmse": 44.0042,
+      "bias": 29.2973,
+      "r2": -0.7921,
+      "within_20_pct": 59.49
+    },
+    "merged_hybrid": {
+      "n": 158,
+      "mae": 13.1534,
+      "rmse": 21.2328,
+      "bias": 7.7276,
+      "r2": 0.5827,
+      "within_20_pct": 76.58
+    },
+    "existing_hybrid": {
+      "n": 158,
+      "mae": 12.7574,
+      "rmse": 20.6466,
+      "bias": 7.7044,
+      "r2": 0.6055,
+      "within_20_pct": 78.48
+    },
+    "by_actual_rejection_band": [
+      {
+        "actual_rejection_band": "0\u201320",
+        "n": 25,
+        "physics_mae": 90.7305,
+        "hybrid_mae": 36.6858,
+        "mae_change": -54.0447
+      },
+      {
+        "actual_rejection_band": "20\u201340",
+        "n": 9,
+        "physics_mae": 71.5149,
+        "hybrid_mae": 22.775,
+        "mae_change": -48.74
+      },
+      {
+        "actual_rejection_band": "40\u201360",
+        "n": 12,
+        "physics_mae": 52.3973,
+        "hybrid_mae": 20.9952,
+        "mae_change": -31.4021
+      },
+      {
+        "actual_rejection_band": "60\u201380",
+        "n": 18,
+        "physics_mae": 27.1924,
+        "hybrid_mae": 16.9599,
+        "mae_change": -10.2325
+      },
+      {
+        "actual_rejection_band": "80\u2013100",
+        "n": 94,
+        "physics_mae": 6.3706,
+        "hybrid_mae": 4.2436,
+        "mae_change": -2.1271
+      }
+    ]
+  },
+  "external": {
+    "parameter_informed_physics": {
+      "n": 16,
+      "mae": 15.7931,
+      "rmse": 25.6437,
+      "bias": 15.7931,
+      "r2": -0.6109,
+      "within_20_pct": 75.0
+    },
+    "merged_hybrid": {
+      "n": 16,
+      "mae": 13.327,
+      "rmse": 20.2216,
+      "bias": 6.15,
+      "r2": -0.0017,
+      "within_20_pct": 75.0
+    },
+    "existing_hybrid": {
+      "n": 16,
+      "mae": 13.4609,
+      "rmse": 20.8522,
+      "bias": 7.7354,
+      "r2": -0.0651,
+      "within_20_pct": 75.0
+    },
+    "by_actual_rejection_band": [
+      {
+        "actual_rejection_band": "20\u201340",
+        "n": 1,
+        "physics_mae": 68.0,
+        "hybrid_mae": 58.0496,
+        "mae_change": -9.9504
+      },
+      {
+        "actual_rejection_band": "40\u201360",
+        "n": 1,
+        "physics_mae": 55.1908,
+        "hybrid_mae": 27.3205,
+        "mae_change": -27.8703
+      },
+      {
+        "actual_rejection_band": "60\u201380",
+        "n": 2,
+        "physics_mae": 33.45,
+        "hybrid_mae": 28.5227,
+        "mae_change": -4.9273
+      },
+      {
+        "actual_rejection_band": "80\u2013100",
+        "n": 12,
+        "physics_mae": 5.2165,
+        "hybrid_mae": 5.9013,
+        "mae_change": 0.6848
+      }
+    ]
+  },
+  "promote": false,
+  "seconds": 194.1
+}

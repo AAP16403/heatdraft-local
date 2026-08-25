@@ -1,0 +1,188 @@
+{
+  "dataset": {
+    "source": "data/Nature paper.xlsx",
+    "rows": 1501,
+    "references": 58,
+    "molecules": 191,
+    "evaluation_type": "same-dataset descriptive benchmark; not an external holdout"
+  },
+  "overall": {
+    "legacy": {
+      "n": 1501,
+      "mae": 22.5073,
+      "rmse": 35.0381,
+      "bias": 22.5072,
+      "r2": -0.6972,
+      "within_20_pct": 65.16
+    },
+    "inferred": {
+      "n": 1501,
+      "mae": 22.5122,
+      "rmse": 35.0442,
+      "bias": 22.512,
+      "r2": -0.6978,
+      "within_20_pct": 65.16
+    }
+  },
+  "by_rejection_band": [
+    {
+      "group": "0-20",
+      "n": 107,
+      "legacy": {
+        "n": 107,
+        "mae": 89.1053,
+        "rmse": 89.294,
+        "bias": 89.1053,
+        "r2": -233.7439,
+        "within_20_pct": 0.0
+      },
+      "inferred": {
+        "n": 107,
+        "mae": 89.1218,
+        "rmse": 89.3098,
+        "bias": 89.1218,
+        "r2": -233.8269,
+        "within_20_pct": 0.0
+      }
+    },
+    {
+      "group": "20-40",
+      "n": 99,
+      "legacy": {
+        "n": 99,
+        "mae": 69.0697,
+        "rmse": 69.3408,
+        "bias": 69.0697,
+        "r2": -129.4047,
+        "within_20_pct": 0.0
+      },
+      "inferred": {
+        "n": 99,
+        "mae": 69.0854,
+        "rmse": 69.3556,
+        "bias": 69.0854,
+        "r2": -129.4603,
+        "within_20_pct": 0.0
+      }
+    },
+    {
+      "group": "40-60",
+      "n": 115,
+      "legacy": {
+        "n": 115,
+        "mae": 49.3658,
+        "rmse": 49.6639,
+        "bias": 49.3658,
+        "r2": -82.1798,
+        "within_20_pct": 0.0
+      },
+      "inferred": {
+        "n": 115,
+        "mae": 49.3691,
+        "rmse": 49.6672,
+        "bias": 49.3691,
+        "r2": -82.1908,
+        "within_20_pct": 0.0
+      }
+    },
+    {
+      "group": "60-80",
+      "n": 202,
+      "legacy": {
+        "n": 202,
+        "mae": 28.0321,
+        "rmse": 28.545,
+        "bias": 28.0321,
+        "r2": -27.093,
+        "within_20_pct": 0.0
+      },
+      "inferred": {
+        "n": 202,
+        "mae": 28.0362,
+        "rmse": 28.5492,
+        "bias": 28.0362,
+        "r2": -27.1013,
+        "within_20_pct": 0.0
+      }
+    },
+    {
+      "group": "80-100",
+      "n": 978,
+      "legacy": {
+        "n": 978,
+        "mae": 6.2084,
+        "rmse": 8.1727,
+        "bias": 6.2081,
+        "r2": -1.3586,
+        "within_20_pct": 100.0
+      },
+      "inferred": {
+        "n": 978,
+        "mae": 6.2112,
+        "rmse": 8.1761,
+        "bias": 6.2109,
+        "r2": -1.3606,
+        "within_20_pct": 100.0
+      }
+    }
+  ],
+  "by_membrane_type": [
+    {
+      "group": "NF",
+      "n": 910,
+      "legacy": {
+        "n": 910,
+        "mae": 27.89,
+        "rmse": 40.0125,
+        "bias": 27.8897,
+        "r2": -0.9379,
+        "within_20_pct": 56.15
+      },
+      "inferred": {
+        "n": 910,
+        "mae": 27.8979,
+        "rmse": 40.0213,
+        "bias": 27.8977,
+        "r2": -0.9388,
+        "within_20_pct": 56.15
+      }
+    },
+    {
+      "group": "RO",
+      "n": 591,
+      "legacy": {
+        "n": 591,
+        "mae": 14.2194,
+        "rmse": 25.5505,
+        "bias": 14.2194,
+        "r2": -0.4475,
+        "within_20_pct": 79.02
+      },
+      "inferred": {
+        "n": 591,
+        "mae": 14.2194,
+        "rmse": 25.5505,
+        "bias": 14.2194,
+        "r2": -0.4475,
+        "within_20_pct": 79.02
+      }
+    }
+  ],
+  "parameter_source_counts": {
+    "explicit": 13006,
+    "derived_from_feed_concentration": 1501,
+    "simulator_geometry": 1501,
+    "reference_database:membrane_type": 16,
+    "theory_prior": 9006,
+    "reference_database:membrane": 214,
+    "reference_database:compound": 273
+  },
+  "uncertainty_audit": {
+    "n": 100,
+    "nominal_coverage_pct": 80.0,
+    "empirical_coverage_pct": 44.0,
+    "median_width": 12.7595,
+    "mean_width": 35.4054
+  },
+  "seconds": 142.5
+}

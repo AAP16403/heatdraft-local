@@ -5,6 +5,7 @@ import math
 import joblib
 import numpy as np
 
+from parameter_resolution import JsonReferenceParameterProvider
 from simulate_removal import OmniMembraneSimulator
 
 
@@ -69,6 +70,7 @@ FEATURE_NAMES = [
     "flag_xdlvo_active",
     "flag_compaction_active",
     "flag_wenzel_active",
+    "flag_steric_breakdown",
 ]
 
 
@@ -128,6 +130,7 @@ def build_hybrid_features(
     rms_roughness_nm=None,
     measurement_time_min=None,
     mwco_da=None,
+    parameter_context=None,
 ):
     """Return a physics prediction and compact nonlinear-correction features."""
     mw, radius, estimated_charge, logp, asphericity, hbd, hba, tpsa, ecc, arom = (
@@ -184,6 +187,7 @@ def build_hybrid_features(
         rms_roughness_nm=rms_roughness_nm,
         measurement_time_min=measurement_time_min,
         mwco_da=mwco_da,
+        parameter_context=parameter_context,
         solute_charge_is_effective=solute_charge_is_effective,
         verbose=False,
         return_internals=True,
@@ -277,10 +281,11 @@ def build_hybrid_features(
             np.nan_to_num(_finite(rms_roughness_nm), nan=-1.0),
             np.nan_to_num(_finite(measurement_time_min), nan=-1.0),
             np.nan_to_num(_finite(mwco_da), nan=-1.0),
-            internals.get("flag_donnan_active", 1.0),
-            internals.get("flag_xdlvo_active", 1.0),
+            internals.get("flag_donnan_active", 0.0),
+            internals.get("flag_xdlvo_active", 0.0),
             internals.get("flag_compaction_active", 0.0),
             internals.get("flag_wenzel_active", 0.0),
+            internals.get("flag_steric_breakdown", 0.0),
         ],
         dtype=float,
     )
@@ -299,6 +304,13 @@ class HybridRejectionPredictor:
         self.simulator = OmniMembraneSimulator(
             learnable_params=payload["physics_params"],
             empirical_conditions=payload["empirical_conditions"],
+            missing_parameter_policy=payload.get(
+                "missing_parameter_policy", "legacy"
+            ),
+            parameter_reference_provider=(
+                JsonReferenceParameterProvider(payload["parameter_prior_path"])
+                if payload.get("parameter_prior_path") else None
+            ),
         )
         self.lower = np.asarray(payload["feature_lower"], dtype=float)
         self.upper = np.asarray(payload["feature_upper"], dtype=float)
@@ -306,6 +318,29 @@ class HybridRejectionPredictor:
         self.band_edges = np.asarray(payload["band_edges"], dtype=float)
         self.band_gates = np.asarray(payload["band_gates"], dtype=float)
         self.correction_cap = float(payload["correction_cap"])
+        self.parameter_gate_floor = float(payload.get("parameter_gate_floor", 1.0))
+        self.parameter_gate_power = float(payload.get("parameter_gate_power", 1.0))
+        self.confidence_parameters = tuple(payload.get("confidence_parameters", ()))
+
+    def _parameter_confidence_gate(self):
+        """Confidence gate for inferred mechanism parameters only.
+
+        Explicit measurements do not penalize the residual.  The floor is
+        selected on validation data and prevents an immature parameter model
+        from unnecessarily disabling a useful residual correction.
+        """
+        resolved = getattr(self.simulator, "_last_parameter_resolution", {})
+        relevant = [
+            resolved[name] for name in self.confidence_parameters
+            if name in resolved and resolved[name].inferred
+        ]
+        if not relevant:
+            return 1.0, 1.0
+        confidence = float(np.mean([item.confidence for item in relevant]))
+        gate = self.parameter_gate_floor + (1.0 - self.parameter_gate_floor) * (
+            confidence ** self.parameter_gate_power
+        )
+        return float(np.clip(gate, 0.0, 1.0)), confidence
 
     @classmethod
     def load(cls, path="hybrid_residual_model.joblib"):
@@ -362,6 +397,8 @@ class HybridRejectionPredictor:
         gate, ood_distance, coverage, band_index = self._situation_gate(
             features, physics
         )
+        parameter_gate, parameter_confidence = self._parameter_confidence_gate()
+        gate *= parameter_gate
         correction = gate * residual
         prediction = float(np.clip(physics + correction, 0.0, 100.0))
         if not return_details:
@@ -373,6 +410,9 @@ class HybridRejectionPredictor:
             "applied_correction": correction,
             "applied_ml_correction": correction,
             "situation_gate": gate,
+            "domain_regime_gate": gate / max(parameter_gate, 1e-12),
+            "parameter_confidence_gate": parameter_gate,
+            "parameter_confidence": parameter_confidence,
             "ood_distance": ood_distance,
             "feature_coverage": coverage,
             "regime_index": band_index,

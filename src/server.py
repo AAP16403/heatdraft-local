@@ -7,11 +7,19 @@ from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from heatdraft_pipeline import TabularAttentionNet
 import warnings
+from pathlib import Path
+
+from parameter_resolution import JsonReferenceParameterProvider
 warnings.filterwarnings('ignore')
 
 try:
     from hybrid_rejection import HybridRejectionPredictor
     hybrid_predictor = HybridRejectionPredictor.load()
+    prior_path = Path(__file__).resolve().parents[1] / "models" / "parameter_priors.json"
+    if prior_path.exists():
+        hybrid_predictor.simulator.parameter_resolver.reference_provider = (
+            JsonReferenceParameterProvider(prior_path)
+        )
     print("Situation-aware physics residual model loaded.")
 except Exception as e:
     hybrid_predictor = None
@@ -91,8 +99,7 @@ def predict():
         concentration = float(
             row.get("Initial concentration of compound (mg/L)", 10.0) or 10.0
         )
-        details = hybrid_predictor.predict(
-            str(row["SMILES"]),
+        hybrid_conditions = dict(
             C_feed=max(concentration / mw, 1e-3),
             pore_radius_nm=float(row["MB pore radius rp (nm)"]),
             pressure_bar=float(row["Pressure (kPa)"]) / 100.0,
@@ -119,7 +126,50 @@ def predict():
             pH=float(row["pH"]) if pd.notnull(row.get("pH")) else None,
             membrane_type=row.get("Type of MB"),
             solute_charge_is_effective=True,
-            return_details=True,
+        )
+        infer_requested = str(data.get("inferMissingParameters", "false")).lower() in {
+            "1", "true", "yes", "on"
+        }
+        if infer_requested:
+            simulator = hybrid_predictor.simulator
+            previous_policy = simulator.missing_parameter_policy
+            previous_resolver_policy = simulator.parameter_resolver.policy
+            try:
+                simulator.missing_parameter_policy = "infer"
+                simulator.parameter_resolver.policy = "infer"
+                # Non-equation metadata is consumed by the hybrid feature builder,
+                # not the simulator distribution method.
+                physics_conditions = dict(hybrid_conditions)
+                physics_conditions.pop("membrane_type", None)
+                physics_conditions["parameter_context"] = {
+                    "compound_name": cont_name,
+                    "membrane_name": mb_name,
+                    "membrane_type": row.get("Type of MB"),
+                    "reference": row.get("Reference"),
+                }
+                distribution = simulator.simulate_mode_RO_distribution(
+                    str(row["SMILES"]),
+                    samples=int(data.get("uncertaintySamples", 32)),
+                    **physics_conditions,
+                )
+            finally:
+                simulator.missing_parameter_policy = previous_policy
+                simulator.parameter_resolver.policy = previous_resolver_policy
+            return jsonify({
+                "predicted_removal": distribution["prediction"],
+                "physics_prediction": distribution["physics_prediction"],
+                "prediction_interval": distribution["prediction_interval"],
+                "resolved_parameters": distribution["resolved_parameters"],
+                "parameter_confidences": distribution["parameter_confidences"],
+                "sensitivity": distribution["sensitivity"],
+                "warnings": distribution["warnings"],
+                "model_version": distribution["model_version"],
+                "missing_parameter_policy": "infer",
+                "confidence": "low" if distribution["warnings"] else "medium",
+            })
+
+        details = hybrid_predictor.predict(
+            str(row["SMILES"]), return_details=True, **hybrid_conditions
         )
         gate = details.get("situation_gate", 0.0)
         conf_str = "high" if gate > 0.8 else ("medium" if gate > 0.4 else "low")

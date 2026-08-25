@@ -211,6 +211,18 @@ def _fit_regime_gates(model, features, actual, physics):
     diagnostics = []
     for low, high in zip(BAND_EDGES[:-1], BAND_EDGES[1:]):
         mask = (physics >= low) & (physics < high)
+        if not mask.any():
+            gates.append(1.0)
+            diagnostics.append(
+                {
+                    "physics_band": f"{low:.0f}–{min(high, 100):.0f}",
+                    "n_validation": 0,
+                    "gate": 1.0,
+                    "physics_mae": None,
+                    "gated_mae": None,
+                }
+            )
+            continue
         base_mae = float(np.mean(np.abs(physics[mask] - actual[mask])))
         if int(mask.sum()) >= 15:
             best_gate, best_mae = 0.3, base_mae

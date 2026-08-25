@@ -1,0 +1,52 @@
+{
+  "group": {
+    "reference": "The role of membrane surface charge and solute physico-chemical properties in the rejection of organic acids by NF membranes",
+    "membrane": "NF200",
+    "rows": 8
+  },
+  "result": {
+    "parameters": {
+      "defect_fraction": 0.19168542458745041,
+      "pore_scale": 1.9459172675871204,
+      "donnan_screening": 0.43831410456688746
+    },
+    "objective": 3.33915298993298,
+    "mae": 24.715804670334414,
+    "predictions": [
+      75.72570471697017,
+      76.19863979796474,
+      76.51745128508325,
+      76.6553769709823,
+      76.70397468851758,
+      76.72000019474314,
+      76.72735514579294,
+      76.72735514579294
+    ],
+    "near_optimal_ranges": {
+      "defect_fraction": {
+        "low": 0.19168542458745041,
+        "high": 0.19168542458745041
+      },
+      "pore_scale": {
+        "low": 1.9459172675871204,
+        "high": 1.9459172675871204
+      },
+      "donnan_screening": {
+        "low": 0.43831410456688746,
+        "high": 0.43831410456688746
+      }
+    },
+    "boundary_hits": [
+      "defect_fraction",
+      "pore_scale"
+    ],
+    "identifiability": {
+      "defect_fraction": "undetermined",
+      "pore_scale": "undetermined",
+      "donnan_screening": "undetermined"
+    },
+    "alternative_count": 1,
+    "algorithm": "Sobol multi-start + bounded L-BFGS-B; differential-evolution fallback",
+    "classification": "equation_structure_failure"
+  }
+}

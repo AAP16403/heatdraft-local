@@ -32,6 +32,23 @@ def payload(residual=10.0, gates=None):
 
 
 class HybridRejectionTests(unittest.TestCase):
+    def test_parameter_confidence_gate_is_bounded_and_auditable(self):
+        item = payload(residual=10.0)
+        item.update({
+            "missing_parameter_policy": "infer",
+            "confidence_parameters": ["defect_fraction", "pore_scale"],
+            "parameter_gate_floor": 0.5,
+        })
+        predictor = HybridRejectionPredictor(item)
+        details = predictor.predict("CCO", return_details=True)
+        self.assertGreaterEqual(details["parameter_confidence_gate"], 0.5)
+        self.assertLessEqual(details["parameter_confidence_gate"], 1.0)
+        self.assertAlmostEqual(
+            details["situation_gate"],
+            details["domain_regime_gate"]
+            * details["parameter_confidence_gate"],
+        )
+
     def test_prediction_and_correction_are_bounded(self):
         predictor = HybridRejectionPredictor(payload(residual=100.0))
         details = predictor.predict("CCO", return_details=True)

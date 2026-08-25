@@ -1,0 +1,103 @@
+{
+  "definition": "existing-hybrid holdout rows with absolute error >20 points",
+  "n_rows": 34,
+  "n_molecules": 19,
+  "overprediction_rows": 32,
+  "equation_parameters_of_interest": {
+    "hydro_gain": 0.0,
+    "ion_hydration": 0.0,
+    "reject_gain": 1.0,
+    "pore_scale": 1.0
+  },
+  "baseline": {
+    "physics": {
+      "mae": 72.6348,
+      "bias": 72.6348,
+      "improvement_vs_physics_mae": 0.0
+    },
+    "hybrid": {
+      "mae": 39.9553,
+      "bias": 35.5708,
+      "improvement_vs_physics_mae": 32.6795
+    }
+  },
+  "counterfactuals": {
+    "pore_scale_1_25": {
+      "mae": 72.4031,
+      "bias": 72.4031,
+      "improvement_vs_physics_mae": 0.2317
+    },
+    "pore_scale_1_50": {
+      "mae": 71.8208,
+      "bias": 71.8208,
+      "improvement_vs_physics_mae": 0.814
+    },
+    "defect_0_10": {
+      "mae": 65.466,
+      "bias": 65.406,
+      "improvement_vs_physics_mae": 7.1687
+    },
+    "defect_0_20": {
+      "mae": 58.8254,
+      "bias": 58.1773,
+      "improvement_vs_physics_mae": 13.8094
+    },
+    "donnan_screening_0_10": {
+      "mae": 72.6319,
+      "bias": 72.6319,
+      "improvement_vs_physics_mae": 0.0028
+    },
+    "polymer_perm_x10": {
+      "mae": 72.6348,
+      "bias": 72.6348,
+      "improvement_vs_physics_mae": 0.0
+    },
+    "hydro_gain_1e-05": {
+      "mae": 71.6853,
+      "bias": 71.6853,
+      "improvement_vs_physics_mae": 0.9495
+    },
+    "hydro_gain_0.0001": {
+      "mae": 65.3465,
+      "bias": 65.3465,
+      "improvement_vs_physics_mae": 7.2883
+    },
+    "hydro_gain_0.001": {
+      "mae": 49.1226,
+      "bias": 46.3333,
+      "improvement_vs_physics_mae": 23.5121
+    }
+  },
+  "median_partition_factors": {
+    "phi_steric": 0.000556,
+    "phi_donnan": 1.0,
+    "phi_dielectric": 0.899318,
+    "phi_dehydration": 1.0
+  },
+  "median_removal_effect_points": {
+    "steric_removal_effect": 81.422,
+    "donnan_removal_effect": 0.0,
+    "dielectric_removal_effect": 0.0,
+    "dehydration_removal_effect": 0.0
+  },
+  "mean_shapley_barrier_contribution_points": {
+    "steric": 65.9239,
+    "donnan": 0.0482,
+    "dielectric": 1.1787,
+    "dehydration": 5.1362
+  },
+  "median_shapley_barrier_contribution_points": {
+    "steric": 84.9632,
+    "donnan": 0.0,
+    "dielectric": 0.0158,
+    "dehydration": 0.0
+  },
+  "mean_rejection_without_four_barriers": 27.649,
+  "best_counterfactual_counts": {
+    "hydro_gain_0.001": 23,
+    "defect_0_20": 9,
+    "hydro_gain_0.0001": 1,
+    "defect_0_10": 1
+  },
+  "row_artifact": "results/equation_failure_trace_rows.csv"
+}

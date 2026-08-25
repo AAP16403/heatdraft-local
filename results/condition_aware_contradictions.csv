@@ -1,0 +1,2 @@
+SMILES,key_membrane,key_membrane_type,key_pore,key_pressure,key_pH,key_concentration,key_time,key_reference,min,max,count,spread
+CC(=O)O,ES20,RO,0.27,294.0,7.0,10.0,10.0,Rejection of organic compounds by ultra-low pressure reverse osmosis membrane,30.0,78.17,2,48.17

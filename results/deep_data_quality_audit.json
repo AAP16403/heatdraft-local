@@ -1,0 +1,133 @@
+{
+  "source": "data/Nature paper.xlsx",
+  "grain_assumption": "one compound\u2013membrane\u2013condition\u2013reference rejection observation",
+  "profile": {
+    "source_rows": 1501,
+    "model_eligible_rows": 1501,
+    "columns": 47,
+    "unique_names": 176,
+    "unique_raw_smiles": 191,
+    "unique_canonical_smiles": 191,
+    "exact_duplicate_rows": 0,
+    "exact_duplicate_rate_pct": 0.0
+  },
+  "chemical_identity": {
+    "invalid_smiles_rows": 0,
+    "high_mw_mismatch_rows": 30,
+    "medium_mw_mismatch_rows": 29,
+    "affected_unique_names": 14,
+    "names_with_multiple_structures": {
+      "Hydrocortisone": 4,
+      "17alpha-Ethynilestradiol": 3,
+      "Ampicillin": 2,
+      "17beta-Estradiol": 2,
+      "Benzylalcohol": 2,
+      "Sucrose": 2,
+      "Tetracycline": 2,
+      "Albendazole": 2,
+      "Trichloroacetic acid": 2,
+      "Urea": 2,
+      "Estriol": 2,
+      "Glucose": 2,
+      "Diuron": 2,
+      "Estrone": 2,
+      "Dexamethasone": 2,
+      "per\ufb02uorooctane sulfonate": 2
+    },
+    "structures_with_multiple_names_count": 4,
+    "artifact": "results/chemical_identity_anomalies.csv"
+  },
+  "contradictions": {
+    "coarse_groups": 67,
+    "coarse_rows": 383,
+    "condition_aware_groups": 1,
+    "condition_aware_rows": 2,
+    "coarse_rows_removed_after_condition_matching_pct": 99.478,
+    "condition_aware_artifact": "results/condition_aware_contradictions.csv"
+  },
+  "missingness": {
+    "Compound stokes radius rs (nm)": {
+      "missing_rows": 0,
+      "missing_rate_pct": 0.0
+    },
+    "Compound charge": {
+      "missing_rows": 0,
+      "missing_rate_pct": 0.0
+    },
+    "Compound log K ow": {
+      "missing_rows": 0,
+      "missing_rate_pct": 0.0
+    },
+    "pKa1 ": {
+      "missing_rows": 218,
+      "missing_rate_pct": 14.524
+    },
+    "log D (pH=7.4)": {
+      "missing_rows": 180,
+      "missing_rate_pct": 11.992
+    },
+    "WS (mg/L)": {
+      "missing_rows": 9,
+      "missing_rate_pct": 0.6
+    },
+    "E": {
+      "missing_rows": 0,
+      "missing_rate_pct": 0.0
+    },
+    "S": {
+      "missing_rows": 0,
+      "missing_rate_pct": 0.0
+    },
+    "A": {
+      "missing_rows": 0,
+      "missing_rate_pct": 0.0
+    },
+    "B": {
+      "missing_rows": 0,
+      "missing_rate_pct": 0.0
+    },
+    "V": {
+      "missing_rows": 0,
+      "missing_rate_pct": 0.0
+    },
+    "MB pore radius rp (nm)": {
+      "missing_rows": 0,
+      "missing_rate_pct": 0.0
+    },
+    "MB contact angle (\u00b0)": {
+      "missing_rows": 0,
+      "missing_rate_pct": 0.0
+    },
+    "MB zeta potential (mV)": {
+      "missing_rows": 0,
+      "missing_rate_pct": 0.0
+    },
+    "Pressure (kPa)": {
+      "missing_rows": 0,
+      "missing_rate_pct": 0.0
+    },
+    "Measurement time (min)": {
+      "missing_rows": 0,
+      "missing_rate_pct": 0.0
+    },
+    "Initial concentration of compound (mg/L)": {
+      "missing_rows": 0,
+      "missing_rate_pct": 0.0
+    },
+    "pH": {
+      "missing_rows": 0,
+      "missing_rate_pct": 0.0
+    },
+    "Reference": {
+      "missing_rows": 0,
+      "missing_rate_pct": 0.0
+    }
+  },
+  "range_validity": {
+    "rejection_outside_0_100": 0,
+    "nonpositive_pore_radius": 0,
+    "nonpositive_pressure": 0,
+    "pH_outside_0_14": 0,
+    "contact_angle_outside_0_180": 0
+  }
+}

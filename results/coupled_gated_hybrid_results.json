@@ -1,0 +1,677 @@
+{
+  "architecture": "ML-predicted bounded equation parameters followed by full physics rerun; no additive output residual",
+  "data_audit": {
+    "source_rows": 1501,
+    "identity_quarantined": 59,
+    "condition_conflict_quarantined": 0,
+    "eligible_rows": 1442
+  },
+  "split": {
+    "train_rows": 780,
+    "validation_rows": 293,
+    "test_rows": 369,
+    "train_molecules": 108,
+    "validation_molecules": 36,
+    "test_molecules": 36
+  },
+  "selection": {
+    "score": 15.344815491882013,
+    "algorithm": "extra_trees",
+    "weighting": "band_balanced",
+    "strength": 1.0,
+    "log_limit": 1.0
+  },
+  "candidate_count": 64,
+  "candidate_diagnostics": [
+    {
+      "algorithm": "extra_trees",
+      "weighting": "uniform",
+      "coupling_strength": 0.25,
+      "log_delta_limit": 0.25,
+      "validation_mae": 16.69729215150607
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "uniform",
+      "coupling_strength": 0.25,
+      "log_delta_limit": 0.5,
+      "validation_mae": 16.656737431158604
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "uniform",
+      "coupling_strength": 0.25,
+      "log_delta_limit": 0.75,
+      "validation_mae": 16.655554689175407
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "uniform",
+      "coupling_strength": 0.25,
+      "log_delta_limit": 1.0,
+      "validation_mae": 16.655554689175407
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "uniform",
+      "coupling_strength": 0.5,
+      "log_delta_limit": 0.25,
+      "validation_mae": 16.322330597434462
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "uniform",
+      "coupling_strength": 0.5,
+      "log_delta_limit": 0.5,
+      "validation_mae": 16.246937040042152
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "uniform",
+      "coupling_strength": 0.5,
+      "log_delta_limit": 0.75,
+      "validation_mae": 16.243941519751967
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "uniform",
+      "coupling_strength": 0.5,
+      "log_delta_limit": 1.0,
+      "validation_mae": 16.243941519751967
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "uniform",
+      "coupling_strength": 0.75,
+      "log_delta_limit": 0.25,
+      "validation_mae": 15.992555772424296
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "uniform",
+      "coupling_strength": 0.75,
+      "log_delta_limit": 0.5,
+      "validation_mae": 15.874234903207123
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "uniform",
+      "coupling_strength": 0.75,
+      "log_delta_limit": 0.75,
+      "validation_mae": 15.868763986411384
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "uniform",
+      "coupling_strength": 0.75,
+      "log_delta_limit": 1.0,
+      "validation_mae": 15.868763986411384
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "uniform",
+      "coupling_strength": 1.0,
+      "log_delta_limit": 0.25,
+      "validation_mae": 15.682184270502406
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "uniform",
+      "coupling_strength": 1.0,
+      "log_delta_limit": 0.5,
+      "validation_mae": 15.51856393001255
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "uniform",
+      "coupling_strength": 1.0,
+      "log_delta_limit": 0.75,
+      "validation_mae": 15.510179658885928
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "uniform",
+      "coupling_strength": 1.0,
+      "log_delta_limit": 1.0,
+      "validation_mae": 15.510179658885928
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.25,
+      "log_delta_limit": 0.25,
+      "validation_mae": 16.70388302622805
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.25,
+      "log_delta_limit": 0.5,
+      "validation_mae": 16.632235029756224
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.25,
+      "log_delta_limit": 0.75,
+      "validation_mae": 16.62757471580286
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.25,
+      "log_delta_limit": 1.0,
+      "validation_mae": 16.626536639610503
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.5,
+      "log_delta_limit": 0.25,
+      "validation_mae": 16.343159245511796
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.5,
+      "log_delta_limit": 0.5,
+      "validation_mae": 16.19673318281516
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.5,
+      "log_delta_limit": 0.75,
+      "validation_mae": 16.18276084789475
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.5,
+      "log_delta_limit": 1.0,
+      "validation_mae": 16.17993564780401
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.75,
+      "log_delta_limit": 0.25,
+      "validation_mae": 16.01361611350661
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.75,
+      "log_delta_limit": 0.5,
+      "validation_mae": 15.78087168774624
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.75,
+      "log_delta_limit": 0.75,
+      "validation_mae": 15.752305589762
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.75,
+      "log_delta_limit": 1.0,
+      "validation_mae": 15.747220897649495
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "band_balanced",
+      "coupling_strength": 1.0,
+      "log_delta_limit": 0.25,
+      "validation_mae": 15.710946840473015
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "band_balanced",
+      "coupling_strength": 1.0,
+      "log_delta_limit": 0.5,
+      "validation_mae": 15.389796866114398
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "band_balanced",
+      "coupling_strength": 1.0,
+      "log_delta_limit": 0.75,
+      "validation_mae": 15.351849022794825
+    },
+    {
+      "algorithm": "extra_trees",
+      "weighting": "band_balanced",
+      "coupling_strength": 1.0,
+      "log_delta_limit": 1.0,
+      "validation_mae": 15.344815491882013
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "uniform",
+      "coupling_strength": 0.25,
+      "log_delta_limit": 0.25,
+      "validation_mae": 16.718323354349593
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "uniform",
+      "coupling_strength": 0.25,
+      "log_delta_limit": 0.5,
+      "validation_mae": 16.652848006378765
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "uniform",
+      "coupling_strength": 0.25,
+      "log_delta_limit": 0.75,
+      "validation_mae": 16.64895230208302
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "uniform",
+      "coupling_strength": 0.25,
+      "log_delta_limit": 1.0,
+      "validation_mae": 16.64895230208302
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "uniform",
+      "coupling_strength": 0.5,
+      "log_delta_limit": 0.25,
+      "validation_mae": 16.3583666333187
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "uniform",
+      "coupling_strength": 0.5,
+      "log_delta_limit": 0.5,
+      "validation_mae": 16.22384799157276
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "uniform",
+      "coupling_strength": 0.5,
+      "log_delta_limit": 0.75,
+      "validation_mae": 16.214590013811087
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "uniform",
+      "coupling_strength": 0.5,
+      "log_delta_limit": 1.0,
+      "validation_mae": 16.214590013811087
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "uniform",
+      "coupling_strength": 0.75,
+      "log_delta_limit": 0.25,
+      "validation_mae": 16.050325449371154
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "uniform",
+      "coupling_strength": 0.75,
+      "log_delta_limit": 0.5,
+      "validation_mae": 15.839715747271258
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "uniform",
+      "coupling_strength": 0.75,
+      "log_delta_limit": 0.75,
+      "validation_mae": 15.823805041834381
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "uniform",
+      "coupling_strength": 0.75,
+      "log_delta_limit": 1.0,
+      "validation_mae": 15.823805041834381
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "uniform",
+      "coupling_strength": 1.0,
+      "log_delta_limit": 0.25,
+      "validation_mae": 15.755880913877021
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "uniform",
+      "coupling_strength": 1.0,
+      "log_delta_limit": 0.5,
+      "validation_mae": 15.472330460926019
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "uniform",
+      "coupling_strength": 1.0,
+      "log_delta_limit": 0.75,
+      "validation_mae": 15.449463260047661
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "uniform",
+      "coupling_strength": 1.0,
+      "log_delta_limit": 1.0,
+      "validation_mae": 15.449463260047661
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.25,
+      "log_delta_limit": 0.25,
+      "validation_mae": 16.78987281081253
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.25,
+      "log_delta_limit": 0.5,
+      "validation_mae": 16.737651492597607
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.25,
+      "log_delta_limit": 0.75,
+      "validation_mae": 16.69448221472746
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.25,
+      "log_delta_limit": 1.0,
+      "validation_mae": 16.688819878122253
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.5,
+      "log_delta_limit": 0.25,
+      "validation_mae": 16.52227347991072
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.5,
+      "log_delta_limit": 0.5,
+      "validation_mae": 16.41448359269694
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.5,
+      "log_delta_limit": 0.75,
+      "validation_mae": 16.311963968588774
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.5,
+      "log_delta_limit": 1.0,
+      "validation_mae": 16.297218853544702
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.75,
+      "log_delta_limit": 0.25,
+      "validation_mae": 16.320019492533444
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.75,
+      "log_delta_limit": 0.5,
+      "validation_mae": 16.15957685695863
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.75,
+      "log_delta_limit": 0.75,
+      "validation_mae": 15.9780720020239
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "band_balanced",
+      "coupling_strength": 0.75,
+      "log_delta_limit": 1.0,
+      "validation_mae": 15.95239978444309
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "band_balanced",
+      "coupling_strength": 1.0,
+      "log_delta_limit": 0.25,
+      "validation_mae": 16.156543858637935
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "band_balanced",
+      "coupling_strength": 1.0,
+      "log_delta_limit": 0.5,
+      "validation_mae": 15.956169350648347
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "band_balanced",
+      "coupling_strength": 1.0,
+      "log_delta_limit": 0.75,
+      "validation_mae": 15.779347609884965
+    },
+    {
+      "algorithm": "random_forest",
+      "weighting": "band_balanced",
+      "coupling_strength": 1.0,
+      "log_delta_limit": 1.0,
+      "validation_mae": 15.75233175154662
+    }
+  ],
+  "coupled_parameters": [
+    "pore_scale",
+    "pore_diffusion_scale",
+    "donnan_scale",
+    "dielectric_scale",
+    "dehydration_scale",
+    "sd_scale",
+    "hydro_scale",
+    "defect_nf",
+    "defect_ro",
+    "cp_scale",
+    "contact_wetting_scale",
+    "contact_partition_scale",
+    "high_rejection_scale"
+  ],
+  "selection_sensitivity": {
+    "mean_sensitivity_norm": 31.388793929735673,
+    "median_sensitivity_norm": 27.134394552929678,
+    "mean_absolute_target_by_parameter": {
+      "pore_scale": 0.1984656523324665,
+      "pore_diffusion_scale": 0.33461108184188837,
+      "donnan_scale": 0.004135470583796636,
+      "dielectric_scale": 0.018849603068064828,
+      "dehydration_scale": 0.018087563617477983,
+      "sd_scale": 0.0002502449274025502,
+      "hydro_scale": 0.00015095404932596203,
+      "defect_nf": 0.022521257239429496,
+      "defect_ro": 0.004742756880007165,
+      "cp_scale": 0.02364171586563753,
+      "contact_wetting_scale": 0.0014887502712820357,
+      "contact_partition_scale": 2.0376304772141202e-05,
+      "high_rejection_scale": 0.0005368975146578032
+    }
+  },
+  "final_sensitivity": {
+    "mean_sensitivity_norm": 33.02384263726601,
+    "median_sensitivity_norm": 29.218309081035734,
+    "mean_absolute_target_by_parameter": {
+      "pore_scale": 0.19523292155543012,
+      "pore_diffusion_scale": 0.3410373203816279,
+      "donnan_scale": 0.0045946567311492305,
+      "dielectric_scale": 0.020360827344945726,
+      "dehydration_scale": 0.017376429543087525,
+      "sd_scale": 0.00021383896737544464,
+      "hydro_scale": 0.00013319975538774676,
+      "defect_nf": 0.02422806131761585,
+      "defect_ro": 0.004070788159009777,
+      "cp_scale": 0.022096293842580505,
+      "contact_wetting_scale": 0.001388702339790352,
+      "contact_partition_scale": 1.7953064814666274e-05,
+      "high_rejection_scale": 0.0005536863997751151
+    }
+  },
+  "membrane_registry_size": 37,
+  "holdout": {
+    "base_physics": {
+      "n": 369,
+      "mae": 13.2025,
+      "rmse": 19.5897,
+      "bias": 2.8582,
+      "r2": 0.3546,
+      "within_20_pct": 78.05
+    },
+    "coupled_physics_hybrid": {
+      "n": 369,
+      "mae": 12.2877,
+      "rmse": 17.4027,
+      "bias": -0.1529,
+      "r2": 0.4907,
+      "within_20_pct": 78.05
+    },
+    "separate_residual_v2": {
+      "n": 369,
+      "mae": 12.6829,
+      "rmse": 17.2577,
+      "bias": -5.1898,
+      "r2": 0.4991,
+      "within_20_pct": 76.42
+    },
+    "existing_hybrid": {
+      "n": 369,
+      "mae": 10.5515,
+      "rmse": 18.5273,
+      "bias": 7.0331,
+      "r2": 0.4227,
+      "within_20_pct": 84.55
+    },
+    "by_band": [
+      {
+        "band": "0-20",
+        "n": 16,
+        "base_physics_mae": 46.5684,
+        "coupled_mae": 39.5323,
+        "separate_residual_mae": 27.0656,
+        "existing_hybrid_mae": 52.7712
+      },
+      {
+        "band": "20-40",
+        "n": 24,
+        "base_physics_mae": 39.0248,
+        "coupled_mae": 29.7321,
+        "separate_residual_mae": 23.3162,
+        "existing_hybrid_mae": 43.7415
+      },
+      {
+        "band": "40-60",
+        "n": 22,
+        "base_physics_mae": 23.1498,
+        "coupled_mae": 15.6637,
+        "separate_residual_mae": 12.8169,
+        "existing_hybrid_mae": 22.7261
+      },
+      {
+        "band": "60-80",
+        "n": 47,
+        "base_physics_mae": 14.7758,
+        "coupled_mae": 12.5719,
+        "separate_residual_mae": 9.6891,
+        "existing_hybrid_mae": 12.7777
+      },
+      {
+        "band": "80-100",
+        "n": 260,
+        "base_physics_mae": 7.6396,
+        "coupled_mae": 8.6638,
+        "separate_residual_mae": 11.3461,
+        "existing_hybrid_mae": 3.4571
+      }
+    ]
+  },
+  "external": {
+    "base_physics": {
+      "n": 16,
+      "mae": 13.8039,
+      "rmse": 21.2573,
+      "bias": 5.2639,
+      "r2": -0.1069,
+      "within_20_pct": 81.25
+    },
+    "coupled_physics_hybrid": {
+      "n": 16,
+      "mae": 14.1207,
+      "rmse": 21.052,
+      "bias": 4.6295,
+      "r2": -0.0857,
+      "within_20_pct": 81.25
+    },
+    "separate_residual_v2": {
+      "n": 16,
+      "mae": 15.8133,
+      "rmse": 20.4651,
+      "bias": 0.9628,
+      "r2": -0.026,
+      "within_20_pct": 81.25
+    },
+    "existing_hybrid": {
+      "n": 16,
+      "mae": 13.373,
+      "rmse": 20.7141,
+      "bias": 7.3248,
+      "r2": -0.0511,
+      "within_20_pct": 75.0
+    },
+    "by_band": [
+      {
+        "band": "20-40",
+        "n": 1,
+        "base_physics_mae": 59.6713,
+        "coupled_mae": 58.9282,
+        "separate_residual_mae": 55.4448,
+        "existing_hybrid_mae": 60.4599
+      },
+      {
+        "band": "40-60",
+        "n": 1,
+        "base_physics_mae": 42.1824,
+        "coupled_mae": 41.145,
+        "separate_residual_mae": 36.2838,
+        "existing_hybrid_mae": 22.597
+      },
+      {
+        "band": "60-80",
+        "n": 2,
+        "base_physics_mae": 23.45,
+        "coupled_mae": 22.9092,
+        "separate_residual_mae": 19.8388,
+        "existing_hybrid_mae": 29.9903
+      },
+      {
+        "band": "80-100",
+        "n": 12,
+        "base_physics_mae": 6.009,
+        "coupled_mae": 6.67,
+        "separate_residual_mae": 10.1339,
+        "existing_hybrid_mae": 5.9108
+      }
+    ]
+  },
+  "mean_holdout_coupling_gate": 0.7461357623549998,
+  "mean_external_coupling_gate": 0.2845021460522694,
+  "promote": false,
+  "seconds": 188.7
+}
