@@ -1,6 +1,12 @@
 .claude/
 .agents/
 .codex/
+.codex-pptx/
+.codex-finalizer/
+
+# Disposable scratch (browser profiles, intermediate render caches)
+tmp/
+archive/scratch/
 
 # Python cache
 __pycache__/
@@ -30,3 +36,6 @@ visualizations/
 HeatDraft_Comprehensive_Report.pdf
 HeatDraft_Project_Defense_Report.pdf
 *_Presentation.pptx
+
+# Node dependencies (reinstall with npm/pnpm install)
+node_modules/
