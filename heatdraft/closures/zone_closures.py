@@ -92,13 +92,14 @@ class ZoneSpecializedClosures(nn.Module):
 
         # ================================================================= Zone Expert Z3_CO (Charged Co-Ion Exclusion)
         # Charge inputs: [zeta, dm_chg, ph_iep, log_I, ca] + mem_cls(3) + mem_mat(6) = 14
-        # Solute/diel inputs: [log_rp, ca, tpsa, logd, log_mw, abs_z, asph, r_ratio] + mem_mat(6) = 14
+        # Solute/diel/dehydration inputs:
+        #   [log_rp, ca, tpsa, logd, log_mw, abs_z, asph, r_ratio, hyd_energy_norm, bare_ratio, is_inorg] + mem_mat(6) = 17
         self.z3_chg_base = nn.Parameter(torch.tensor(0.0))
         self.z3_eps_base = nn.Parameter(torch.tensor(0.0))
         self.z3_rsol_base = nn.Parameter(torch.tensor(0.0))
         self.z3_aff_base = nn.Parameter(torch.tensor(0.0))
         self.z3_net_chg = _ClosureHead(14, hidden_dim, 2, dropout=dropout)   # -> [d_log_chg_co, d_pk_cooh]
-        self.z3_net_sol = _ClosureHead(14, hidden_dim, 3, dropout=dropout)   # -> [d_eps_co, d_rsol_co, d_aff_co]
+        self.z3_net_sol = _ClosureHead(17, hidden_dim, 3, dropout=dropout)   # -> [d_eps_co, d_rsol_co, d_aff_co]
 
         # ================================================================= Zone Expert Z4_CI (Charged Counter-Ion Coupling)
         self.z4_chg_base = nn.Parameter(torch.tensor(0.0))
@@ -107,13 +108,13 @@ class ZoneSpecializedClosures(nn.Module):
         self.z4_rsol_base = nn.Parameter(torch.tensor(0.0))
         self.z4_aff_base = nn.Parameter(torch.tensor(0.0))
         self.z4_net_chg = _ClosureHead(14, hidden_dim, 2, dropout=dropout)   # -> [d_log_chg_ci, d_beta_ci]
-        self.z4_net_sol = _ClosureHead(14, hidden_dim, 3, dropout=dropout)   # -> [d_eps_ci, d_rsol_ci, d_aff_ci]
+        self.z4_net_sol = _ClosureHead(17, hidden_dim, 3, dropout=dropout)   # -> [d_eps_ci, d_rsol_ci, d_aff_ci]
 
         # ================================================================= Zone Expert Z5_ZW (Zwitterions)
         self.z5_eps_base = nn.Parameter(torch.tensor(0.0))
         self.z5_rsol_base = nn.Parameter(torch.tensor(0.0))
         self.z5_aff_base = nn.Parameter(torch.tensor(0.0))
-        self.z5_net_zw = _ClosureHead(14, h_small, 3, dropout=dropout)       # -> [d_eps_zw, d_rsol_zw, d_aff_zw]
+        self.z5_net_zw = _ClosureHead(17, h_small, 3, dropout=dropout)       # -> [d_eps_zw, d_rsol_zw, d_aff_zw]
 
         # ================================================================= Zone Expert Z6_PFAS (PFAS Amphiphiles)
         # Inputs: [log_rp, ca, tpsa, logd, log_mw, abs_z, n_cf2_norm, ca_div_norm, ph_iep, log_I] + pfas_head(6) + mem_mat(6) = 22
@@ -167,6 +168,9 @@ class ZoneSpecializedClosures(nn.Module):
         for p in plist:
             if p is self.z2_mat_frac_logit:
                 reg = reg + ((p + 1.8) ** 2).sum()
+            elif p is self.log_rp_base or p is self.log_def_base:
+                # Keep shared membrane pore radius & defect floor anchored to physical priors
+                reg = reg + 4.0 * (p ** 2).sum()
             else:
                 reg = reg + (p ** 2).sum()
         return reg
@@ -232,12 +236,17 @@ class ZoneSpecializedClosures(nn.Module):
         sigma_star = torch.clamp(1.05 + (state["sigma_star_prior"] - 1.05) * torch.exp(d_log_sig), min=1.05, max=1.85)
         comp_mod = torch.full_like(rp_reg, 2.0e7)
 
-        # #5C: Strictly membrane ONLY (solute-invariant!)
+        # #5C: Strictly membrane ONLY (solute-invariant!) — realistic intact polyamide defect bounds
         x_def = torch.cat([torch.stack([log_rp, log_A, rough, ca], dim=-1), mem_cls_oh, mem_mat_oh], dim=-1)
-        d_log_def = 1.4 * torch.tanh(self.log_def_base + self.net_defect(x_def).squeeze(-1))
+        d_log_def = 0.90 * torch.tanh(self.log_def_base + self.net_defect(x_def).squeeze(-1))
         is_ro = (state["mem_class_id"] == MEM_RO).to(dtype)
-        p_def_base = torch.where(is_ro > 0.5, torch.full_like(rp_reg, 0.006), torch.full_like(rp_reg, 0.025))
-        p_defect = torch.clamp(p_def_base * torch.exp(d_log_def), min=5e-4, max=0.10)
+        is_loose = (state["mem_class_id"] == 2).to(dtype)
+        p_def_base = torch.where(
+            is_ro > 0.5,
+            torch.full_like(rp_reg, 0.004),
+            torch.where(is_loose > 0.5, torch.full_like(rp_reg, 0.022), torch.full_like(rp_reg, 0.011)),
+        )
+        p_defect = torch.clamp(p_def_base * torch.exp(d_log_def), min=4e-4, max=0.045)
 
         # #4: Sherwood hydrodynamics multiplier
         x_sh = torch.cat([torch.stack([log_P, log_A, log_D], dim=-1), cell_oh, mem_cls_oh], dim=-1)
@@ -302,10 +311,23 @@ class ZoneSpecializedClosures(nn.Module):
             f_mat = torch.zeros_like(rp_reg)
             nf_matrix_B = torch.full_like(rp_reg, 1e-12)
 
-        # Shared feature tensors for charged & zwitterion zone experts
+        # Shared feature tensors for charged & zwitterion zone experts (including ion partial-dehydration physics!)
+        # Born hydration intensity ~ z_rms^2 / (r_s / 0.3 nm): distinguishes weakly hydrated NO3-/Na+/Li+ from SO4^2-/Mg^2+
+        hyd_energy_norm = torch.clamp((state["z_rms"] ** 2) / torch.clamp(state["r_s"] / 3.0e-10, min=0.5), 0.0, 8.0) / 3.0
+        bare_ratio = torch.clamp(state["r_min_proj_m"] / torch.clamp(state["r_s"], min=1e-10), 0.2, 1.0)
+        bare_ratio = torch.where(state["has_min_proj"] > 0.5, bare_ratio, torch.ones_like(bare_ratio))
+        is_inorg = ((state["molar_volume_cm3_mol"] < 55.0) & (state["tpsa_a2"] <= 1.0)).to(dtype)
+
         x_chg = torch.cat([torch.stack([zeta, dm_chg, ph_iep, log_I, ca], dim=-1), mem_cls_oh, mem_mat_oh], dim=-1)
         x_sol_elec = torch.cat(
-            [torch.stack([log_rp, ca, tpsa_norm, logd, log_mw, abs_z, asph, r_ratio], dim=-1), mem_mat_oh], dim=-1
+            [
+                torch.stack(
+                    [log_rp, ca, tpsa_norm, logd, log_mw, abs_z, asph, r_ratio, hyd_energy_norm, bare_ratio, is_inorg],
+                    dim=-1,
+                ),
+                mem_mat_oh,
+            ],
+            dim=-1,
         )
 
         # ================================================================= Zone Expert Z3_CO (Co-ion Exclusion)
@@ -314,7 +336,8 @@ class ZoneSpecializedClosures(nn.Module):
         chg_co = torch.exp(1.60 * torch.tanh(self.z3_chg_base + raw_z3_c[:, 0]))
         pk_cooh = 4.2 + 1.2 * torch.tanh(self.base_pk_cooh_shift + raw_z3_c[:, 1])
         eps_co = torch.clamp(31.0 * torch.exp(0.75 * torch.tanh(self.z3_eps_base + raw_z3_s[:, 0])), 6.0, 60.0)
-        r_sol_co = torch.exp(0.55 * torch.tanh(self.z3_rsol_base + raw_z3_s[:, 1]))
+        # Allow physical partial dehydration contraction down to ~0.42x for weakly hydrated monovalent ions
+        r_sol_co = torch.clamp(torch.exp(0.85 * torch.tanh(self.z3_rsol_base + raw_z3_s[:, 1])), 0.42, 1.65)
         phi_aff_co = torch.clamp(torch.exp(1.60 * torch.tanh(0.5 * (self.z3_aff_base + raw_z3_s[:, 2]))), 0.08, 10.0)
 
         # ================================================================= Zone Expert Z4_CI (Counter-ion Coupling)
@@ -323,7 +346,7 @@ class ZoneSpecializedClosures(nn.Module):
         chg_ci = torch.exp(1.60 * torch.tanh(self.z4_chg_base + raw_z4_c[:, 0]))
         counter_ion_beta = torch.clamp(0.60 * torch.exp(0.85 * torch.tanh(self.z4_beta_base + raw_z4_c[:, 1])), 0.05, 1.40)
         eps_ci = torch.clamp(31.0 * torch.exp(0.75 * torch.tanh(self.z4_eps_base + raw_z4_s[:, 0])), 6.0, 60.0)
-        r_sol_ci = torch.exp(0.55 * torch.tanh(self.z4_rsol_base + raw_z4_s[:, 1]))
+        r_sol_ci = torch.clamp(torch.exp(0.85 * torch.tanh(self.z4_rsol_base + raw_z4_s[:, 1])), 0.42, 1.65)
         phi_aff_ci = torch.clamp(torch.exp(1.60 * torch.tanh(0.5 * (self.z4_aff_base + raw_z4_s[:, 2]))), 0.08, 10.0)
 
         # ================================================================= Zone Expert Z5_ZW (Zwitterions)

@@ -291,6 +291,8 @@ def load_est_inorg_ions_dataset(path: Path | str = EST_IONS_PATH) -> pd.DataFram
             p_pa = pres_kpa * 1.0e3 if math.isfinite(pres_kpa) and pres_kpa > 0 else float("nan")
             r_hyd_nm = _f(r["hyd_radius"])
             r_hyd_m = (r_hyd_nm * NM_TO_M) if math.isfinite(r_hyd_nm) and r_hyd_nm > 0 else float("nan")
+            r_bare_nm = _f(r.get("ionic_radius", float("nan")))
+            r_bare_m = (r_bare_nm * NM_TO_M) if math.isfinite(r_bare_nm) and r_bare_nm > 0 else float("nan")
             is_mm = _f(r["ionic_strength"])
             is_mol_m3 = is_mm if math.isfinite(is_mm) and is_mm > 0 else float("nan")
             rej = _f(r["rejection"])
@@ -310,7 +312,9 @@ def load_est_inorg_ions_dataset(path: Path | str = EST_IONS_PATH) -> pd.DataFram
                 "iep_cited": _f(r["isoelectric_point"]) if math.isfinite(_f(r["isoelectric_point"])) and _f(r["isoelectric_point"]) > 0 else spec.iep,
                 "contact_angle_deg": _f(r["contact_angle"]) if math.isfinite(_f(r["contact_angle"])) and _f(r["contact_angle"]) > 0 else float("nan"),
                 "r_hyd_m": r_hyd_m,
+                "r_bare_m": r_bare_m,
                 "ion_charge": _f(r["ion_charge"]),
+                "divalent_cation_mol_m3": is_mol_m3 if (kind == "cation" and _f(r["ion_charge"]) >= 1.9 and math.isfinite(is_mol_m3)) else 0.0,
                 "ph": _f(r["pH"]),
                 "pressure_pa": p_pa,
                 "ionic_strength_mol_m3": is_mol_m3,
@@ -318,6 +322,75 @@ def load_est_inorg_ions_dataset(path: Path | str = EST_IONS_PATH) -> pd.DataFram
                 "rejection_frac": rej_frac,
             })
 
+    return pd.DataFrame.from_records(frames)
+
+
+def load_est_single_salt_dataset(path: Path | str = EST_IONS_PATH) -> pd.DataFrame:
+    """Load ES&T 2023 Single_salt sheet (644 rows, 48 refs) using co-ion governing electroneutrality.
+
+    In single-salt NF/RO filtration, bulk electroneutrality couples cation & anion flux so the
+    co-ion (same sign as membrane charge at operating pH vs IEP) dominates Donnan exclusion,
+    while divalent cations (z+ >= 2) simultaneously drive charge bridging.
+    """
+    xl = pd.ExcelFile(path)
+    df = xl.parse("Single_salt")
+    frames: list[dict[str, Any]] = []
+    for idx, r in df.iterrows():
+        mem_name = str(r["MB"]).strip()
+        spec, _ = lookup_membrane(mem_name, fallback_mwco_da=_f(r["MWCO"]))
+        pres_kpa = _f(r["pres"])
+        p_pa = pres_kpa * 1.0e3 if math.isfinite(pres_kpa) and pres_kpa > 0 else float("nan")
+        ph = _f(r["pH"])
+        iep = _f(r["isoelectric_point"])
+        iep_use = iep if math.isfinite(iep) and iep > 0 else spec.iep
+
+        # Select governing co-ion based on pH vs IEP (pH >= IEP -> negative membrane -> anion is co-ion)
+        neg_mem = (not math.isfinite(ph)) or (ph >= iep_use)
+        if neg_mem:
+            r_hyd_nm = _f(r["hyd_radius-"])
+            r_bare_nm = _f(r["ionic_radius-"])
+            z_gov = _f(r["ion_charge-"])
+            ion_label = f"{str(r['cmpd']).strip()}[{str(r['antion']).strip()}]"
+        else:
+            r_hyd_nm = _f(r["hyd_radius+"])
+            r_bare_nm = _f(r["ionic_radius+"])
+            z_gov = _f(r["ion_charge+"])
+            ion_label = f"{str(r['cmpd']).strip()}[{str(r['cation']).strip()}]"
+
+        r_hyd_m = (r_hyd_nm * NM_TO_M) if math.isfinite(r_hyd_nm) and r_hyd_nm > 0 else float("nan")
+        r_bare_m = (r_bare_nm * NM_TO_M) if math.isfinite(r_bare_nm) and r_bare_nm > 0 else float("nan")
+        is_mm = _f(r["ionic_strength"])
+        is_mol_m3 = is_mm if math.isfinite(is_mm) and is_mm > 0 else float("nan")
+        z_cat = _f(r["ion_charge+"])
+        c_init = _f(r.get("initial_conc", float("nan")))
+        ca_div = c_init if (math.isfinite(z_cat) and z_cat >= 1.9 and math.isfinite(c_init) and c_init > 0) else 0.0
+        rej = _f(r["rejection"])
+        rej_frac = float(np.clip(rej / 100.0 if rej > 1.5 else rej, 0.0, 1.0)) if math.isfinite(rej) else float("nan")
+
+        frames.append({
+            "row_id": f"est_salt_{idx + 1}",
+            "source_corpus": "est_2023_es2c08384_single_salt",
+            "reference": str(r["ref"]).strip(),
+            "compound_name": ion_label,
+            "membrane_name": spec.canonical_name,
+            "membrane_class": spec.membrane_class,
+            "membrane_material": spec.material,
+            "mwco_da": _f(r["MWCO"]) if math.isfinite(_f(r["MWCO"])) else spec.mwco_da,
+            "a_pwp_25_m_pa_s": spec.a_pwp_si,
+            "rp_registry_m": spec.rp_m,
+            "sigma_star_prior": spec.sigma_star,
+            "iep_cited": iep_use,
+            "contact_angle_deg": _f(r["contact_angle"]) if math.isfinite(_f(r["contact_angle"])) and _f(r["contact_angle"]) > 0 else float("nan"),
+            "r_hyd_m": r_hyd_m,
+            "r_bare_m": r_bare_m,
+            "ion_charge": z_gov,
+            "divalent_cation_mol_m3": ca_div,
+            "ph": ph,
+            "pressure_pa": p_pa,
+            "ionic_strength_mol_m3": is_mol_m3,
+            "meas_time_s": _f(r["meas_T"]) * 60.0 if math.isfinite(_f(r["meas_T"])) and _f(r["meas_T"]) > 0 else float("nan"),
+            "rejection_frac": rej_frac,
+        })
     return pd.DataFrame.from_records(frames)
 
 

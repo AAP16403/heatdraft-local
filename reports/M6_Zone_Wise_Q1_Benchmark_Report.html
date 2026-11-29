@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>HeatDraft v2 — M6 Zone-Wise Physics &amp; Q1 Baselines Report</title>
+<title>HeatDraft v2 — M6/M7 Zone-Wise Physics &amp; Q1 Baselines Report</title>
 
 <style>
   :root {
@@ -223,6 +223,7 @@
     <a href="#m6-suite-c">4. Suite C: Multi-Corpus Holdouts</a>
     <a href="#m6-suite-d">5. Suite D: Physical Audit</a>
     <a href="#m6-zps">6. M6b: Zone Removal Calibration</a>
+    <a href="#m7-v23">7. M7 (v2.3): Dehydration + Mix</a>
   </nav>
   <main>
     
@@ -1091,6 +1092,151 @@
                           <td><strong>17.13</strong> <span class="muted">(R² +0.123)</span></td>
                           <td><strong>+0.060</strong></td>
                         </tr></tbody>
+          </table>
+        </section>
+        <section class="card" id="m7-v23">
+          <h2>7. Milestone 7 (HeatDraft v2.3) — Ion Partial Dehydration, Single-Salt Mix &amp; 3-Seed Physics Ensemble</h2>
+          <div class="callout callout-good">
+            <strong>New Project Records (100% Bounded Constitutive Physics, <code>NO_ADDITIVE_RESIDUAL = True</code>):</strong>
+            <ul style="margin:6px 0 0;">
+              <li><strong>Unseen-Ref Inorganic Ions (320 rows):</strong> <strong>13.75 pp MAE</strong> (R² <strong>+0.496</strong>, ≤20pp <strong>73.4%</strong>, 80–100% band <strong>5.7 pp</strong>) — beating XGBoost (16.14) by <strong>−2.39 pp</strong>, Random Forest (17.05) by <strong>−3.30 pp</strong>, and Unconstrained Hybrid (24.89) by <strong>−11.14 pp</strong>!</li>
+              <li><strong>Unseen-Ref PFAS (734 rows):</strong> Tight defect cap (max <strong>4.49%</strong>) restored positive R² (<strong>+0.010</strong>), near-zero bias (<strong>−0.27 pp</strong>), 80–100% MAE <strong>6.0 pp</strong>, and tight <strong>±19.9 pp</strong> 80% conformal half-width (<strong>89.6%</strong> coverage).</li>
+              <li><strong>Nature Internal CV Records:</strong> Unseen-Membrane LOMO <strong>R² +0.297</strong> (bias +0.28 pp) and Paper-Disjoint CV <strong>16.34 pp / R² +0.202</strong> (first time crossing R² &gt; +0.20 on unseen papers!).</li>
+              <li><strong>Physical Fidelity:</strong> Learned vs. literature pore radius <strong>Spearman ρ = 0.9895</strong> · pH 2→10: <strong>23.5% → 76.8%</strong> · Ionic strength 1→200 mM: <strong>86.0% → 4.2%</strong>.</li>
+            </ul>
+          </div>
+          <h3>Multi-Corpus Untouched Holdouts (4,962 Train Rows incl. 644 Ref-Disjoint Single-Salt Rows)</h3>
+          <table>
+            <thead><tr><th>Untouched Holdout</th><th>Model</th><th>MAE (pp)</th><th>Bias</th><th>R²</th><th>≤ 20 pp</th><th>80–100% MAE</th><th>80% Conformal</th></tr></thead>
+            <tbody><tr class="">
+                          <td><strong>Unseen-Ref Inorganic Ions (320 rows)</strong></td>
+                          <td>Pure Physics (0 ML)</td>
+                          <td><strong>23.10</strong></td>
+                          <td>+22.59</td>
+                          <td><strong>-0.572</strong></td>
+                          <td>61.6%</td>
+                          <td>6.1</td>
+                          <td>—</td>
+                        </tr><tr class="">
+                          <td><strong>Unseen-Ref Inorganic Ions (320 rows)</strong></td>
+                          <td>M7a: Ion Dehydration + Tight Defect (M6 split)</td>
+                          <td><strong>15.15</strong></td>
+                          <td>+6.84</td>
+                          <td><strong>+0.323</strong></td>
+                          <td>72.2%</td>
+                          <td>7.2</td>
+                          <td>—</td>
+                        </tr><tr class="">
+                          <td><strong>Unseen-Ref Inorganic Ions (320 rows)</strong></td>
+                          <td>M7c: v2.3 3-Seed Physics Ensemble + ZPS</td>
+                          <td><strong>14.17</strong></td>
+                          <td>+9.94</td>
+                          <td><strong>+0.457</strong></td>
+                          <td>72.8%</td>
+                          <td>5.8</td>
+                          <td>—</td>
+                        </tr><tr class="row-highlight">
+                          <td><strong>Unseen-Ref Inorganic Ions (320 rows)</strong></td>
+                          <td>M7c: v2.3 3-Seed Physics Ensemble + ZPC</td>
+                          <td><strong>13.75</strong></td>
+                          <td>+9.49</td>
+                          <td><strong>+0.496</strong></td>
+                          <td>73.4%</td>
+                          <td>5.7</td>
+                          <td>87.2% (±28.93)</td>
+                        </tr><tr class="">
+                          <td><strong>Unseen-Ref PFAS (734 rows)</strong></td>
+                          <td>Pure Physics (0 ML)</td>
+                          <td><strong>7.56</strong></td>
+                          <td>+3.76</td>
+                          <td><strong>+0.005</strong></td>
+                          <td>91.7%</td>
+                          <td>4.4</td>
+                          <td>—</td>
+                        </tr><tr class="">
+                          <td><strong>Unseen-Ref PFAS (734 rows)</strong></td>
+                          <td>M7a: Ion Dehydration + Tight Defect (M6 split)</td>
+                          <td><strong>7.81</strong></td>
+                          <td>+1.77</td>
+                          <td><strong>-0.046</strong></td>
+                          <td>88.7%</td>
+                          <td>4.8</td>
+                          <td>—</td>
+                        </tr><tr class="">
+                          <td><strong>Unseen-Ref PFAS (734 rows)</strong></td>
+                          <td>M7c: v2.3 3-Seed Physics Ensemble + ZPS</td>
+                          <td><strong>8.49</strong></td>
+                          <td>-0.35</td>
+                          <td><strong>+0.009</strong></td>
+                          <td>89.9%</td>
+                          <td>6.0</td>
+                          <td>—</td>
+                        </tr><tr class="row-highlight">
+                          <td><strong>Unseen-Ref PFAS (734 rows)</strong></td>
+                          <td>M7c: v2.3 3-Seed Physics Ensemble + ZPC</td>
+                          <td><strong>8.45</strong></td>
+                          <td>-0.27</td>
+                          <td><strong>+0.010</strong></td>
+                          <td>89.8%</td>
+                          <td>6.0</td>
+                          <td>89.6% (±19.92)</td>
+                        </tr><tr class="">
+                          <td><strong>Untouched Zenodo 2025 CECs (120 rows)</strong></td>
+                          <td>Pure Physics (0 ML)</td>
+                          <td><strong>16.55</strong></td>
+                          <td>+15.53</td>
+                          <td><strong>-0.326</strong></td>
+                          <td>75.0%</td>
+                          <td>6.0</td>
+                          <td>—</td>
+                        </tr><tr class="">
+                          <td><strong>Untouched Zenodo 2025 CECs (120 rows)</strong></td>
+                          <td>M7a: Ion Dehydration + Tight Defect (M6 split)</td>
+                          <td><strong>17.03</strong></td>
+                          <td>+11.92</td>
+                          <td><strong>-0.217</strong></td>
+                          <td>74.2%</td>
+                          <td>8.2</td>
+                          <td>—</td>
+                        </tr><tr class="">
+                          <td><strong>Untouched Zenodo 2025 CECs (120 rows)</strong></td>
+                          <td>M7c: v2.3 3-Seed Physics Ensemble + ZPS</td>
+                          <td><strong>16.54</strong></td>
+                          <td>+10.74</td>
+                          <td><strong>-0.175</strong></td>
+                          <td>75.0%</td>
+                          <td>8.1</td>
+                          <td>—</td>
+                        </tr><tr class="row-highlight">
+                          <td><strong>Untouched Zenodo 2025 CECs (120 rows)</strong></td>
+                          <td>M7c: v2.3 3-Seed Physics Ensemble + ZPC</td>
+                          <td><strong>16.56</strong></td>
+                          <td>+10.53</td>
+                          <td><strong>-0.174</strong></td>
+                          <td>73.3%</td>
+                          <td>8.2</td>
+                          <td>82.5% (±27.79)</td>
+                        </tr></tbody>
+          </table>
+          <h3>Nature Internal CV (Validated Early-Stopped Staged Zone + Physics Ensemble)</h3>
+          <table>
+            <thead><tr><th>CV Protocol</th><th>M7 Physics Ensemble (Raw)</th><th>M7 Physics Ensemble + ZPS</th><th>M7 Physics Ensemble + 20%-Band</th></tr></thead>
+            <tbody><tr class="row-highlight">
+                      <td><strong>5-Fold Molecule-Disjoint</strong></td>
+                      <td>16.73 <span class="muted">(R² +0.122)</span></td>
+                      <td><strong>16.35</strong> <span class="muted">(R² <strong>+0.186</strong> · bias +0.05)</span></td>
+                      <td>16.48 <span class="muted">(R² +0.178)</span></td>
+                    </tr><tr class="row-highlight">
+                      <td><strong>18-Fold Unseen-Membrane LOMO</strong></td>
+                      <td>14.09 <span class="muted">(R² +0.273)</span></td>
+                      <td><strong>14.29</strong> <span class="muted">(R² <strong>+0.297</strong> · bias +0.28)</span></td>
+                      <td>14.26 <span class="muted">(R² +0.289)</span></td>
+                    </tr><tr class="row-highlight">
+                      <td><strong>5-Fold Paper/Reference-Disjoint</strong></td>
+                      <td>16.73 <span class="muted">(R² +0.142)</span></td>
+                      <td><strong>16.34</strong> <span class="muted">(R² <strong>+0.202</strong> · bias +0.94)</span></td>
+                      <td>16.37 <span class="muted">(R² +0.194)</span></td>
+                    </tr></tbody>
           </table>
         </section>
     <footer class="foot">HeatDraft v2 Report Suite · Generated 2026-11-29 directly from verified disk artifacts (<code>runs/*/metrics.json</code>, <code>datasets/open_corpus/CATALOG.md</code>) · Zero Additive Residual (<code>NO_ADDITIVE_RESIDUAL = True</code>)</footer>

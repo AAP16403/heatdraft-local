@@ -12,12 +12,14 @@ Implements genuine 3-phase physics-preserving optimization:
 
 from __future__ import annotations
 
+import copy
 from typing import Any
 
 import numpy as np
 import pandas as pd
 import torch
 import torch.nn.functional as F
+from sklearn.model_selection import GroupShuffleSplit
 from torch import Tensor
 
 from heatdraft.closures.zone_closures import ZoneSpecializedClosures
@@ -76,6 +78,14 @@ def _slice_batch(batch: dict[str, Tensor], idx: Tensor) -> dict[str, Tensor]:
     return {k: v[idx] for k, v in batch.items()}
 
 
+def _composite_loss(pred: Tensor, target: Tensor, weights: Tensor, mse_blend: float = 0.30) -> Tensor:
+    l_huber = F.smooth_l1_loss(pred, target, beta=0.06, reduction="none")
+    if mse_blend <= 0.0:
+        return (weights * l_huber).mean()
+    l_mse = (pred - target) ** 2
+    return (weights * ((1.0 - mse_blend) * l_huber + mse_blend * l_mse)).mean()
+
+
 def train_zone_specialized_engine(
     df_train: pd.DataFrame,
     *,
@@ -84,6 +94,9 @@ def train_zone_specialized_engine(
     abraham_dropout_p: float = 0.50,
     use_gate_weights: bool = True,
     use_zone_balance: bool = True,
+    val_early_stop: bool = False,
+    val_group_col: str = "reference",
+    mse_blend: float = 0.30,
     hidden_dim: int = 16,
     dropout: float = 0.15,
     epochs_p1: int = 80,
@@ -94,7 +107,7 @@ def train_zone_specialized_engine(
     seed: int = 42,
     device: str = "cpu",
 ) -> SequentialMembraneEngine:
-    """Train HeatDraft v2.1 Zone-Specialized Physics Engine."""
+    """Train HeatDraft v2.3 Zone-Specialized Physics Engine with optional per-zone early stopping."""
     torch.manual_seed(seed)
     np.random.seed(seed)
 
@@ -107,10 +120,28 @@ def train_zone_specialized_engine(
     router = RegimeRouter(learnable_sharpness=False).to(device)
     engine = SequentialMembraneEngine(closures=closures, router=router).to(device)
 
-    batch = dataframe_to_batch(df_train, device=device)
-    valid = (~batch["is_tier_t3"]) & batch["identity_valid"] & torch.isfinite(batch["rejection_frac"])
+    full_batch = dataframe_to_batch(df_train, device=device)
+    valid = (~full_batch["is_tier_t3"]) & full_batch["identity_valid"] & torch.isfinite(full_batch["rejection_frac"])
     idx_valid = torch.nonzero(valid, as_tuple=False).squeeze(-1)
-    batch = _slice_batch(batch, idx_valid)
+    full_batch = _slice_batch(full_batch, idx_valid)
+    df_valid = df_train.iloc[idx_valid.cpu().numpy()].reset_index(drop=True)
+
+    # Optional leak-free internal group split for early stopping inside Phase 1, Phase 2 (per zone), & Phase 3
+    use_es = False
+    if val_early_stop and len(df_valid) >= 120:
+        gcol = val_group_col if (val_group_col in df_valid.columns and df_valid[val_group_col].nunique() >= 6) else "inchikey"
+        if gcol in df_valid.columns and df_valid[gcol].nunique() >= 6:
+            gss = GroupShuffleSplit(n_splits=1, test_size=0.16, random_state=seed)
+            sub_tr, sub_va = next(gss.split(np.arange(len(df_valid)), groups=df_valid[gcol].astype(str).to_numpy()))
+            batch = _slice_batch(full_batch, torch.tensor(sub_tr, device=device, dtype=torch.long))
+            val_batch = _slice_batch(full_batch, torch.tensor(sub_va, device=device, dtype=torch.long))
+            df_fit = df_valid.iloc[sub_tr].reset_index(drop=True)
+            use_es = True
+        else:
+            batch, val_batch, df_fit = full_batch, None, df_valid
+    else:
+        batch, val_batch, df_fit = full_batch, None, df_valid
+
     y_true = batch["rejection_frac"]
 
     # Determine physical zone assignments at pure-physics initialization (zero target leakage!)
@@ -119,9 +150,8 @@ def train_zone_specialized_engine(
         init_out = engine(batch)
         zone_ids_np = init_out.ledger["zone_id"].cpu().numpy()
 
-    df_valid = df_train.iloc[idx_valid.cpu().numpy()].reset_index(drop=True)
-    w_gate = compute_gate_confidence_weights(df_valid) if use_gate_weights else np.ones(len(df_valid), dtype=np.float32)
-    w_zone = compute_zone_balanced_weights(zone_ids_np) if use_zone_balance else np.ones(len(df_valid), dtype=np.float32)
+    w_gate = compute_gate_confidence_weights(df_fit) if use_gate_weights else np.ones(len(df_fit), dtype=np.float32)
+    w_zone = compute_zone_balanced_weights(zone_ids_np) if use_zone_balance else np.ones(len(df_fit), dtype=np.float32)
     w_joint = torch.tensor((w_gate * w_zone) / float(np.mean(w_gate * w_zone)), device=device, dtype=torch.float32)
     w_gate_t = torch.tensor(w_gate, device=device, dtype=torch.float32)
 
@@ -130,26 +160,40 @@ def train_zone_specialized_engine(
     opt_p1 = torch.optim.AdamW(closures.parameters(), lr=lr, weight_decay=5e-4)
     sched_p1 = torch.optim.lr_scheduler.CosineAnnealingLR(opt_p1, T_max=total_joint_epochs, eta_min=lr * 0.08)
 
-    engine.train()
-    for _ in range(total_joint_epochs):
+    best_p1_val = float("inf")
+    best_p1_state = copy.deepcopy(closures.state_dict()) if use_es else None
+
+    for ep in range(total_joint_epochs):
+        engine.train()
         opt_p1.zero_grad()
         out = engine(batch)
-        err = F.smooth_l1_loss(out.rejection_frac, y_true, beta=0.07, reduction="none")
-        loss = (w_joint * err).mean() + prior_reg_weight * closures.prior_regularization()
+        loss = _composite_loss(out.rejection_frac, y_true, w_joint, mse_blend=mse_blend) + prior_reg_weight * closures.prior_regularization()
         loss.backward()
         torch.nn.utils.clip_grad_norm_(closures.parameters(), 2.0)
         opt_p1.step()
         sched_p1.step()
 
+        if use_es and val_batch is not None and ((ep + 1) % 5 == 0 or ep == total_joint_epochs - 1):
+            engine.eval()
+            with torch.no_grad():
+                vo = engine(val_batch)
+                vloss = float(F.smooth_l1_loss(vo.rejection_frac, val_batch["rejection_frac"], beta=0.06).item())
+            if vloss < best_p1_val:
+                best_p1_val = vloss
+                best_p1_state = copy.deepcopy(closures.state_dict())
+
+    if use_es and best_p1_state is not None:
+        closures.load_state_dict(best_p1_state)
+
     if not staged:
         engine.eval()
         return engine
 
-    # ---------------------------------------------------------------- Phase 2: Isolated Zone Expert Refinement
-    # Re-evaluate physical zones after warm-start (still purely physical routing, zero target leakage)
+    # ---------------------------------------------------------------- Phase 2: Validated Isolated Zone Expert Refinement
     engine.eval()
     with torch.no_grad():
         mid_zones = engine(batch).ledger["zone_id"].cpu().numpy()
+        val_zones = engine(val_batch).ledger["zone_id"].cpu().numpy() if (use_es and val_batch is not None) else None
 
     # Freeze shared membrane invariants (#1A, #5C, #4) so membrane pore radius & defect floor remain consistent!
     for p in closures.parameters():
@@ -165,23 +209,51 @@ def train_zone_specialized_engine(
         sub_w = w_gate_t[z_idx]
         sub_w = sub_w / torch.clamp(sub_w.mean(), min=1e-6)
 
+        sub_val_batch = None
+        if use_es and val_batch is not None and val_zones is not None:
+            zv_mask = np.where(val_zones == z_id)[0]
+            if len(zv_mask) >= 6:
+                sub_val_batch = _slice_batch(val_batch, torch.tensor(zv_mask, device=device, dtype=torch.long))
+
         z_params = closures.zone_expert_parameters(z_key)
         for p in z_params:
             p.requires_grad_(True)
 
+        # Save pre-Phase-2 zone weights so Phase 2 ONLY commits if it improves zone validation!
+        best_z_state = [p.detach().clone() for p in z_params]
+        best_z_val = float("inf")
+        if sub_val_batch is not None:
+            engine.eval()
+            with torch.no_grad():
+                vo_z = engine(sub_val_batch)
+                best_z_val = float(F.smooth_l1_loss(vo_z.rejection_frac, sub_val_batch["rejection_frac"], beta=0.06).item())
+
         opt_z = torch.optim.AdamW(z_params, lr=lr * 0.65, weight_decay=6e-4)
         sched_z = torch.optim.lr_scheduler.CosineAnnealingLR(opt_z, T_max=epochs_p2, eta_min=lr * 0.05)
 
-        engine.train()
-        for _ in range(epochs_p2):
+        for ep in range(epochs_p2):
+            engine.train()
             opt_z.zero_grad()
             out_z = engine(sub_batch)
-            err_z = F.smooth_l1_loss(out_z.rejection_frac, sub_y, beta=0.06, reduction="none")
-            loss_z = (sub_w * err_z).mean() + (prior_reg_weight * 1.2) * closures.prior_regularization(z_params)
+            loss_z = _composite_loss(out_z.rejection_frac, sub_y, sub_w, mse_blend=mse_blend) + (prior_reg_weight * 1.2) * closures.prior_regularization(z_params)
             loss_z.backward()
             torch.nn.utils.clip_grad_norm_(z_params, 2.0)
             opt_z.step()
             sched_z.step()
+
+            if sub_val_batch is not None and ((ep + 1) % 5 == 0 or ep == epochs_p2 - 1):
+                engine.eval()
+                with torch.no_grad():
+                    vo_z = engine(sub_val_batch)
+                    vz = float(F.smooth_l1_loss(vo_z.rejection_frac, sub_val_batch["rejection_frac"], beta=0.06).item())
+                if vz < best_z_val:
+                    best_z_val = vz
+                    best_z_state = [p.detach().clone() for p in z_params]
+
+        if sub_val_batch is not None:
+            with torch.no_grad():
+                for p, s in zip(z_params, best_z_state):
+                    p.copy_(s)
 
         for p in z_params:
             p.requires_grad_(False)
@@ -190,19 +262,38 @@ def train_zone_specialized_engine(
     for p in closures.parameters():
         p.requires_grad_(True)
 
+    best_p3_val = float("inf")
+    best_p3_state = copy.deepcopy(closures.state_dict()) if use_es else None
+    if use_es and val_batch is not None:
+        engine.eval()
+        with torch.no_grad():
+            vo = engine(val_batch)
+            best_p3_val = float(F.smooth_l1_loss(vo.rejection_frac, val_batch["rejection_frac"], beta=0.06).item())
+
     opt_p3 = torch.optim.AdamW(closures.parameters(), lr=lr * 0.22, weight_decay=5e-4)
     sched_p3 = torch.optim.lr_scheduler.CosineAnnealingLR(opt_p3, T_max=epochs_p3, eta_min=lr * 0.02)
 
-    engine.train()
-    for _ in range(epochs_p3):
+    for ep in range(epochs_p3):
+        engine.train()
         opt_p3.zero_grad()
         out = engine(batch)
-        err = F.smooth_l1_loss(out.rejection_frac, y_true, beta=0.07, reduction="none")
-        loss = (w_joint * err).mean() + prior_reg_weight * closures.prior_regularization()
+        loss = _composite_loss(out.rejection_frac, y_true, w_joint, mse_blend=mse_blend) + prior_reg_weight * closures.prior_regularization()
         loss.backward()
         torch.nn.utils.clip_grad_norm_(closures.parameters(), 2.0)
         opt_p3.step()
         sched_p3.step()
+
+        if use_es and val_batch is not None and ((ep + 1) % 5 == 0 or ep == epochs_p3 - 1):
+            engine.eval()
+            with torch.no_grad():
+                vo = engine(val_batch)
+                vloss = float(F.smooth_l1_loss(vo.rejection_frac, val_batch["rejection_frac"], beta=0.06).item())
+            if vloss < best_p3_val:
+                best_p3_val = vloss
+                best_p3_state = copy.deepcopy(closures.state_dict())
+
+    if use_es and best_p3_state is not None:
+        closures.load_state_dict(best_p3_state)
 
     engine.eval()
     return engine

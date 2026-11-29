@@ -43,9 +43,12 @@ def _ions_to_canonical_frame(df_ion: pd.DataFrame) -> pd.DataFrame:
     recs = []
     for _, r in df_ion.iterrows():
         r_hyd = float(r["r_hyd_m"]) if math.isfinite(float(r["r_hyd_m"])) else 0.33e-9
+        r_bare_raw = float(r.get("r_bare_m", float("nan"))) if "r_bare_m" in r else float("nan")
+        r_bare = r_bare_raw if (math.isfinite(r_bare_raw) and 0.04e-9 <= r_bare_raw <= r_hyd) else r_hyd
         # Stokes-Einstein inverse: D = k_B T / (6 pi mu r_hyd)
         d_si = (BOLTZMANN * T_REF_K) / (6.0 * math.pi * MU_WATER_25 * r_hyd)
         z = float(r["ion_charge"]) if math.isfinite(float(r["ion_charge"])) else 0.0
+        ca_div = float(r.get("divalent_cation_mol_m3", 0.0)) if "divalent_cation_mol_m3" in r else 0.0
         recs.append({
             "row_id": r["row_id"],
             "source_corpus": r["source_corpus"],
@@ -60,9 +63,9 @@ def _ions_to_canonical_frame(df_ion: pd.DataFrame) -> pd.DataFrame:
             "d_bulk_25_m2_s": d_si,
             "d_bulk_source": "stokes_from_hyd_radius",
             "r_stokes_25_m": r_hyd,
-            "r_min_proj_m": r_hyd,
+            "r_min_proj_m": r_bare,
             "r_max_proj_m": r_hyd,
-            "asphericity": 1.0,
+            "asphericity": float(np.clip(r_hyd / max(r_bare, 0.05e-9), 1.0, 5.0)),
             "log_kow": -3.0,
             "log_d_55": float("nan"),
             "log_d_74": float("nan"),
@@ -100,7 +103,7 @@ def _ions_to_canonical_frame(df_ion: pd.DataFrame) -> pd.DataFrame:
             "temperature_source": "prior_298K",
             "ionic_strength_mol_m3": r["ionic_strength_mol_m3"] if math.isfinite(float(r["ionic_strength_mol_m3"])) else 10.0,
             "ionic_strength_source": "measured",
-            "divalent_cation_mol_m3": 0.0,
+            "divalent_cation_mol_m3": ca_div if math.isfinite(ca_div) else 0.0,
             "doc_mg_l": float("nan"),
             "feed_conc_mol_m3": 1.0,
             "meas_time_s": float("nan"),
