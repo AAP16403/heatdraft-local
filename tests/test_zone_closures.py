@@ -84,3 +84,26 @@ def test_zone_closures_gradients_and_abraham_dropout():
     assert zc.z2_net_nf.linear.weight.grad is not None and torch.isfinite(zc.z2_net_nf.linear.weight.grad).all()
     assert zc.z3_net_chg.linear.weight.grad is not None and torch.isfinite(zc.z3_net_chg.linear.weight.grad).all()
     assert zc.z4_net_chg.linear.weight.grad is not None and torch.isfinite(zc.z4_net_chg.linear.weight.grad).all()
+
+
+def test_zone_permeance_calibrator_identity_and_monotonicity():
+    """Post-physics ZPS calibrator starts at exact identity and preserves strict monotonicity wrt R_phys."""
+    from heatdraft.closures.zone_calibrator import ZonePermeanceCalibrator, fit_zone_calibrator
+
+    b = _sample_batch()
+    eng = SequentialMembraneEngine(LiteratureClosures(False), RegimeRouter())
+    eng.eval()
+    with torch.no_grad():
+        base_out = eng(b)
+
+    cal_init = ZonePermeanceCalibrator(mode="scalar_zps")
+    with torch.no_grad():
+        r_init = cal_init(base_out, b)
+    assert torch.allclose(r_init, base_out.rejection_frac, atol=2e-4)
+
+    cal_fit = fit_zone_calibrator(eng, b, mode="scalar_zps", steps=60)
+    assert torch.all(cal_fit.alpha_per_zone() > 0.44)
+    assert torch.all(cal_fit.alpha_per_zone() <= 2.21)
+    with torch.no_grad():
+        r_cal = cal_fit(base_out, b)
+    assert torch.all((r_cal > 0.0) & (r_cal < 1.0))

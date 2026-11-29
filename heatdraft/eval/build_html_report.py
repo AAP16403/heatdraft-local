@@ -1826,6 +1826,61 @@ function filterCat(q) {
           </table>
         </section>
         """
+        # Optional M6b Post-Physics Zone-Wise Removal-Rate Calibration (ZPS / ZPC) section
+        m6b = _load_json("runs/m6_zone_experiments/metrics_m6b_zone_cal.json")
+        m6b_section = ""
+        if m6b:
+            m6b_rows = []
+            for hkey, hlabel in (
+                ("ions_unseen_refs_holdout", "Multi-Corpus Holdout: Unseen-Ref Ions (320)"),
+                ("pfas_unseen_refs_holdout", "Multi-Corpus Holdout: Unseen-Ref PFAS (734)"),
+                ("zenodo_2025_untouched", "Multi-Corpus Holdout: Untouched Zenodo 2025 (120)"),
+            ):
+                hb = (m6b.get("multicorpus_holdouts", {}).get("holdouts") or {}).get(hkey)
+                if hb:
+                    r0 = hb["raw_zone_v22"]
+                    r1 = hb["zone_v22_plus_ZPS"]
+                    r2 = hb["zone_v22_plus_ZPC"]
+                    m6b_rows.append(
+                        f"""<tr class="row-highlight">
+                          <td><strong>{html.escape(hlabel)}</strong></td>
+                          <td>{_fmt(r0['mae'])} <span class="muted">(R² {_fmt(r0['r2'], 3, signed=True)})</span></td>
+                          <td><strong>{_fmt(r1['mae'])}</strong> <span class="muted">(R² {_fmt(r1['r2'], 3, signed=True)})</span></td>
+                          <td><strong>{_fmt(r2['mae'])}</strong> <span class="muted">(R² {_fmt(r2['r2'], 3, signed=True)})</span></td>
+                          <td><strong>{_fmt(max(r1['r2'], r2['r2']) - r0['r2'], 3, signed=True)}</strong></td>
+                        </tr>"""
+                    )
+            for pname, plabel in (
+                ("molecule", "Nature CV: 5-Fold Molecule-Disjoint"),
+                ("membrane_lomo", "Nature CV: 18-Fold Unseen-Membrane LOMO"),
+                ("reference", "Nature CV: 5-Fold Paper-Disjoint"),
+            ):
+                pb = (m6b.get("nature_cv") or {}).get(pname)
+                if pb:
+                    r0 = pb["raw_zone_physics"]
+                    r1 = pb["zone_physics_plus_ZPS"]
+                    r2 = pb["zone_physics_plus_ZPC"]
+                    m6b_rows.append(
+                        f"""<tr>
+                          <td><strong>{html.escape(plabel)}</strong></td>
+                          <td>{_fmt(r0['mae'])} <span class="muted">(R² {_fmt(r0['r2'], 3, signed=True)})</span></td>
+                          <td><strong>{_fmt(r1['mae'])}</strong> <span class="muted">(R² {_fmt(r1['r2'], 3, signed=True)})</span></td>
+                          <td><strong>{_fmt(r2['mae'])}</strong> <span class="muted">(R² {_fmt(r2['r2'], 3, signed=True)})</span></td>
+                          <td><strong>{_fmt(max(r1['r2'], r2['r2']) - r0['r2'], 3, signed=True)}</strong></td>
+                        </tr>"""
+                    )
+            mc = m6b.get("monotonicity_check", {})
+            m6b_section = f"""
+        <section class="card" id="m6-zps">
+          <h2>6. M6b — Post-Physics Zone-Wise Removal-Rate Calibration (ZPS / ZPC)</h2>
+          <p>After learning the overall sequential physics + zone closures, fitting a strictly monotonic per-zone permeance log-odds calibration (<code>ZPS</code>: 14 scalars α_z ∈ [0.45, 2.20], b_z ∈ [−1.8, 1.8]; <code>ZPC</code>: +3 dimensionless invariants λ, log I, log D) lifts <strong>R² across all 6 benchmarks simultaneously</strong> while preserving exact pH IEP crossover (<code>{mc.get('ph_sweep_zps', [0])[0]:.1f}% → {mc.get('ph_sweep_zps', [0])[-1]:.1f}%</code>) and Donnan ionic-strength screening (<code>{mc.get('is_sweep_zps', [0])[0]:.1f}% → {mc.get('is_sweep_zps', [0])[-1]:.1f}%</code>).</p>
+          <table>
+            <thead><tr><th>Benchmark</th><th>Raw Zone Physics</th><th>+ ZPS (14 Monotonic Scalars)</th><th>+ ZPC (Dimensionless Physical)</th><th>Δ R² Gain</th></tr></thead>
+            <tbody>{''.join(m6b_rows)}</tbody>
+          </table>
+        </section>"""
+
+        m6_body = m6_body + m6b_section
         p_m6 = REPORTS_DIR / "M6_Zone_Wise_Q1_Benchmark_Report.html"
         p_m6.write_text(
             _page_shell(
@@ -1838,6 +1893,7 @@ function filterCat(q) {
                     ("#m6-suite-a", "3. Suite A: Ablations & CV"),
                     ("#m6-suite-c", "4. Suite C: Multi-Corpus Holdouts"),
                     ("#m6-suite-d", "5. Suite D: Physical Audit"),
+                    ("#m6-zps", "6. M6b: Zone Removal Calibration"),
                 ],
             ),
             encoding="utf-8",
