@@ -55,7 +55,7 @@ _ZENODO_2025_CHEM: dict[str, tuple[str, float | None, float | None, float]] = {
     "Carbofuran":     ("CNC(=O)Oc1cccc2c1OC(C)(C)C2", None, None, 0.0),
     "Clarithromycin": ("CC[C@H]1OC(=O)[C@H](C)[C@@H](O[C@H]2C[C@@](C)(OC)[C@@H](O)[C@H](C)O2)[C@H](C)[C@@H](O[C@@H]2O[C@H](C)C[C@@H]([C@H]2O)N(C)C)[C@](C)(OC)C[C@@H](C)C(=O)[C@H](C)[C@@H](O)[C@]1(C)O", 8.99, None, 1.0),
     "Malathion":      ("CCOC(=O)CC(SP(=S)(OC)OC)C(=O)OCC", None, None, 0.0),
-    "Ofloxacin":      ("Cc1c(F)c(N2CCN(C)CC2)c2c(c1=O)c(C(=O)O)cn1c2OC(C)C1", 5.97, 8.28, 0.0),
+    "Ofloxacin":      ("CC1COc2c(N3CCN(C)CC3)c(F)cc3c(=O)c(C(=O)O)cn1c23", 5.97, 8.28, 0.0),
     "PFBS":           ("O=S(=O)(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F", -3.3, None, -1.0),
     "PFOS":           ("O=S(=O)(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F", -3.3, None, -1.0),
     "Propiconazole":  ("CCCC1COC(Cn2cncn2)(c2ccc(Cl)cc2Cl)O1", 1.09, None, 0.0),
@@ -286,16 +286,13 @@ def load_est_inorg_ions_dataset(path: Path | str = EST_IONS_PATH) -> pd.DataFram
         for idx, r in df.iterrows():
             mem_name = str(r["MB"]).strip()
             spec, _ = lookup_membrane(mem_name, fallback_mwco_da=_f(r["MWCO"]))
-            pres_bar = _f(r["pres"])
-            # Check pressure units (bar vs kPa/MPa): typical NF/RO pressure in es2c08384 is bar (1-60)
-            p_pa = pres_bar * BAR_TO_PA if math.isfinite(pres_bar) and pres_bar > 0 else float("nan")
+            pres_kpa = _f(r["pres"])
+            # Verified from input_variables sheet: pres is in kPa, hyd_radius in nm, ionic_strength in mM (= mol/m^3)!
+            p_pa = pres_kpa * 1.0e3 if math.isfinite(pres_kpa) and pres_kpa > 0 else float("nan")
             r_hyd_nm = _f(r["hyd_radius"])
-            # Note: es2c08384 stores hyd_radius in nm (~0.25-0.45 nm) or Angstrom (~2.5-4.5 A)
-            r_hyd_m = (r_hyd_nm * 1e-10 if r_hyd_nm > 1.5 else r_hyd_nm * NM_TO_M) if math.isfinite(r_hyd_nm) and r_hyd_nm > 0 else float("nan")
-            # ionic_strength in es2c08384: check scale (mM vs M)
-            is_raw = _f(r["ionic_strength"])
-            # es2c08384 stores ionic_strength in mol/L (M) -> convert to mol/m^3 (mM) by * 1000 if <= 2.0
-            is_mol_m3 = (is_raw * 1000.0 if is_raw <= 2.0 else is_raw) if math.isfinite(is_raw) and is_raw > 0 else float("nan")
+            r_hyd_m = (r_hyd_nm * NM_TO_M) if math.isfinite(r_hyd_nm) and r_hyd_nm > 0 else float("nan")
+            is_mm = _f(r["ionic_strength"])
+            is_mol_m3 = is_mm if math.isfinite(is_mm) and is_mm > 0 else float("nan")
             rej = _f(r["rejection"])
             rej_frac = float(np.clip(rej / 100.0 if rej > 1.5 else rej, 0.0, 1.0)) if math.isfinite(rej) else float("nan")
             frames.append({
