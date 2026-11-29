@@ -1,0 +1,14 @@
+{
+  "manifest_version": "1.0",
+  "frozen_on": "2026-11-29",
+  "purpose": "Day-1 locked external test set (Tomsovic et al. 2026 PFAS NF/RO corpus). Never used for training, calibration, or hyperparameter tuning during M1-M3; evaluated one-shot in M4.",
+  "source_path": "datasets/external/PMC13173650_supplementary/es6c02287_si_002.xlsx",
+  "source_sha256": "ecd4349b334d6dfad4e3a076481e0345a59d71ed7d2523d0eb4a4082e8095a3a",
+  "sheet_name": "PFAS_literature_dataset_2b",
+  "total_rows": 2517,
+  "uncensored_filter": "LOQ == 1",
+  "uncensored_rows": 2210,
+  "right_censored_rows": 307,
+  "unique_references": 62,
+  "unique_pfas": 37
+}

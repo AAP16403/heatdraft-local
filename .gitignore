@@ -39,3 +39,10 @@ HeatDraft_Project_Defense_Report.pdf
 
 # Node dependencies (reinstall with npm/pnpm install)
 node_modules/
+
+# Separate worktree / test caches
+heatdraft-next-phase/
+.pytest_cache/
+runs/
+datasets/open_corpus/*
+!datasets/open_corpus/CATALOG.md

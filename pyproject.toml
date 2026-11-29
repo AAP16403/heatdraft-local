@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "heatdraft"
+version = "2.0.0-dev"
+description = "Sequential, condition-routed NF/RO membrane physics with differentiable ML-tuned empirical closures."
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "pandas",
+    "scipy",
+    "torch",
+    "rdkit",
+    "openpyxl",
+]
+
+[tool.setuptools.packages.find]
+include = ["heatdraft*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
