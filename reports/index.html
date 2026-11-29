@@ -205,12 +205,13 @@
 <header class="topbar">
   <a class="brand" href="index.html">HeatDraft v2</a>
   <a class="nav-pill active" href="index.html">Portal</a>
-    <a class="nav-pill" href="HeatDraft_v2_Technical_Report.html">Master Technical Report</a>
-    <a class="nav-pill" href="M6_Zone_Wise_Q1_Benchmark_Report.html">M6 Zone-Wise &amp; Q1 Baselines</a>
+    <a class="nav-pill" href="HeatDraft_v2_Technical_Report.html">Master Report</a>
+    <a class="nav-pill" href="M6_Zone_Wise_Q1_Benchmark_Report.html">M6 Zone-Wise &amp; ML</a>
+    <a class="nav-pill" href="Removal_Band_20pct_Diagnostic_Report.html">20%-Band Forensics</a>
     <a class="nav-pill" href="Equations_and_Gating_Report.html">Equations &amp; Gating</a>
     <a class="nav-pill" href="Benchmarks_and_Transfer_Report.html">M2–M5 Benchmarks</a>
-    <a class="nav-pill" href="Open_Corpus_Catalog_Report.html">Open Data Corpus</a>
-    <a class="nav-pill" href="Roadmap_and_Engineering_Report.html">Roadmap &amp; Changelog</a>
+    <a class="nav-pill" href="Open_Corpus_Catalog_Report.html">Open Corpus</a>
+    <a class="nav-pill" href="Roadmap_and_Engineering_Report.html">Roadmap</a>
 </header>
 <main class="wide">
   
@@ -260,13 +261,18 @@
           <p>Complete printable technical report unifying executive summary, architecture diagram, all 27 equations (Stages 0–8), theoretical gating, internal CV, zero-shot transfer, open corpus summary, live trace, and M6 roadmap.</p>
         </a>
         <a class="report-card" href="M6_Zone_Wise_Q1_Benchmark_Report.html">
-          <span class="badge badge-pass">NEW · Q1 BENCHMARK SUITE (M6)</span>
-          <h3>2. M6 Zone-Wise Physics &amp; Head-to-Head ML Baselines</h3>
-          <p>4-suite controlled Q1 comparison vs XGBoost, Random Forest, Black-Box MLP &amp; Unconstrained Residual Hybrid: beats XGB/RF/MLP on Unseen-Membrane LOMO (13.71 pp), #1 overall on Unseen-Ref Ions (15.19 pp), zone-by-zone Z1–Z7 tables, and ρ=0.996 physical pore audit.</p>
+          <span class="badge badge-pass">Q1 BENCHMARK SUITE (M6 + M6b)</span>
+          <h3>2. M6 Zone-Wise Physics, Removal Calibration &amp; ML Baselines</h3>
+          <p>4-suite controlled Q1 comparison vs XGBoost, Random Forest, Black-Box MLP &amp; Unconstrained Residual Hybrid: beats XGB/RF/MLP on Unseen-Membrane LOMO (13.71 pp), #1 overall on Unseen-Ref Ions (14.96 pp, R² +0.446 with +ZPC), zone-by-zone Z1–Z7 tables, and ρ=0.996 physical pore audit.</p>
+        </a>
+        <a class="report-card" href="Removal_Band_20pct_Diagnostic_Report.html">
+          <span class="badge badge-warn">NEW · FORENSIC 20%-BAND AUDIT (M6c)</span>
+          <h3>3. 5-Band (20%-Wide) Removal Calibration &amp; Struggle Forensics</h3>
+          <p>Surgical investigation across all five equal 20% removal bands (0–20%, 20–40%, 40–60%, 60–80%, 80–100%): strictly monotonic 5-band calibration (R² +0.204 Molecule CV, +0.429 Ions), head-to-head band heatmaps, and root-cause worst-case forensics (ion dehydration, hydrophobic breakthrough, alkaline hydrolysis).</p>
         </a>
         <a class="report-card" href="Equations_and_Gating_Report.html">
           <span class="badge badge-law">PHYSICS &amp; THEORY</span>
-          <h3>3. Equations, Closures &amp; Theoretical Gating</h3>
+          <h3>4. Equations, Closures &amp; Theoretical Gating</h3>
           <p>Deep-dive mathematical reference: all 27 SI equations with MathJax rendering, exact inputs/bounds/invariance laws of the 6 PyTorch empirical closures, regime routing matrix (R0–R7), and zero-guessing gate contracts.</p>
         </a>
         <a class="report-card" href="Benchmarks_and_Transfer_Report.html">

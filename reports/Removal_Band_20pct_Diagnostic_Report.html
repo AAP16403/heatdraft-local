@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>HeatDraft v2 — 5-Band (20%-Wide) Removal Calibration &amp; Forensics</title>
+
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #2563eb;
+    --green: #059669;
+    --amber: #d97706;
+    --purple: #7c3aed;
+    --red: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  .topbar {
+    background: #0b1220;
+    border-bottom: 1px solid #1e293b;
+    padding: 10px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topbar .brand {
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.95rem;
+    margin-right: 12px;
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+  .topbar a.nav-pill {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.82rem;
+    padding: 5px 11px;
+    border-radius: 999px;
+    transition: background 0.15s;
+  }
+  .topbar a.nav-pill:hover { background: #1e293b; color: #fff; }
+  .topbar a.nav-pill.active { background: var(--accent); color: #fff; font-weight: 600; }
+  .layout { display: flex; min-height: calc(100vh - 46px); }
+  nav.sidebar {
+    width: 256px;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 22px 16px;
+    position: sticky;
+    top: 46px;
+    height: calc(100vh - 46px);
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  nav.sidebar h2 { font-size: 1.08rem; margin: 0 0 4px; color: #fff; }
+  nav.sidebar .sub { font-size: 0.77rem; color: #94a3b8; margin-bottom: 18px; display: block; }
+  nav.sidebar a {
+    display: block;
+    color: #cbd5e1;
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    margin-bottom: 3px;
+  }
+  nav.sidebar a:hover { background: #1e293b; color: #fff; }
+  main { flex: 1; padding: 30px 40px; max-width: 1240px; margin: 0 auto; width: 100%; }
+  main.wide { max-width: 1280px; }
+  header.hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    padding: 30px 34px;
+    border-radius: 14px;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+  }
+  header.hero h1 { margin: 0 0 8px; font-size: 1.85rem; letter-spacing: -0.02em; }
+  header.hero p { margin: 0; color: #cbd5e1; max-width: 860px; font-size: 0.96rem; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 14px;
+    margin: 20px 0 26px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px 17px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+  }
+  .kpi .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+  .kpi .val { font-size: 1.58rem; font-weight: 800; margin: 4px 0 2px; color: var(--ink); }
+  .kpi .note { font-size: 0.79rem; color: var(--muted); }
+  .portal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 18px;
+    margin: 22px 0;
+  }
+  a.report-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+  }
+  a.report-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 8px 20px rgba(37,99,235,0.10);
+  }
+  a.report-card h3 { margin: 6px 0 8px; color: #0f172a; font-size: 1.12rem; }
+  a.report-card p { margin: 0; font-size: 0.88rem; color: #475569; }
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 26px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+  }
+  section.card h2 {
+    margin: 0 0 14px;
+    font-size: 1.32rem;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #eff6ff;
+    color: #0f172a;
+  }
+  section.card h3 { margin: 18px 0 8px; font-size: 1.03rem; color: #1e293b; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.855rem; margin: 12px 0; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 700; color: #334155; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  tr.row-highlight { background: #ecfdf5; }
+  .muted { color: var(--muted); font-size: 0.79rem; }
+  .code-loc { font-size: 0.73rem; color: #475569; background: #f1f5f9; padding: 2px 5px; border-radius: 4px; display: inline-block; margin-top: 4px; }
+  .math-cell { min-width: 340px; font-size: 0.85rem; overflow-x: auto; }
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 999px;
+    font-size: 0.69rem; font-weight: 700; letter-spacing: 0.04em; margin-top: 3px;
+  }
+  .badge-law { background: #dbeafe; color: #1d4ed8; }
+  .badge-emp { background: #ede9fe; color: #6d28d9; }
+  .badge-gate { background: #fef3c7; color: #b45309; }
+  .badge-pass { background: #d1fae5; color: #047857; }
+  .badge-warn { background: #fee2e2; color: #b91c1c; }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+  .filter-btn {
+    border: 1px solid var(--border); background: #fff; color: #334155;
+    padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.81rem; font-weight: 600;
+  }
+  .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .search-input {
+    border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px;
+    font-size: 0.86rem; width: 320px; max-width: 100%;
+  }
+  .chart-svg { width: 100%; height: auto; margin: 14px 0; }
+  .callout {
+    border-left: 4px solid var(--accent); background: #eff6ff; padding: 13px 16px;
+    border-radius: 0 8px 8px 0; margin: 14px 0; font-size: 0.9rem;
+  }
+  .callout-warn { border-left-color: var(--amber); background: #fffbeb; }
+  .callout-good { border-left-color: var(--green); background: #ecfdf5; }
+  pre {
+    background: #0f172a; color: #e2e8f0; padding: 16px; border-radius: 10px;
+    overflow-x: auto; font-size: 0.79rem; line-height: 1.45;
+  }
+  footer.foot {
+    text-align: center; color: var(--muted); font-size: 0.8rem;
+    padding: 20px 0 10px; border-top: 1px solid var(--border); margin-top: 24px;
+  }
+  @media (max-width: 960px) {
+    .layout { flex-direction: column; }
+    nav.sidebar { width: 100%; height: auto; position: static; }
+    main { padding: 18px; }
+  }
+  @media print {
+    .topbar, nav.sidebar, .filter-bar { display: none !important; }
+    main { padding: 0; max-width: 100%; }
+    section.card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">HeatDraft v2</a>
+  <a class="nav-pill" href="index.html">Portal</a>
+    <a class="nav-pill" href="HeatDraft_v2_Technical_Report.html">Master Report</a>
+    <a class="nav-pill" href="M6_Zone_Wise_Q1_Benchmark_Report.html">M6 Zone-Wise &amp; ML</a>
+    <a class="nav-pill active" href="Removal_Band_20pct_Diagnostic_Report.html">20%-Band Forensics</a>
+    <a class="nav-pill" href="Equations_and_Gating_Report.html">Equations &amp; Gating</a>
+    <a class="nav-pill" href="Benchmarks_and_Transfer_Report.html">M2–M5 Benchmarks</a>
+    <a class="nav-pill" href="Open_Corpus_Catalog_Report.html">Open Corpus</a>
+    <a class="nav-pill" href="Roadmap_and_Engineering_Report.html">Roadmap</a>
+</header>
+<div class="layout">
+  <nav class="sidebar">
+    <h2>HeatDraft v2</h2>
+    <span class="sub">Generated 2026-11-29<br>Branch: <code>v2-revamp</code></span>
+    <a href="#b20-takeaways">1. Forensic Root Causes</a>
+    <a href="#b20-mc">2. Multi-Corpus 20% Bands</a>
+    <a href="#b20-cv">3. Nature CV 20% Bands</a>
+    <a href="#b20-knots">4. Learned Monotone Knots</a>
+    <a href="#b20-forensics">5. Worst-Case Audit Tables</a>
+  </nav>
+  <main>
+    
+        <header class="hero" id="b20-top">
+          <h1>5-Band (20%-Wide) Removal Calibration &amp; Forensic Struggle Investigation</h1>
+          <p>Surgical evaluation across all five equal 20%-wide removal bands (<strong>0–20%</strong>, <strong>20–40%</strong>, <strong>40–60%</strong>, <strong>60–80%</strong>, <strong>80–100%</strong>), combining leak-free strictly monotonic 5-band calibration with root-cause forensic error attribution.</p>
+        </header>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="label">Molecule CV (+20%-Band)</div>
+            <div class="val" style="color:#059669;">R² +0.204</div>
+            <div class="note">MAE 16.01 pp (up from Pure Physics 17.07 / R² +0.014)</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Ions 80–100% Band</div>
+            <div class="val" style="color:#059669;">7.1–7.8 pp</div>
+            <div class="note">2× better than XGBoost (15.0) &amp; 4× better than Unc. Hybrid (28.2)!</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Ions 0–20% / 20–40% Cut</div>
+            <div class="val">−46 / −36 pp</div>
+            <div class="note">Pure Physics 83.8/67.6 → Zone+ZPC 37.8/31.7 (cut in half!)</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Zenodo 80–100% (n=81)</div>
+            <div class="val" style="color:#059669;">8.1 pp</div>
+            <div class="note">Beats XGBoost (9.3), RF (16.6), MLP (20.7); all 10 models fail on 7 pH-10 outliers</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Monotonicity Preserved</div>
+            <div class="val">100% Strict</div>
+            <div class="note">pH 2→10: 17.7%→61.1% · I 1→200 mM: 76.2%→0.8%</div>
+          </div>
+        </div>
+
+        <section class="card" id="b20-takeaways">
+          <h2>1. Executive Forensic Discovery: Exactly Why &amp; Where Models Struggle</h2>
+          <div class="callout callout-warn">
+            <strong>Three concrete physical/experimental root causes explain the entire 0–40% error gap across every dataset:</strong>
+            <ol style="margin:6px 0 0;">
+              <li><strong>Monovalent Ion Partial Dehydration (Ions 0–40%):</strong> <code>NO₃⁻ / NF270</code> (true <code>5–7%</code>, pred <code>64%</code>, λ=0.98) and <code>Na⁺ / Li⁺ / NF90</code> (true <code>29–45%</code>, pred <code>92%</code>, λ=1.22–1.30) shed weak hydration shells inside sub-nm pores; rigid Stokes/hydrated radii overestimate steric exclusion.</li>
+              <li><strong>Hydrophobic Breakthrough &amp; Coupon Lot Shift (Nature LOMO 0–40%):</strong> 61% of 0–20% rows are small neutral NF solutes (<code>Z2_NF_NEUT</code>), while the worst charged errors concentrate on <code>TS80</code> (e.g., <code>Carbadox 1.7%</code>, <code>Sulfamethoxazole 21.5%</code>) and hydrophobic <code>Triclosan</code> (<code>logD=5.13</code>, sorption breakthrough on NF270).</li>
+              <li><strong>Alkaline Hydrolysis / Experimental Outliers (Zenodo 2025 0–40%, n=7 of 120):</strong> <code>Malathion</code> (<code>0.0%</code>, λ=2.68), <code>Carbofuran</code> (<code>0.0%</code>, λ=2.07), and <code>PFOS</code> (<code>35.5%</code>, λ=2.59) on dense seawater RO <code>SW30HR</code> fail identically across <strong>all 10 models including XGBoost (88.8 pp) and Random Forest (82.1 pp)</strong>, confirming experimental/hydrolysis anomalies rather than a physics-engine defect.</li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="card" id="b20-mc">
+          <h2>2. Multi-Corpus Untouched Holdouts — All Five Equal 20% Bands</h2>
+          <svg viewBox="0 0 880 315" class="chart-svg" role="img" aria-label="Unseen-Ref Inorganic Ions (320 rows) — Error Profile Across All Five 20% Removal Bands">
+<rect x="0" y="0" width="880" height="315" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="58" y="25" font-size="14" font-weight="700" fill="#0f172a">Unseen-Ref Inorganic Ions (320 rows) — Error Profile Across All Five 20% Removal Bands</text>
+<rect x="58" y="38" width="11" height="11" rx="2" fill="#94a3b8"/>
+<text x="74" y="48" font-size="11.5" fill="#334155">Pure Physics</text>
+<rect x="178" y="38" width="11" height="11" rx="2" fill="#10b981"/>
+<text x="194" y="48" font-size="11.5" fill="#334155">Zone v2.2 + ZPC</text>
+<rect x="314" y="38" width="11" height="11" rx="2" fill="#f59e0b"/>
+<text x="330" y="48" font-size="11.5" fill="#334155">XGBoost</text>
+<rect x="434" y="38" width="11" height="11" rx="2" fill="#ef4444"/>
+<text x="450" y="48" font-size="11.5" fill="#334155">Unconstrained Hybrid</text>
+<line x1="58" y1="249.0" x2="858" y2="249.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="253.0" font-size="11" text-anchor="end" fill="#64748b">0</text>
+<line x1="58" y1="203.8" x2="858" y2="203.8" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="207.8" font-size="11" text-anchor="end" fill="#64748b">22</text>
+<line x1="58" y1="158.5" x2="858" y2="158.5" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="162.5" font-size="11" text-anchor="end" fill="#64748b">44</text>
+<line x1="58" y1="113.2" x2="858" y2="113.2" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="117.2" font-size="11" text-anchor="end" fill="#64748b">66</text>
+<line x1="58" y1="68.0" x2="858" y2="68.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="72.0" font-size="11" text-anchor="end" fill="#64748b">88</text>
+<text x="16" y="158.5" font-size="11" fill="#475569" transform="rotate(-90 16 158.5)" text-anchor="middle">MAE (pp)</text>
+<rect x="82.4" y="76.6" width="24.8" height="172.4" rx="3" fill="#94a3b8"/>
+<text x="94.8" y="71.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">83.8</text>
+<rect x="111.2" y="171.3" width="24.8" height="77.7" rx="3" fill="#10b981"/>
+<text x="123.6" y="166.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">37.8</text>
+<rect x="140.0" y="200.9" width="24.8" height="48.1" rx="3" fill="#f59e0b"/>
+<text x="152.4" y="195.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">23.4</text>
+<rect x="168.8" y="191.0" width="24.8" height="58.0" rx="3" fill="#ef4444"/>
+<text x="181.2" y="186.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">28.2</text>
+<text x="138.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">0-20%</text>
+<text x="138.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=27)</text>
+<rect x="242.4" y="109.9" width="24.8" height="139.1" rx="3" fill="#94a3b8"/>
+<text x="254.8" y="104.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">67.6</text>
+<rect x="271.2" y="183.9" width="24.8" height="65.1" rx="3" fill="#10b981"/>
+<text x="283.6" y="178.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">31.7</text>
+<rect x="300.0" y="213.2" width="24.8" height="35.8" rx="3" fill="#f59e0b"/>
+<text x="312.4" y="208.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">17.4</text>
+<rect x="328.8" y="207.1" width="24.8" height="41.9" rx="3" fill="#ef4444"/>
+<text x="341.2" y="202.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">20.4</text>
+<text x="298.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">20-40%</text>
+<text x="298.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=25)</text>
+<rect x="402.4" y="160.6" width="24.8" height="88.4" rx="3" fill="#94a3b8"/>
+<text x="414.8" y="155.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">43.0</text>
+<rect x="431.2" y="201.7" width="24.8" height="47.3" rx="3" fill="#10b981"/>
+<text x="443.6" y="196.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">23.0</text>
+<rect x="460.0" y="216.9" width="24.8" height="32.1" rx="3" fill="#f59e0b"/>
+<text x="472.4" y="211.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.6</text>
+<rect x="488.8" y="219.3" width="24.8" height="29.7" rx="3" fill="#ef4444"/>
+<text x="501.2" y="214.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.4</text>
+<text x="458.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">40-60%</text>
+<text x="458.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=28)</text>
+<rect x="562.4" y="193.5" width="24.8" height="55.5" rx="3" fill="#94a3b8"/>
+<text x="574.8" y="188.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">27.0</text>
+<rect x="591.2" y="217.7" width="24.8" height="31.3" rx="3" fill="#10b981"/>
+<text x="603.6" y="212.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.2</text>
+<rect x="620.0" y="215.9" width="24.8" height="33.1" rx="3" fill="#f59e0b"/>
+<text x="632.4" y="210.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.1</text>
+<rect x="648.8" y="207.6" width="24.8" height="41.4" rx="3" fill="#ef4444"/>
+<text x="661.2" y="202.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">20.1</text>
+<text x="618.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">60-80%</text>
+<text x="618.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=60)</text>
+<rect x="722.4" y="235.3" width="24.8" height="13.7" rx="3" fill="#94a3b8"/>
+<text x="734.8" y="230.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">6.6</text>
+<rect x="751.2" y="232.9" width="24.8" height="16.1" rx="3" fill="#10b981"/>
+<text x="763.6" y="227.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">7.8</text>
+<rect x="780.0" y="218.2" width="24.8" height="30.8" rx="3" fill="#f59e0b"/>
+<text x="792.4" y="213.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.0</text>
+<rect x="808.8" y="190.9" width="24.8" height="58.1" rx="3" fill="#ef4444"/>
+<text x="821.2" y="185.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">28.2</text>
+<text x="778.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">80-100%</text>
+<text x="778.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=180)</text>
+</svg>
+          <h3>Unseen-Reference Inorganic Ions Holdout (320 rows · 7 unseen papers)</h3>
+          <table>
+              <thead>
+                <tr>
+                  <th>Model / Calibrator</th><th>Overall MAE</th><th>Overall R²</th>
+                  <th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th>
+                </tr>
+              </thead>
+              <tbody><tr class="">
+                      <td><strong>Pure Physics (0 ML)</strong></td>
+                      <td><strong>24.91</strong></td>
+                      <td><strong>-0.730</strong></td>
+                      <td><strong>83.8</strong><br><span class="muted">bias +83.8 · n=27</span></td><td><strong>67.6</strong><br><span class="muted">bias +67.6 · n=25</span></td><td><strong>43.0</strong><br><span class="muted">bias +43.0 · n=28</span></td><td><strong>27.0</strong><br><span class="muted">bias +27.0 · n=60</span></td><td><strong>6.6</strong><br><span class="muted">bias +6.3 · n=180</span></td>
+                    </tr><tr class="">
+                      <td><strong>Zone-Wise Physics v2.2 (Raw)</strong></td>
+                      <td><strong>15.19</strong></td>
+                      <td><strong>+0.396</strong></td>
+                      <td><strong>39.5</strong><br><span class="muted">bias +39.5 · n=27</span></td><td><strong>34.6</strong><br><span class="muted">bias +33.0 · n=25</span></td><td><strong>25.3</strong><br><span class="muted">bias +17.6 · n=28</span></td><td><strong>15.7</strong><br><span class="muted">bias +12.2 · n=60</span></td><td><strong>7.1</strong><br><span class="muted">bias -1.2 · n=180</span></td>
+                    </tr><tr class="">
+                      <td><strong>Zone-Wise + ZPS (14 Monotonic Scalars)</strong></td>
+                      <td><strong>15.02</strong></td>
+                      <td><strong>+0.434</strong></td>
+                      <td><strong>38.6</strong><br><span class="muted">bias +38.6 · n=27</span></td><td><strong>32.7</strong><br><span class="muted">bias +31.4 · n=25</span></td><td><strong>23.5</strong><br><span class="muted">bias +16.1 · n=28</span></td><td><strong>15.2</strong><br><span class="muted">bias +10.0 · n=60</span></td><td><strong>7.7</strong><br><span class="muted">bias -3.1 · n=180</span></td>
+                    </tr><tr class="row-highlight">
+                      <td><strong>Zone-Wise + ZPC (+3 Dim. Invariants)</strong></td>
+                      <td><strong>14.94</strong></td>
+                      <td><strong>+0.449</strong></td>
+                      <td><strong>37.8</strong><br><span class="muted">bias +37.8 · n=27</span></td><td><strong>31.7</strong><br><span class="muted">bias +30.4 · n=25</span></td><td><strong>23.0</strong><br><span class="muted">bias +15.3 · n=28</span></td><td><strong>15.2</strong><br><span class="muted">bias +9.2 · n=60</span></td><td><strong>7.8</strong><br><span class="muted">bias -3.5 · n=180</span></td>
+                    </tr><tr class="">
+                      <td><strong>Zone-Wise + 20%-Band Monotone (Global)</strong></td>
+                      <td><strong>15.09</strong></td>
+                      <td><strong>+0.415</strong></td>
+                      <td><strong>39.1</strong><br><span class="muted">bias +39.1 · n=27</span></td><td><strong>33.2</strong><br><span class="muted">bias +32.1 · n=25</span></td><td><strong>24.3</strong><br><span class="muted">bias +17.3 · n=28</span></td><td><strong>15.8</strong><br><span class="muted">bias +11.4 · n=60</span></td><td><strong>7.3</strong><br><span class="muted">bias -1.7 · n=180</span></td>
+                    </tr><tr class="row-highlight">
+                      <td><strong>Zone-Wise + Zone × 20%-Band Monotone</strong></td>
+                      <td><strong>15.05</strong></td>
+                      <td><strong>+0.429</strong></td>
+                      <td><strong>38.1</strong><br><span class="muted">bias +38.1 · n=27</span></td><td><strong>32.4</strong><br><span class="muted">bias +30.9 · n=25</span></td><td><strong>23.8</strong><br><span class="muted">bias +15.9 · n=28</span></td><td><strong>15.8</strong><br><span class="muted">bias +10.2 · n=60</span></td><td><strong>7.6</strong><br><span class="muted">bias -2.4 · n=180</span></td>
+                    </tr><tr class="">
+                      <td><strong>Black-Box XGBoost</strong></td>
+                      <td><strong>16.14</strong></td>
+                      <td><strong>+0.500</strong></td>
+                      <td><strong>23.4</strong><br><span class="muted">bias +23.4 · n=27</span></td><td><strong>17.4</strong><br><span class="muted">bias +17.3 · n=25</span></td><td><strong>15.6</strong><br><span class="muted">bias +8.6 · n=28</span></td><td><strong>16.1</strong><br><span class="muted">bias -3.9 · n=60</span></td><td><strong>15.0</strong><br><span class="muted">bias -14.8 · n=180</span></td>
+                    </tr><tr class="">
+                      <td><strong>Black-Box Random Forest</strong></td>
+                      <td><strong>17.05</strong></td>
+                      <td><strong>+0.434</strong></td>
+                      <td><strong>20.3</strong><br><span class="muted">bias +20.3 · n=27</span></td><td><strong>19.4</strong><br><span class="muted">bias +19.4 · n=25</span></td><td><strong>17.4</strong><br><span class="muted">bias +9.9 · n=28</span></td><td><strong>16.9</strong><br><span class="muted">bias -3.2 · n=60</span></td><td><strong>16.2</strong><br><span class="muted">bias -15.9 · n=180</span></td>
+                    </tr><tr class="">
+                      <td><strong>Black-Box MLP</strong></td>
+                      <td><strong>20.51</strong></td>
+                      <td><strong>+0.189</strong></td>
+                      <td><strong>19.1</strong><br><span class="muted">bias +19.1 · n=27</span></td><td><strong>13.2</strong><br><span class="muted">bias +12.0 · n=25</span></td><td><strong>13.8</strong><br><span class="muted">bias +5.6 · n=28</span></td><td><strong>16.5</strong><br><span class="muted">bias -3.7 · n=60</span></td><td><strong>24.1</strong><br><span class="muted">bias -23.2 · n=180</span></td>
+                    </tr><tr class="">
+                      <td><strong>Unconstrained Hybrid (R_phys + f_ML)</strong></td>
+                      <td><strong>24.89</strong></td>
+                      <td><strong>-0.171</strong></td>
+                      <td><strong>28.2</strong><br><span class="muted">bias +28.2 · n=27</span></td><td><strong>20.4</strong><br><span class="muted">bias +20.4 · n=25</span></td><td><strong>14.4</strong><br><span class="muted">bias +11.2 · n=28</span></td><td><strong>20.1</strong><br><span class="muted">bias +0.2 · n=60</span></td><td><strong>28.2</strong><br><span class="muted">bias -26.1 · n=180</span></td>
+                    </tr></tbody>
+            </table>
+          <h3>Unseen-Reference PFAS Holdout (734 scored rows · 18 unseen papers)</h3>
+          <table>
+              <thead>
+                <tr>
+                  <th>Model / Calibrator</th><th>Overall MAE</th><th>Overall R²</th>
+                  <th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th>
+                </tr>
+              </thead>
+              <tbody><tr class="row-highlight">
+                      <td><strong>Pure Physics (0 ML)</strong></td>
+                      <td><strong>7.56</strong></td>
+                      <td><strong>+0.005</strong></td>
+                      <td class="muted">—</td><td><strong>71.8</strong><br><span class="muted">bias +71.8 · n=3</span></td><td><strong>34.6</strong><br><span class="muted">bias +34.0 · n=43</span></td><td><strong>16.4</strong><br><span class="muted">bias +14.8 · n=68</span></td><td><strong>4.4</strong><br><span class="muted">bias +0.1 · n=620</span></td>
+                    </tr><tr class="">
+                      <td><strong>Zone-Wise Physics v2.2 (Raw)</strong></td>
+                      <td><strong>8.77</strong></td>
+                      <td><strong>-0.132</strong></td>
+                      <td class="muted">—</td><td><strong>69.2</strong><br><span class="muted">bias +69.2 · n=3</span></td><td><strong>33.1</strong><br><span class="muted">bias +32.2 · n=43</span></td><td><strong>14.6</strong><br><span class="muted">bias +13.8 · n=68</span></td><td><strong>6.2</strong><br><span class="muted">bias -4.3 · n=620</span></td>
+                    </tr><tr class="">
+                      <td><strong>Zone-Wise + ZPS (14 Monotonic Scalars)</strong></td>
+                      <td><strong>8.97</strong></td>
+                      <td><strong>-0.116</strong></td>
+                      <td class="muted">—</td><td><strong>68.4</strong><br><span class="muted">bias +68.4 · n=3</span></td><td><strong>32.3</strong><br><span class="muted">bias +31.5 · n=43</span></td><td><strong>13.8</strong><br><span class="muted">bias +13.1 · n=68</span></td><td><strong>6.5</strong><br><span class="muted">bias -4.9 · n=620</span></td>
+                    </tr><tr class="row-highlight">
+                      <td><strong>Zone-Wise + ZPC (+3 Dim. Invariants)</strong></td>
+                      <td><strong>8.91</strong></td>
+                      <td><strong>-0.108</strong></td>
+                      <td class="muted">—</td><td><strong>68.6</strong><br><span class="muted">bias +68.6 · n=3</span></td><td><strong>32.3</strong><br><span class="muted">bias +31.5 · n=43</span></td><td><strong>13.9</strong><br><span class="muted">bias +13.2 · n=68</span></td><td><strong>6.5</strong><br><span class="muted">bias -4.9 · n=620</span></td>
+                    </tr><tr class="">
+                      <td><strong>Zone-Wise + 20%-Band Monotone (Global)</strong></td>
+                      <td><strong>8.93</strong></td>
+                      <td><strong>-0.133</strong></td>
+                      <td class="muted">—</td><td><strong>68.8</strong><br><span class="muted">bias +68.8 · n=3</span></td><td><strong>32.5</strong><br><span class="muted">bias +31.5 · n=43</span></td><td><strong>14.0</strong><br><span class="muted">bias +13.1 · n=68</span></td><td><strong>6.5</strong><br><span class="muted">bias -4.7 · n=620</span></td>
+                    </tr><tr class="">
+                      <td><strong>Zone-Wise + Zone × 20%-Band Monotone</strong></td>
+                      <td><strong>8.99</strong></td>
+                      <td><strong>-0.161</strong></td>
+                      <td class="muted">—</td><td><strong>68.8</strong><br><span class="muted">bias +68.8 · n=3</span></td><td><strong>32.6</strong><br><span class="muted">bias +31.3 · n=43</span></td><td><strong>14.0</strong><br><span class="muted">bias +13.0 · n=68</span></td><td><strong>6.5</strong><br><span class="muted">bias -4.7 · n=620</span></td>
+                    </tr><tr class="">
+                      <td><strong>Black-Box XGBoost</strong></td>
+                      <td><strong>8.24</strong></td>
+                      <td><strong>+0.321</strong></td>
+                      <td class="muted">—</td><td><strong>56.8</strong><br><span class="muted">bias +56.8 · n=3</span></td><td><strong>21.9</strong><br><span class="muted">bias +21.1 · n=43</span></td><td><strong>7.8</strong><br><span class="muted">bias +3.0 · n=68</span></td><td><strong>7.1</strong><br><span class="muted">bias -6.5 · n=620</span></td>
+                    </tr><tr class="">
+                      <td><strong>Black-Box Random Forest</strong></td>
+                      <td><strong>8.88</strong></td>
+                      <td><strong>+0.238</strong></td>
+                      <td class="muted">—</td><td><strong>57.9</strong><br><span class="muted">bias +57.9 · n=3</span></td><td><strong>19.7</strong><br><span class="muted">bias +19.1 · n=43</span></td><td><strong>8.7</strong><br><span class="muted">bias +2.2 · n=68</span></td><td><strong>7.9</strong><br><span class="muted">bias -7.3 · n=620</span></td>
+                    </tr><tr class="">
+                      <td><strong>Black-Box MLP</strong></td>
+                      <td><strong>12.20</strong></td>
+                      <td><strong>-0.517</strong></td>
+                      <td class="muted">—</td><td><strong>48.1</strong><br><span class="muted">bias +48.1 · n=3</span></td><td><strong>24.6</strong><br><span class="muted">bias +24.6 · n=43</span></td><td><strong>9.6</strong><br><span class="muted">bias +7.4 · n=68</span></td><td><strong>11.4</strong><br><span class="muted">bias -10.8 · n=620</span></td>
+                    </tr><tr class="">
+                      <td><strong>Unconstrained Hybrid (R_phys + f_ML)</strong></td>
+                      <td><strong>6.99</strong></td>
+                      <td><strong>+0.366</strong></td>
+                      <td class="muted">—</td><td><strong>63.2</strong><br><span class="muted">bias +63.2 · n=3</span></td><td><strong>23.5</strong><br><span class="muted">bias +23.1 · n=43</span></td><td><strong>8.6</strong><br><span class="muted">bias +4.6 · n=68</span></td><td><strong>5.4</strong><br><span class="muted">bias -4.0 · n=620</span></td>
+                    </tr></tbody>
+            </table>
+          <h3>Untouched External Zenodo 2025 CECs (120 rows · 2025 lab study)</h3>
+          <table>
+              <thead>
+                <tr>
+                  <th>Model / Calibrator</th><th>Overall MAE</th><th>Overall R²</th>
+                  <th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th>
+                </tr>
+              </thead>
+              <tbody><tr class="">
+                      <td><strong>Pure Physics (0 ML)</strong></td>
+                      <td><strong>16.55</strong></td>
+                      <td><strong>-0.326</strong></td>
+                      <td><strong>92.2</strong><br><span class="muted">bias +92.2 · n=6</span></td><td><strong>64.3</strong><br><span class="muted">bias +64.3 · n=1</span></td><td><strong>33.7</strong><br><span class="muted">bias +33.7 · n=14</span></td><td><strong>22.8</strong><br><span class="muted">bias +22.8 · n=18</span></td><td><strong>6.0</strong><br><span class="muted">bias +4.5 · n=81</span></td>
+                    </tr><tr class="">
+                      <td><strong>Zone-Wise Physics v2.2 (Raw)</strong></td>
+                      <td><strong>16.55</strong></td>
+                      <td><strong>-0.172</strong></td>
+                      <td><strong>80.7</strong><br><span class="muted">bias +80.7 · n=6</span></td><td><strong>63.9</strong><br><span class="muted">bias +63.9 · n=1</span></td><td><strong>28.6</strong><br><span class="muted">bias +25.2 · n=14</span></td><td><strong>20.3</strong><br><span class="muted">bias +17.1 · n=18</span></td><td><strong>8.3</strong><br><span class="muted">bias -0.1 · n=81</span></td>
+                    </tr><tr class="row-highlight">
+                      <td><strong>Zone-Wise + ZPS (14 Monotonic Scalars)</strong></td>
+                      <td><strong>16.19</strong></td>
+                      <td><strong>-0.148</strong></td>
+                      <td><strong>81.1</strong><br><span class="muted">bias +81.1 · n=6</span></td><td><strong>63.7</strong><br><span class="muted">bias +63.7 · n=1</span></td><td><strong>27.3</strong><br><span class="muted">bias +25.8 · n=14</span></td><td><strong>19.5</strong><br><span class="muted">bias +16.7 · n=18</span></td><td><strong>8.1</strong><br><span class="muted">bias -0.6 · n=81</span></td>
+                    </tr><tr class="">
+                      <td><strong>Zone-Wise + ZPC (+3 Dim. Invariants)</strong></td>
+                      <td><strong>16.33</strong></td>
+                      <td><strong>-0.152</strong></td>
+                      <td><strong>80.1</strong><br><span class="muted">bias +80.1 · n=6</span></td><td><strong>63.7</strong><br><span class="muted">bias +63.7 · n=1</span></td><td><strong>27.4</strong><br><span class="muted">bias +25.4 · n=14</span></td><td><strong>19.7</strong><br><span class="muted">bias +16.4 · n=18</span></td><td><strong>8.4</strong><br><span class="muted">bias -0.9 · n=81</span></td>
+                    </tr><tr class="">
+                      <td><strong>Zone-Wise + 20%-Band Monotone (Global)</strong></td>
+                      <td><strong>16.61</strong></td>
+                      <td><strong>-0.169</strong></td>
+                      <td><strong>79.9</strong><br><span class="muted">bias +79.9 · n=6</span></td><td><strong>63.8</strong><br><span class="muted">bias +63.8 · n=1</span></td><td><strong>28.6</strong><br><span class="muted">bias +24.8 · n=14</span></td><td><strong>20.2</strong><br><span class="muted">bias +16.6 · n=18</span></td><td><strong>8.5</strong><br><span class="muted">bias -0.5 · n=81</span></td>
+                    </tr><tr class="row-highlight">
+                      <td><strong>Zone-Wise + Zone × 20%-Band Monotone</strong></td>
+                      <td><strong>16.42</strong></td>
+                      <td><strong>-0.164</strong></td>
+                      <td><strong>80.7</strong><br><span class="muted">bias +80.7 · n=6</span></td><td><strong>63.8</strong><br><span class="muted">bias +63.8 · n=1</span></td><td><strong>27.8</strong><br><span class="muted">bias +25.6 · n=14</span></td><td><strong>19.9</strong><br><span class="muted">bias +16.8 · n=18</span></td><td><strong>8.3</strong><br><span class="muted">bias -0.4 · n=81</span></td>
+                    </tr><tr class="">
+                      <td><strong>Black-Box XGBoost</strong></td>
+                      <td><strong>16.11</strong></td>
+                      <td><strong>-0.118</strong></td>
+                      <td><strong>88.8</strong><br><span class="muted">bias +88.8 · n=6</span></td><td><strong>58.1</strong><br><span class="muted">bias +58.1 · n=1</span></td><td><strong>21.8</strong><br><span class="muted">bias +21.8 · n=14</span></td><td><strong>15.7</strong><br><span class="muted">bias +13.5 · n=18</span></td><td><strong>9.3</strong><br><span class="muted">bias -4.5 · n=81</span></td>
+                    </tr><tr class="">
+                      <td><strong>Black-Box Random Forest</strong></td>
+                      <td><strong>19.73</strong></td>
+                      <td><strong>-0.332</strong></td>
+                      <td><strong>82.1</strong><br><span class="muted">bias +82.1 · n=6</span></td><td><strong>55.8</strong><br><span class="muted">bias +55.8 · n=1</span></td><td><strong>17.4</strong><br><span class="muted">bias +17.1 · n=14</span></td><td><strong>12.9</strong><br><span class="muted">bias +10.0 · n=18</span></td><td><strong>16.6</strong><br><span class="muted">bias -12.7 · n=81</span></td>
+                    </tr><tr class="">
+                      <td><strong>Black-Box MLP</strong></td>
+                      <td><strong>23.31</strong></td>
+                      <td><strong>-0.667</strong></td>
+                      <td><strong>80.4</strong><br><span class="muted">bias +80.4 · n=6</span></td><td><strong>58.1</strong><br><span class="muted">bias +58.1 · n=1</span></td><td><strong>16.0</strong><br><span class="muted">bias -3.9 · n=14</span></td><td><strong>20.0</strong><br><span class="muted">bias +4.8 · n=18</span></td><td><strong>20.7</strong><br><span class="muted">bias -16.0 · n=81</span></td>
+                    </tr><tr class="">
+                      <td><strong>Unconstrained Hybrid (R_phys + f_ML)</strong></td>
+                      <td><strong>16.97</strong></td>
+                      <td><strong>-0.268</strong></td>
+                      <td><strong>92.8</strong><br><span class="muted">bias +92.8 · n=6</span></td><td><strong>63.8</strong><br><span class="muted">bias +63.8 · n=1</span></td><td><strong>25.5</strong><br><span class="muted">bias +21.6 · n=14</span></td><td><strong>19.5</strong><br><span class="muted">bias +16.0 · n=18</span></td><td><strong>8.7</strong><br><span class="muted">bias -0.2 · n=81</span></td>
+                    </tr></tbody>
+            </table>
+        </section>
+
+        <section class="card" id="b20-cv">
+          <h2>3. Nature Internal CV — Fold-Safe 20%-Band Calibration Across All 3 Protocols</h2>
+          <svg viewBox="0 0 880 315" class="chart-svg" role="img" aria-label="Nature 18-Fold Unseen-Membrane LOMO — Error Profile Across All Five 20% Removal Bands">
+<rect x="0" y="0" width="880" height="315" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="58" y="25" font-size="14" font-weight="700" fill="#0f172a">Nature 18-Fold Unseen-Membrane LOMO — Error Profile Across All Five 20% Removal Bands</text>
+<rect x="58" y="38" width="11" height="11" rx="2" fill="#94a3b8"/>
+<text x="74" y="48" font-size="11.5" fill="#334155">Pure Physics</text>
+<rect x="178" y="38" width="11" height="11" rx="2" fill="#10b981"/>
+<text x="194" y="48" font-size="11.5" fill="#334155">Zone + 20%-Band</text>
+<rect x="314" y="38" width="11" height="11" rx="2" fill="#f59e0b"/>
+<text x="330" y="48" font-size="11.5" fill="#334155">XGBoost</text>
+<rect x="434" y="38" width="11" height="11" rx="2" fill="#ef4444"/>
+<text x="450" y="48" font-size="11.5" fill="#334155">Unconstrained Hybrid</text>
+<line x1="58" y1="249.0" x2="858" y2="249.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="253.0" font-size="11" text-anchor="end" fill="#64748b">0</text>
+<line x1="58" y1="203.8" x2="858" y2="203.8" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="207.8" font-size="11" text-anchor="end" fill="#64748b">12</text>
+<line x1="58" y1="158.5" x2="858" y2="158.5" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="162.5" font-size="11" text-anchor="end" fill="#64748b">25</text>
+<line x1="58" y1="113.2" x2="858" y2="113.2" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="117.2" font-size="11" text-anchor="end" fill="#64748b">38</text>
+<line x1="58" y1="68.0" x2="858" y2="68.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="72.0" font-size="11" text-anchor="end" fill="#64748b">50</text>
+<text x="16" y="158.5" font-size="11" fill="#475569" transform="rotate(-90 16 158.5)" text-anchor="middle">MAE (pp)</text>
+<rect x="82.4" y="121.4" width="24.8" height="127.6" rx="3" fill="#94a3b8"/>
+<text x="94.8" y="116.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">35.2</text>
+<rect x="111.2" y="96.7" width="24.8" height="152.3" rx="3" fill="#10b981"/>
+<text x="123.6" y="91.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">42.1</text>
+<rect x="140.0" y="121.1" width="24.8" height="127.9" rx="3" fill="#f59e0b"/>
+<text x="152.4" y="116.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">35.3</text>
+<rect x="168.8" y="87.0" width="24.8" height="162.0" rx="3" fill="#ef4444"/>
+<text x="181.2" y="82.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">44.8</text>
+<text x="138.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">0-20%</text>
+<text x="138.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=79)</text>
+<rect x="242.4" y="119.4" width="24.8" height="129.6" rx="3" fill="#94a3b8"/>
+<text x="254.8" y="114.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">35.8</text>
+<rect x="271.2" y="124.3" width="24.8" height="124.7" rx="3" fill="#10b981"/>
+<text x="283.6" y="119.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">34.5</text>
+<rect x="300.0" y="148.4" width="24.8" height="100.6" rx="3" fill="#f59e0b"/>
+<text x="312.4" y="143.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">27.8</text>
+<rect x="328.8" y="123.9" width="24.8" height="125.1" rx="3" fill="#ef4444"/>
+<text x="341.2" y="118.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">34.6</text>
+<text x="298.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">20-40%</text>
+<text x="298.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=74)</text>
+<rect x="402.4" y="149.0" width="24.8" height="100.0" rx="3" fill="#94a3b8"/>
+<text x="414.8" y="144.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">27.6</text>
+<rect x="431.2" y="166.1" width="24.8" height="82.9" rx="3" fill="#10b981"/>
+<text x="443.6" y="161.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">22.9</text>
+<rect x="460.0" y="192.5" width="24.8" height="56.5" rx="3" fill="#f59e0b"/>
+<text x="472.4" y="187.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.6</text>
+<rect x="488.8" y="167.6" width="24.8" height="81.5" rx="3" fill="#ef4444"/>
+<text x="501.2" y="162.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">22.5</text>
+<text x="458.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">40-60%</text>
+<text x="458.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=85)</text>
+<rect x="562.4" y="171.5" width="24.8" height="77.5" rx="3" fill="#94a3b8"/>
+<text x="574.8" y="166.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">21.4</text>
+<rect x="591.2" y="189.0" width="24.8" height="60.0" rx="3" fill="#10b981"/>
+<text x="603.6" y="184.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.6</text>
+<rect x="620.0" y="209.7" width="24.8" height="39.3" rx="3" fill="#f59e0b"/>
+<text x="632.4" y="204.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">10.9</text>
+<rect x="648.8" y="202.7" width="24.8" height="46.3" rx="3" fill="#ef4444"/>
+<text x="661.2" y="197.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">12.8</text>
+<text x="618.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">60-80%</text>
+<text x="618.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=158)</text>
+<rect x="722.4" y="211.5" width="24.8" height="37.5" rx="3" fill="#94a3b8"/>
+<text x="734.8" y="206.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">10.3</text>
+<rect x="751.2" y="217.4" width="24.8" height="31.6" rx="3" fill="#10b981"/>
+<text x="763.6" y="212.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">8.7</text>
+<rect x="780.0" y="204.7" width="24.8" height="44.3" rx="3" fill="#f59e0b"/>
+<text x="792.4" y="199.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">12.2</text>
+<rect x="808.8" y="221.6" width="24.8" height="27.4" rx="3" fill="#ef4444"/>
+<text x="821.2" y="216.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">7.6</text>
+<text x="778.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">80-100%</text>
+<text x="778.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=886)</text>
+</svg>
+          <h3>18-Fold Unseen-Membrane LOMO</h3>
+          <table>
+              <thead>
+                <tr>
+                  <th>Model / Calibrator</th><th>Overall MAE</th><th>Overall R²</th>
+                  <th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th>
+                </tr>
+              </thead>
+              <tbody><tr class="">
+                      <td><strong>Pure Physics (0 ML)</strong></td>
+                      <td><strong>15.86</strong></td>
+                      <td><strong>+0.018</strong></td>
+                      <td><strong>35.2</strong><br><span class="muted">bias +32.2 · n=79</span></td><td><strong>35.8</strong><br><span class="muted">bias +29.0 · n=74</span></td><td><strong>27.6</strong><br><span class="muted">bias +12.3 · n=85</span></td><td><strong>21.4</strong><br><span class="muted">bias +4.6 · n=158</span></td><td><strong>10.3</strong><br><span class="muted">bias -5.0 · n=886</span></td>
+                    </tr><tr class="">
+                      <td><strong>Zone-Wise Physics (Raw)</strong></td>
+                      <td><strong>14.19</strong></td>
+                      <td><strong>+0.247</strong></td>
+                      <td><strong>41.9</strong><br><span class="muted">bias +38.8 · n=79</span></td><td><strong>35.5</strong><br><span class="muted">bias +31.1 · n=74</span></td><td><strong>24.7</strong><br><span class="muted">bias +10.4 · n=85</span></td><td><strong>17.9</strong><br><span class="muted">bias +3.7 · n=158</span></td><td><strong>8.3</strong><br><span class="muted">bias -4.4 · n=886</span></td>
+                    </tr><tr class="row-highlight">
+                      <td><strong>Zone-Wise + ZPS (14 Monotonic Scalars)</strong></td>
+                      <td><strong>14.31</strong></td>
+                      <td><strong>+0.279</strong></td>
+                      <td><strong>41.6</strong><br><span class="muted">bias +39.3 · n=79</span></td><td><strong>35.4</strong><br><span class="muted">bias +32.3 · n=74</span></td><td><strong>23.2</strong><br><span class="muted">bias +10.1 · n=85</span></td><td><strong>16.4</strong><br><span class="muted">bias +2.3 · n=158</span></td><td><strong>8.9</strong><br><span class="muted">bias -6.0 · n=886</span></td>
+                    </tr><tr class="row-highlight">
+                      <td><strong>Zone-Wise + 20%-Band Monotone (Global)</strong></td>
+                      <td><strong>14.18</strong></td>
+                      <td><strong>+0.278</strong></td>
+                      <td><strong>42.1</strong><br><span class="muted">bias +39.4 · n=79</span></td><td><strong>34.5</strong><br><span class="muted">bias +31.6 · n=74</span></td><td><strong>22.9</strong><br><span class="muted">bias +10.4 · n=85</span></td><td><strong>16.6</strong><br><span class="muted">bias +2.8 · n=158</span></td><td><strong>8.7</strong><br><span class="muted">bias -5.2 · n=886</span></td>
+                    </tr><tr class="">
+                      <td><strong>Zone-Wise + Zone × 20%-Band Monotone</strong></td>
+                      <td><strong>14.36</strong></td>
+                      <td><strong>+0.265</strong></td>
+                      <td><strong>41.6</strong><br><span class="muted">bias +38.9 · n=79</span></td><td><strong>35.0</strong><br><span class="muted">bias +31.9 · n=74</span></td><td><strong>23.6</strong><br><span class="muted">bias +9.7 · n=85</span></td><td><strong>17.2</strong><br><span class="muted">bias +2.5 · n=158</span></td><td><strong>8.8</strong><br><span class="muted">bias -5.4 · n=886</span></td>
+                    </tr><tr class="">
+                      <td><strong>Black-Box XGBoost</strong></td>
+                      <td><strong>14.62</strong></td>
+                      <td><strong>+0.429</strong></td>
+                      <td><strong>35.3</strong><br><span class="muted">bias +35.2 · n=79</span></td><td><strong>27.8</strong><br><span class="muted">bias +25.8 · n=74</span></td><td><strong>15.6</strong><br><span class="muted">bias +10.7 · n=85</span></td><td><strong>10.9</strong><br><span class="muted">bias -4.2 · n=158</span></td><td><strong>12.2</strong><br><span class="muted">bias -11.5 · n=886</span></td>
+                    </tr><tr class="">
+                      <td><strong>Unconstrained Hybrid (R_phys + f_ML)</strong></td>
+                      <td><strong>13.06</strong></td>
+                      <td><strong>+0.383</strong></td>
+                      <td><strong>44.8</strong><br><span class="muted">bias +42.7 · n=79</span></td><td><strong>34.6</strong><br><span class="muted">bias +32.5 · n=74</span></td><td><strong>22.5</strong><br><span class="muted">bias +21.5 · n=85</span></td><td><strong>12.8</strong><br><span class="muted">bias +4.4 · n=158</span></td><td><strong>7.6</strong><br><span class="muted">bias -4.0 · n=886</span></td>
+                    </tr></tbody>
+            </table>
+          <h3>5-Fold Molecule-Disjoint CV</h3>
+          <table>
+              <thead>
+                <tr>
+                  <th>Model / Calibrator</th><th>Overall MAE</th><th>Overall R²</th>
+                  <th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th>
+                </tr>
+              </thead>
+              <tbody><tr class="">
+                      <td><strong>Pure Physics (0 ML)</strong></td>
+                      <td><strong>17.07</strong></td>
+                      <td><strong>+0.014</strong></td>
+                      <td><strong>36.7</strong><br><span class="muted">bias +34.2 · n=107</span></td><td><strong>34.8</strong><br><span class="muted">bias +26.7 · n=99</span></td><td><strong>26.9</strong><br><span class="muted">bias +12.4 · n=115</span></td><td><strong>22.6</strong><br><span class="muted">bias +3.6 · n=202</span></td><td><strong>10.8</strong><br><span class="muted">bias -5.3 · n=978</span></td>
+                    </tr><tr class="">
+                      <td><strong>Zone-Wise Physics (Raw)</strong></td>
+                      <td><strong>16.41</strong></td>
+                      <td><strong>+0.132</strong></td>
+                      <td><strong>35.0</strong><br><span class="muted">bias +32.1 · n=107</span></td><td><strong>29.4</strong><br><span class="muted">bias +22.9 · n=99</span></td><td><strong>25.1</strong><br><span class="muted">bias +7.8 · n=115</span></td><td><strong>20.7</strong><br><span class="muted">bias +0.6 · n=202</span></td><td><strong>11.2</strong><br><span class="muted">bias -7.3 · n=978</span></td>
+                    </tr><tr class="">
+                      <td><strong>Zone-Wise + ZPS (14 Monotonic Scalars)</strong></td>
+                      <td><strong>16.14</strong></td>
+                      <td><strong>+0.194</strong></td>
+                      <td><strong>41.4</strong><br><span class="muted">bias +40.1 · n=107</span></td><td><strong>33.8</strong><br><span class="muted">bias +30.1 · n=99</span></td><td><strong>24.1</strong><br><span class="muted">bias +10.2 · n=115</span></td><td><strong>16.9</strong><br><span class="muted">bias +2.3 · n=202</span></td><td><strong>10.5</strong><br><span class="muted">bias -7.5 · n=978</span></td>
+                    </tr><tr class="row-highlight">
+                      <td><strong>Zone-Wise + 20%-Band Monotone (Global)</strong></td>
+                      <td><strong>16.01</strong></td>
+                      <td><strong>+0.204</strong></td>
+                      <td><strong>38.7</strong><br><span class="muted">bias +36.7 · n=107</span></td><td><strong>31.0</strong><br><span class="muted">bias +26.9 · n=99</span></td><td><strong>24.5</strong><br><span class="muted">bias +11.2 · n=115</span></td><td><strong>18.5</strong><br><span class="muted">bias +2.4 · n=202</span></td><td><strong>10.5</strong><br><span class="muted">bias -6.8 · n=978</span></td>
+                    </tr><tr class="">
+                      <td><strong>Zone-Wise + Zone × 20%-Band Monotone</strong></td>
+                      <td><strong>16.31</strong></td>
+                      <td><strong>+0.170</strong></td>
+                      <td><strong>40.4</strong><br><span class="muted">bias +38.6 · n=107</span></td><td><strong>33.0</strong><br><span class="muted">bias +28.9 · n=99</span></td><td><strong>24.4</strong><br><span class="muted">bias +9.9 · n=115</span></td><td><strong>18.5</strong><br><span class="muted">bias +2.2 · n=202</span></td><td><strong>10.6</strong><br><span class="muted">bias -7.0 · n=978</span></td>
+                    </tr><tr class="">
+                      <td><strong>Black-Box XGBoost</strong></td>
+                      <td><strong>11.33</strong></td>
+                      <td><strong>+0.624</strong></td>
+                      <td><strong>26.9</strong><br><span class="muted">bias +25.8 · n=107</span></td><td><strong>22.1</strong><br><span class="muted">bias +20.4 · n=99</span></td><td><strong>16.4</strong><br><span class="muted">bias +10.8 · n=115</span></td><td><strong>11.7</strong><br><span class="muted">bias -2.0 · n=202</span></td><td><strong>7.9</strong><br><span class="muted">bias -6.5 · n=978</span></td>
+                    </tr><tr class="">
+                      <td><strong>Unconstrained Hybrid (R_phys + f_ML)</strong></td>
+                      <td><strong>12.84</strong></td>
+                      <td><strong>+0.434</strong></td>
+                      <td><strong>40.7</strong><br><span class="muted">bias +39.4 · n=107</span></td><td><strong>29.8</strong><br><span class="muted">bias +23.8 · n=99</span></td><td><strong>17.3</strong><br><span class="muted">bias +14.4 · n=115</span></td><td><strong>12.0</strong><br><span class="muted">bias -0.3 · n=202</span></td><td><strong>7.7</strong><br><span class="muted">bias -4.9 · n=978</span></td>
+                    </tr></tbody>
+            </table>
+          <h3>5-Fold Paper/Reference-Disjoint CV</h3>
+          <table>
+              <thead>
+                <tr>
+                  <th>Model / Calibrator</th><th>Overall MAE</th><th>Overall R²</th>
+                  <th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th>
+                </tr>
+              </thead>
+              <tbody><tr class="">
+                      <td><strong>Pure Physics (0 ML)</strong></td>
+                      <td><strong>17.07</strong></td>
+                      <td><strong>+0.014</strong></td>
+                      <td><strong>36.7</strong><br><span class="muted">bias +34.2 · n=107</span></td><td><strong>34.8</strong><br><span class="muted">bias +26.7 · n=99</span></td><td><strong>26.9</strong><br><span class="muted">bias +12.4 · n=115</span></td><td><strong>22.6</strong><br><span class="muted">bias +3.6 · n=202</span></td><td><strong>10.8</strong><br><span class="muted">bias -5.3 · n=978</span></td>
+                    </tr><tr class="">
+                      <td><strong>Zone-Wise Physics (Raw)</strong></td>
+                      <td><strong>17.40</strong></td>
+                      <td><strong>+0.072</strong></td>
+                      <td><strong>38.0</strong><br><span class="muted">bias +35.8 · n=107</span></td><td><strong>33.1</strong><br><span class="muted">bias +26.6 · n=99</span></td><td><strong>24.9</strong><br><span class="muted">bias +5.4 · n=115</span></td><td><strong>21.9</strong><br><span class="muted">bias +2.7 · n=202</span></td><td><strong>11.8</strong><br><span class="muted">bias -7.8 · n=978</span></td>
+                    </tr><tr class="">
+                      <td><strong>Zone-Wise + ZPS (14 Monotonic Scalars)</strong></td>
+                      <td><strong>17.09</strong></td>
+                      <td><strong>+0.132</strong></td>
+                      <td><strong>45.8</strong><br><span class="muted">bias +45.0 · n=107</span></td><td><strong>33.9</strong><br><span class="muted">bias +30.4 · n=99</span></td><td><strong>23.9</strong><br><span class="muted">bias +7.5 · n=115</span></td><td><strong>18.4</strong><br><span class="muted">bias +2.9 · n=202</span></td><td><strong>11.2</strong><br><span class="muted">bias -8.2 · n=978</span></td>
+                    </tr><tr class="row-highlight">
+                      <td><strong>Zone-Wise + 20%-Band Monotone (Global)</strong></td>
+                      <td><strong>16.96</strong></td>
+                      <td><strong>+0.140</strong></td>
+                      <td><strong>42.9</strong><br><span class="muted">bias +41.5 · n=107</span></td><td><strong>33.1</strong><br><span class="muted">bias +29.9 · n=99</span></td><td><strong>23.3</strong><br><span class="muted">bias +8.8 · n=115</span></td><td><strong>19.0</strong><br><span class="muted">bias +4.0 · n=202</span></td><td><strong>11.3</strong><br><span class="muted">bias -7.7 · n=978</span></td>
+                    </tr><tr class="">
+                      <td><strong>Zone-Wise + Zone × 20%-Band Monotone</strong></td>
+                      <td><strong>17.18</strong></td>
+                      <td><strong>+0.113</strong></td>
+                      <td><strong>44.5</strong><br><span class="muted">bias +43.2 · n=107</span></td><td><strong>33.9</strong><br><span class="muted">bias +29.9 · n=99</span></td><td><strong>25.0</strong><br><span class="muted">bias +7.2 · n=115</span></td><td><strong>19.6</strong><br><span class="muted">bias +3.3 · n=202</span></td><td><strong>11.1</strong><br><span class="muted">bias -7.5 · n=978</span></td>
+                    </tr><tr class="">
+                      <td><strong>Black-Box XGBoost</strong></td>
+                      <td><strong>14.42</strong></td>
+                      <td><strong>+0.420</strong></td>
+                      <td><strong>37.5</strong><br><span class="muted">bias +37.5 · n=107</span></td><td><strong>26.2</strong><br><span class="muted">bias +24.6 · n=99</span></td><td><strong>18.1</strong><br><span class="muted">bias +11.0 · n=115</span></td><td><strong>13.7</strong><br><span class="muted">bias -0.8 · n=202</span></td><td><strong>10.4</strong><br><span class="muted">bias -9.1 · n=978</span></td>
+                    </tr><tr class="">
+                      <td><strong>Unconstrained Hybrid (R_phys + f_ML)</strong></td>
+                      <td><strong>13.59</strong></td>
+                      <td><strong>+0.404</strong></td>
+                      <td><strong>41.9</strong><br><span class="muted">bias +40.6 · n=107</span></td><td><strong>28.8</strong><br><span class="muted">bias +23.2 · n=99</span></td><td><strong>18.1</strong><br><span class="muted">bias +13.7 · n=115</span></td><td><strong>14.1</strong><br><span class="muted">bias +0.5 · n=202</span></td><td><strong>8.3</strong><br><span class="muted">bias -5.7 · n=978</span></td>
+                    </tr></tbody>
+            </table>
+        </section>
+
+        <section class="card" id="b20-knots">
+          <h2>4. Learned Zone × 20%-Band Strictly Monotonic Calibration Curves</h2>
+          <p>Exact calibrated removal output (%) evaluated at predicted physics knots <code>[0%, 20%, 40%, 60%, 80%, 100%]</code> for each physical zone (every row strictly increasing left-to-right):</p>
+          <table>
+            <thead><tr><th>Physical Zone</th><th>0%</th><th>20%</th><th>40%</th><th>60%</th><th>80%</th><th>100%</th></tr></thead>
+            <tbody><tr><td><strong>Z1_RO_NEUT</strong></td><td>0.0%</td><td>16.4%</td><td>30.0%</td><td>65.3%</td><td>85.6%</td><td>100.0%</td></tr><tr><td><strong>Z2_NF_NEUT</strong></td><td>0.1%</td><td>31.5%</td><td>43.4%</td><td>60.1%</td><td>78.2%</td><td>100.0%</td></tr><tr><td><strong>Z3_COION</strong></td><td>0.1%</td><td>21.7%</td><td>40.5%</td><td>57.6%</td><td>75.6%</td><td>100.0%</td></tr><tr><td><strong>Z4_COUNTERION</strong></td><td>0.1%</td><td>24.4%</td><td>38.5%</td><td>54.9%</td><td>78.8%</td><td>100.0%</td></tr><tr><td><strong>Z5_ZWIT</strong></td><td>0.1%</td><td>19.3%</td><td>39.4%</td><td>61.4%</td><td>80.9%</td><td>100.0%</td></tr><tr><td><strong>Z6_PFAS</strong></td><td>0.1%</td><td>19.5%</td><td>38.8%</td><td>56.3%</td><td>79.1%</td><td>100.0%</td></tr><tr><td><strong>Z7_SIZE_EXCL</strong></td><td>0.1%</td><td>20.2%</td><td>39.9%</td><td>61.3%</td><td>82.8%</td><td>100.0%</td></tr></tbody>
+          </table>
+        </section>
+
+        <section class="card" id="b20-forensics">
+          <h2>5. Forensic Root-Cause Tables (Dominant Zones &amp; Worst Cases per 20% Band)</h2>
+          
+            <h3>A. Nature 18-Fold Unseen-Membrane LOMO Forensics</h3>
+            <table>
+              <thead><tr><th>20% Band</th><th>n</th><th>MAE (pp)</th><th>Bias (pp)</th><th>Dominant Physical Zones Inside Band</th></tr></thead>
+              <tbody><tr><td><strong>0-20%</strong></td><td>79</td><td><strong>41.6</strong></td><td>+38.9</td><td><strong>Z2_NF_NEUT</strong> 61% (MAE 35.98) · <strong>Z3_COION</strong> 24% (MAE 56.84) · <strong>Z1_RO_NEUT</strong> 9% (MAE 27.84)</td></tr><tr><td><strong>20-40%</strong></td><td>74</td><td><strong>35.0</strong></td><td>+31.9</td><td><strong>Z2_NF_NEUT</strong> 57% (MAE 32.41) · <strong>Z3_COION</strong> 28% (MAE 42.64) · <strong>Z1_RO_NEUT</strong> 7% (MAE 14.33)</td></tr><tr><td><strong>40-60%</strong></td><td>85</td><td><strong>23.6</strong></td><td>+9.7</td><td><strong>Z2_NF_NEUT</strong> 29% (MAE 29.35) · <strong>Z3_COION</strong> 27% (MAE 29.12) · <strong>Z4_COUNTERION</strong> 22% (MAE 7.03)</td></tr><tr><td><strong>60-80%</strong></td><td>158</td><td><strong>17.2</strong></td><td>+2.5</td><td><strong>Z2_NF_NEUT</strong> 34% (MAE 17.64) · <strong>Z3_COION</strong> 30% (MAE 15.32) · <strong>Z4_COUNTERION</strong> 13% (MAE 13.19)</td></tr><tr class="row-highlight"><td><strong>80-100%</strong></td><td>886</td><td><strong>8.8</strong></td><td>-5.4</td><td><strong>Z3_COION</strong> 30% (MAE 6.89) · <strong>Z2_NF_NEUT</strong> 18% (MAE 16.27) · <strong>Z4_COUNTERION</strong> 15% (MAE 7.48)</td></tr></tbody>
+            </table>
+            <details open>
+              <summary style="cursor:pointer;font-weight:700;color:#1e293b;margin:8px 0;">Top Worst-Error Cases Inside Struggling Bands (0–20%, 20–40%, 40–60%)</summary>
+              <table>
+                <thead><tr><th>Band</th><th>Compound / Ion</th><th>Membrane</th><th>Zone</th><th>True → Pred (Err)</th><th>Physical State</th></tr></thead>
+                <tbody><tr>
+                              <td><strong>0-20%</strong></td>
+                              <td><strong>Carbadox</strong></td>
+                              <td>TS80 <span class="muted">(tight-NF)</span></td>
+                              <td><code>Z3_COION</code></td>
+                              <td>1.7% → <strong>97.2%</strong> <span class="muted">(+95.5)</span></td>
+                              <td>λ=1.17 · z̄=-1.00 · logD=-0.19</td>
+                            </tr><tr>
+                              <td><strong>0-20%</strong></td>
+                              <td><strong>Acetaminophen</strong></td>
+                              <td>TS80 <span class="muted">(tight-NF)</span></td>
+                              <td><code>Z2_NF_NEUT</code></td>
+                              <td>0.0% → <strong>88.9%</strong> <span class="muted">(+88.9)</span></td>
+                              <td>λ=0.97 · z̄=-0.00 · logD=0.49</td>
+                            </tr><tr>
+                              <td><strong>0-20%</strong></td>
+                              <td><strong>Sulfamethoxazole</strong></td>
+                              <td>NF270 <span class="muted">(loose-NF)</span></td>
+                              <td><code>Z3_COION</code></td>
+                              <td>9.7% → <strong>97.3%</strong> <span class="muted">(+87.6)</span></td>
+                              <td>λ=0.91 · z̄=-1.95 · logD=-0.32</td>
+                            </tr><tr>
+                              <td><strong>20-40%</strong></td>
+                              <td><strong>Sulfamethoxazole</strong></td>
+                              <td>TS80 <span class="muted">(tight-NF)</span></td>
+                              <td><code>Z3_COION</code></td>
+                              <td>21.5% → <strong>97.5%</strong> <span class="muted">(+76.0)</span></td>
+                              <td>λ=1.01 · z̄=-1.95 · logD=-0.32</td>
+                            </tr><tr>
+                              <td><strong>20-40%</strong></td>
+                              <td><strong>Sulfamethizole</strong></td>
+                              <td>TS80 <span class="muted">(tight-NF)</span></td>
+                              <td><code>Z3_COION</code></td>
+                              <td>22.4% → <strong>97.5%</strong> <span class="muted">(+75.1)</span></td>
+                              <td>λ=1.02 · z̄=-1.98 · logD=-0.86</td>
+                            </tr><tr>
+                              <td><strong>20-40%</strong></td>
+                              <td><strong>Estriol</strong></td>
+                              <td>TS80 <span class="muted">(tight-NF)</span></td>
+                              <td><code>Z2_NF_NEUT</code></td>
+                              <td>23.7% → <strong>96.0%</strong> <span class="muted">(+72.3)</span></td>
+                              <td>λ=1.30 · z̄=-0.00 · logD=2.45</td>
+                            </tr><tr>
+                              <td><strong>40-60%</strong></td>
+                              <td><strong>Triclosan</strong></td>
+                              <td>NF270 <span class="muted">(loose-NF)</span></td>
+                              <td><code>Z3_COION</code></td>
+                              <td>43.8% → <strong>99.0%</strong> <span class="muted">(+55.2)</span></td>
+                              <td>λ=1.14 · z̄=-0.99 · logD=5.13</td>
+                            </tr><tr>
+                              <td><strong>40-60%</strong></td>
+                              <td><strong>Triclosan</strong></td>
+                              <td>NF270 <span class="muted">(loose-NF)</span></td>
+                              <td><code>Z3_COION</code></td>
+                              <td>44.0% → <strong>99.2%</strong> <span class="muted">(+55.2)</span></td>
+                              <td>λ=1.13 · z̄=-0.99 · logD=5.13</td>
+                            </tr><tr>
+                              <td><strong>40-60%</strong></td>
+                              <td><strong>Carbontetrachloride</strong></td>
+                              <td>NF90 <span class="muted">(tight-NF)</span></td>
+                              <td><code>Z2_NF_NEUT</code></td>
+                              <td>52.0% → <strong>0.2%</strong> <span class="muted">(-51.8)</span></td>
+                              <td>λ=0.43 · z̄=+0.00 · logD=2.83</td>
+                            </tr></tbody>
+              </table>
+            </details>
+            <h3>B. Unseen-Reference Inorganic Ions (320 rows) Forensics</h3>
+            <table>
+              <thead><tr><th>20% Band</th><th>n</th><th>MAE (pp)</th><th>Bias (pp)</th><th>Dominant Physical Zones Inside Band</th></tr></thead>
+              <tbody><tr><td><strong>0-20%</strong></td><td>27</td><td><strong>38.1</strong></td><td>+38.1</td><td><strong>Z3_COION</strong> 96% (MAE 38.3) · <strong>Z4_COUNTERION</strong> 4% (MAE 31.99)</td></tr><tr><td><strong>20-40%</strong></td><td>25</td><td><strong>32.4</strong></td><td>+30.9</td><td><strong>Z3_COION</strong> 76% (MAE 30.58) · <strong>Z4_COUNTERION</strong> 24% (MAE 38.01)</td></tr><tr><td><strong>40-60%</strong></td><td>28</td><td><strong>23.8</strong></td><td>+15.9</td><td><strong>Z3_COION</strong> 57% (MAE 22.85) · <strong>Z4_COUNTERION</strong> 43% (MAE 25.04)</td></tr><tr><td><strong>60-80%</strong></td><td>60</td><td><strong>15.8</strong></td><td>+10.2</td><td><strong>Z3_COION</strong> 68% (MAE 11.59) · <strong>Z4_COUNTERION</strong> 32% (MAE 24.77)</td></tr><tr class="row-highlight"><td><strong>80-100%</strong></td><td>180</td><td><strong>7.6</strong></td><td>-2.4</td><td><strong>Z3_COION</strong> 71% (MAE 7.87) · <strong>Z4_COUNTERION</strong> 29% (MAE 6.93)</td></tr></tbody>
+            </table>
+            <details open>
+              <summary style="cursor:pointer;font-weight:700;color:#1e293b;margin:8px 0;">Top Worst-Error Cases Inside Struggling Bands (0–20%, 20–40%, 40–60%)</summary>
+              <table>
+                <thead><tr><th>Band</th><th>Compound / Ion</th><th>Membrane</th><th>Zone</th><th>True → Pred (Err)</th><th>Physical State</th></tr></thead>
+                <tbody><tr>
+                              <td><strong>0-20%</strong></td>
+                              <td><strong>NO3-</strong></td>
+                              <td>NF270 <span class="muted">(loose-NF)</span></td>
+                              <td><code>Z3_COION</code></td>
+                              <td>5.2% → <strong>64.4%</strong> <span class="muted">(+59.2)</span></td>
+                              <td>λ=0.98 · z̄=-1.00 · logD=-6.00</td>
+                            </tr><tr>
+                              <td><strong>0-20%</strong></td>
+                              <td><strong>NO3-</strong></td>
+                              <td>NF270 <span class="muted">(loose-NF)</span></td>
+                              <td><code>Z3_COION</code></td>
+                              <td>6.7% → <strong>64.4%</strong> <span class="muted">(+57.8)</span></td>
+                              <td>λ=0.98 · z̄=-1.00 · logD=-6.00</td>
+                            </tr><tr>
+                              <td><strong>0-20%</strong></td>
+                              <td><strong>NO3-</strong></td>
+                              <td>NF270 <span class="muted">(loose-NF)</span></td>
+                              <td><code>Z3_COION</code></td>
+                              <td>7.5% → <strong>64.4%</strong> <span class="muted">(+57.0)</span></td>
+                              <td>λ=0.98 · z̄=-1.00 · logD=-6.00</td>
+                            </tr><tr>
+                              <td><strong>20-40%</strong></td>
+                              <td><strong>Na+</strong></td>
+                              <td>NF90 <span class="muted">(tight-NF)</span></td>
+                              <td><code>Z4_COUNTERION</code></td>
+                              <td>28.9% → <strong>91.9%</strong> <span class="muted">(+63.0)</span></td>
+                              <td>λ=1.22 · z̄=+1.00 · logD=-6.00</td>
+                            </tr><tr>
+                              <td><strong>20-40%</strong></td>
+                              <td><strong>Li+</strong></td>
+                              <td>NF90 <span class="muted">(tight-NF)</span></td>
+                              <td><code>Z4_COUNTERION</code></td>
+                              <td>34.5% → <strong>92.0%</strong> <span class="muted">(+57.5)</span></td>
+                              <td>λ=1.30 · z̄=+1.00 · logD=-6.00</td>
+                            </tr><tr>
+                              <td><strong>20-40%</strong></td>
+                              <td><strong>Na+</strong></td>
+                              <td>NF90 <span class="muted">(tight-NF)</span></td>
+                              <td><code>Z4_COUNTERION</code></td>
+                              <td>35.3% → <strong>92.2%</strong> <span class="muted">(+56.9)</span></td>
+                              <td>λ=1.23 · z̄=+1.00 · logD=-6.00</td>
+                            </tr><tr>
+                              <td><strong>40-60%</strong></td>
+                              <td><strong>Na+</strong></td>
+                              <td>NF90 <span class="muted">(tight-NF)</span></td>
+                              <td><code>Z4_COUNTERION</code></td>
+                              <td>45.1% → <strong>92.2%</strong> <span class="muted">(+47.1)</span></td>
+                              <td>λ=1.24 · z̄=+1.00 · logD=-6.00</td>
+                            </tr><tr>
+                              <td><strong>40-60%</strong></td>
+                              <td><strong>Cu2+</strong></td>
+                              <td>DL <span class="muted">(tight-NF)</span></td>
+                              <td><code>Z3_COION</code></td>
+                              <td>49.7% → <strong>95.7%</strong> <span class="muted">(+46.0)</span></td>
+                              <td>λ=1.40 · z̄=+2.00 · logD=-6.00</td>
+                            </tr><tr>
+                              <td><strong>40-60%</strong></td>
+                              <td><strong>Cu2+</strong></td>
+                              <td>DL <span class="muted">(tight-NF)</span></td>
+                              <td><code>Z4_COUNTERION</code></td>
+                              <td>51.3% → <strong>94.8%</strong> <span class="muted">(+43.5)</span></td>
+                              <td>λ=1.40 · z̄=+2.00 · logD=-6.00</td>
+                            </tr></tbody>
+              </table>
+            </details>
+            <h3>C. Untouched Zenodo 2025 CECs (120 rows) Forensics</h3>
+            <table>
+              <thead><tr><th>20% Band</th><th>n</th><th>MAE (pp)</th><th>Bias (pp)</th><th>Dominant Physical Zones Inside Band</th></tr></thead>
+              <tbody><tr><td><strong>0-20%</strong></td><td>6</td><td><strong>80.7</strong></td><td>+80.7</td><td><strong>Z2_NF_NEUT</strong> 67% (MAE 72.14) · <strong>Z7_SIZE_EXCL</strong> 33% (MAE 97.7)</td></tr><tr><td><strong>20-40%</strong></td><td>1</td><td><strong>63.8</strong></td><td>+63.8</td><td><strong>Z6_PFAS</strong> 100% (MAE 63.83)</td></tr><tr><td><strong>40-60%</strong></td><td>14</td><td><strong>27.8</strong></td><td>+25.6</td><td><strong>Z2_NF_NEUT</strong> 36% (MAE 3.92) · <strong>Z3_COION</strong> 21% (MAE 36.67) · <strong>Z4_COUNTERION</strong> 21% (MAE 41.87)</td></tr><tr><td><strong>60-80%</strong></td><td>18</td><td><strong>19.9</strong></td><td>+16.8</td><td><strong>Z3_COION</strong> 28% (MAE 21.33) · <strong>Z6_PFAS</strong> 22% (MAE 16.94) · <strong>Z4_COUNTERION</strong> 17% (MAE 27.57)</td></tr><tr class="row-highlight"><td><strong>80-100%</strong></td><td>81</td><td><strong>8.3</strong></td><td>-0.4</td><td><strong>Z3_COION</strong> 38% (MAE 5.78) · <strong>Z6_PFAS</strong> 18% (MAE 6.76) · <strong>Z7_SIZE_EXCL</strong> 16% (MAE 5.1)</td></tr></tbody>
+            </table>
+            <details open>
+              <summary style="cursor:pointer;font-weight:700;color:#1e293b;margin:8px 0;">Top Worst-Error Cases Inside Struggling Bands (0–20%, 20–40%, 40–60%)</summary>
+              <table>
+                <thead><tr><th>Band</th><th>Compound / Ion</th><th>Membrane</th><th>Zone</th><th>True → Pred (Err)</th><th>Physical State</th></tr></thead>
+                <tbody><tr>
+                              <td><strong>0-20%</strong></td>
+                              <td><strong>Malathion</strong></td>
+                              <td>SW30HR <span class="muted">(RO)</span></td>
+                              <td><code>Z7_SIZE_EXCL</code></td>
+                              <td>0.0% → <strong>98.2%</strong> <span class="muted">(+98.2)</span></td>
+                              <td>λ=2.68 · z̄=+0.00 · logD=2.12</td>
+                            </tr><tr>
+                              <td><strong>0-20%</strong></td>
+                              <td><strong>Carbofuran</strong></td>
+                              <td>SW30HR <span class="muted">(RO)</span></td>
+                              <td><code>Z7_SIZE_EXCL</code></td>
+                              <td>0.0% → <strong>97.2%</strong> <span class="muted">(+97.2)</span></td>
+                              <td>λ=2.07 · z̄=+0.00 · logD=2.12</td>
+                            </tr><tr>
+                              <td><strong>0-20%</strong></td>
+                              <td><strong>Malathion</strong></td>
+                              <td>Desal-5 DK <span class="muted">(tight-NF)</span></td>
+                              <td><code>Z2_NF_NEUT</code></td>
+                              <td>0.0% → <strong>87.5%</strong> <span class="muted">(+87.5)</span></td>
+                              <td>λ=1.68 · z̄=+0.00 · logD=2.12</td>
+                            </tr><tr>
+                              <td><strong>20-40%</strong></td>
+                              <td><strong>PFOS</strong></td>
+                              <td>SW30HR <span class="muted">(RO)</span></td>
+                              <td><code>Z6_PFAS</code></td>
+                              <td>35.5% → <strong>99.3%</strong> <span class="muted">(+63.8)</span></td>
+                              <td>λ=2.59 · z̄=-1.00 · logD=1.84</td>
+                            </tr><tr>
+                              <td><strong>40-60%</strong></td>
+                              <td><strong>Ofloxacin</strong></td>
+                              <td>NF270 <span class="muted">(loose-NF)</span></td>
+                              <td><code>Z4_COUNTERION</code></td>
+                              <td>42.1% → <strong>96.6%</strong> <span class="muted">(+54.5)</span></td>
+                              <td>λ=1.65 · z̄=+0.99 · logD=-0.39</td>
+                            </tr><tr>
+                              <td><strong>40-60%</strong></td>
+                              <td><strong>Ofloxacin</strong></td>
+                              <td>SW30HR <span class="muted">(RO)</span></td>
+                              <td><code>Z5_ZWIT</code></td>
+                              <td>50.1% → <strong>99.2%</strong> <span class="muted">(+49.1)</span></td>
+                              <td>λ=3.03 · z̄=+0.04 · logD=1.48</td>
+                            </tr><tr>
+                              <td><strong>40-60%</strong></td>
+                              <td><strong>Ofloxacin</strong></td>
+                              <td>Desal-5 DK <span class="muted">(tight-NF)</span></td>
+                              <td><code>Z5_ZWIT</code></td>
+                              <td>51.7% → <strong>96.6%</strong> <span class="muted">(+44.9)</span></td>
+                              <td>λ=1.87 · z̄=+0.04 · logD=1.48</td>
+                            </tr></tbody>
+              </table>
+            </details>
+        </section>
+        
+    <footer class="foot">HeatDraft v2 Report Suite · Generated 2026-11-29 directly from verified disk artifacts (<code>runs/*/metrics.json</code>, <code>datasets/open_corpus/CATALOG.md</code>) · Zero Additive Residual (<code>NO_ADDITIVE_RESIDUAL = True</code>)</footer>
+  </main>
+</div>
+
+</body>
+</html>

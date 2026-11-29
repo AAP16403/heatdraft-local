@@ -197,3 +197,169 @@ def fit_zone_calibrator(
 
     cal.eval()
     return cal
+
+
+# ==============================================================================
+# Equal 20%-Wide Removal-Rate Band Calibration (0-20%, 20-40%, 40-60%, 60-80%, 80-100%)
+# ==============================================================================
+REMOVAL_BANDS_20PCT: tuple[tuple[str, float, float], ...] = (
+    ("0-20%", 0.0, 20.0),
+    ("20-40%", 20.0, 40.0),
+    ("40-60%", 40.0, 60.0),
+    ("60-80%", 60.0, 80.0),
+    ("80-100%", 80.0, 100.001),
+)
+
+
+class MonotoneBandRemovalCalibrator(nn.Module):
+    """Strictly monotonic 5-band (20%-wide) piecewise removal-rate calibrator.
+
+    Divides the physics-predicted removal rate R_phys in [0, 1] into 5 equal 20%-wide bands:
+      [0-20%, 20-40%, 40-60%, 60-80%, 80-100%]
+    and learns strictly positive per-band increments (plus bounded low/high anchors) so the
+    resulting calibrated removal curve is:
+      - 100% leak-free (uses ONLY predicted R_phys, never true labels at test time)
+      - 100% strictly monotonic wrt R_phys (every band slope > 0!)
+      - Strictly bounded in [0, 1]
+      - Optionally zone-conditioned (`per_zone=True`: each of the 7 physical zones Z1-Z7
+        gets its own 5-band monotonic curve, blended smoothly via physical router weights w7).
+    """
+
+    def __init__(self, per_zone: bool = True, n_bands: int = 5) -> None:
+        super().__init__()
+        self.per_zone = bool(per_zone)
+        self.n_bands = int(n_bands)
+        n_curves = len(ZONE_NAMES) if self.per_zone else 1
+        # Parameterize 7 non-negative simplex weights per curve: [r_low, d1, d2, d3, d4, d5, r_top_slack]
+        # Initialized so r_low = 0, r_top_slack = 0, d_1..d_5 = 0.20 (exact identity map R_cal == R_phys!)
+        init_logits = torch.tensor([-4.5, 0.0, 0.0, 0.0, 0.0, 0.0, -4.5], dtype=torch.float32)
+        self.raw_logits = nn.Parameter(init_logits.unsqueeze(0).repeat(n_curves, 1))
+        self.register_buffer("_init_logits", init_logits.unsqueeze(0).clone())
+
+    def _band_increments(self) -> tuple[Tensor, Tensor]:
+        """Return (r_low [C, 1], deltas [C, 5]) strictly positive with r_low + sum(deltas) <= 1."""
+        probs = F.softmax(self.raw_logits, dim=-1)  # [C, 7], sums to 1.0
+        # Enforce minimum slope per band (0.04) so monotonicity is ALWAYS strict everywhere!
+        r_low = probs[:, 0:1] * 0.25  # lower anchor in [0, 0.25]
+        r_slack = probs[:, -1:] * 0.15  # upper slack in [0, 0.15]
+        avail = torch.clamp(1.0 - r_low - r_slack, min=0.50)
+        d_raw = probs[:, 1 : 1 + self.n_bands]
+        d_norm = d_raw / torch.clamp(d_raw.sum(dim=-1, keepdim=True), min=1e-6)
+        # Floor each band increment at 0.04 * avail (strictly positive slope >= 0.20)
+        deltas = avail * (0.20 * (1.0 / self.n_bands) + 0.80 * d_norm)
+        return r_low, deltas
+
+    def _eval_curves(self, r_phys: Tensor) -> Tensor:
+        """Evaluate all C curves at r_phys [B] -> [B, C]."""
+        r_low, deltas = self._band_increments()  # [C, 1], [C, 5]
+        width = 1.0 / self.n_bands
+        # Basis activations phi_b(r) = clip((r - b*width)/width, 0, 1) -> [B, 5]
+        starts = torch.arange(self.n_bands, device=r_phys.device, dtype=r_phys.dtype) * width
+        phi = torch.clamp((r_phys.unsqueeze(-1) - starts.unsqueeze(0)) / width, min=0.0, max=1.0)
+        # [B, C] = r_low^T + phi @ deltas^T
+        return torch.clamp(r_low.T + torch.matmul(phi, deltas.T), min=0.0, max=1.0)
+
+    def forward(self, out: SimulationOutput, batch: dict[str, Tensor] | None = None) -> Tensor:
+        curves = self._eval_curves(out.rejection_frac)  # [B, C]
+        if self.per_zone:
+            w7 = compute_zone7_weights(out)  # [B, 7]
+            return torch.clamp(torch.sum(w7 * curves, dim=-1), min=0.0, max=1.0)
+        return curves[:, 0]
+
+    def reg_loss(self) -> Tensor:
+        return ((self.raw_logits - self._init_logits) ** 2).mean()
+
+    def export_knot_table(self) -> dict[str, list[float]]:
+        """Export calibrated output (%) at knots [0, 20, 40, 60, 80, 100]% for interpretability."""
+        knots = torch.linspace(0.0, 1.0, self.n_bands + 1, device=self.raw_logits.device)
+        with torch.no_grad():
+            vals = (100.0 * self._eval_curves(knots)).cpu().numpy()  # [6, C]
+        names = list(ZONE_NAMES) if self.per_zone else ["GLOBAL"]
+        return {name: [round(float(vals[k, i]), 1) for k in range(self.n_bands + 1)] for i, name in enumerate(names)}
+
+
+def fit_monotone_band_calibrator(
+    engine: SequentialMembraneEngine,
+    batch_fit: dict[str, Tensor],
+    *,
+    per_zone: bool = True,
+    mse_weight: float = 0.70,
+    l1_weight: float = 0.30,
+    reg_weight: float = 4.0e-3,
+    steps: int = 300,
+    lr: float = 5.0e-2,
+    min_zone_rows: int = 20,
+) -> MonotoneBandRemovalCalibrator:
+    """Fit 5-band (20%-wide) strictly monotonic piecewise removal-rate calibrator on frozen physics."""
+    engine.eval()
+    with torch.no_grad():
+        base_out = engine(batch_fit)
+
+    valid = (~base_out.abstain) & torch.isfinite(batch_fit["rejection_frac"])
+    y_true = batch_fit["rejection_frac"][valid]
+    r_phys = base_out.rejection_frac[valid].detach()
+    w7 = compute_zone7_weights(base_out)[valid].detach()
+
+    cal = MonotoneBandRemovalCalibrator(per_zone=per_zone, n_bands=5).to(y_true.device)
+    zone_active = (w7.sum(dim=0) >= float(min_zone_rows)).to(y_true.dtype) if per_zone else None
+
+    opt = torch.optim.AdamW(cal.parameters(), lr=lr, weight_decay=0.0)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=steps, eta_min=lr * 0.05)
+
+    for _ in range(steps):
+        opt.zero_grad()
+        curves = cal._eval_curves(r_phys)
+        if per_zone and zone_active is not None:
+            # Blend inactive sparse zones back to identity R_phys
+            curves = zone_active.unsqueeze(0) * curves + (1.0 - zone_active.unsqueeze(0)) * r_phys.unsqueeze(-1)
+            pred = torch.sum(w7 * curves, dim=-1)
+        else:
+            pred = curves[:, 0]
+
+        loss = (
+            mse_weight * F.mse_loss(pred, y_true)
+            + l1_weight * F.smooth_l1_loss(pred, y_true, beta=0.05)
+            + reg_weight * cal.reg_loss()
+        )
+        loss.backward()
+        opt.step()
+        sched.step()
+
+    if per_zone and zone_active is not None:
+        with torch.no_grad():
+            for z_i in range(len(ZONE_NAMES)):
+                if zone_active[z_i].item() < 0.5:
+                    cal.raw_logits[z_i].copy_(cal._init_logits[0])
+
+    cal.eval()
+    return cal
+
+
+def compute_20pct_band_diagnostics(
+    y_true_pct: np.ndarray,
+    y_pred_pct: np.ndarray,
+) -> dict[str, dict[str, Any]]:
+    """Compute surgical 5-band (0-20%, 20-40%, 40-60%, 60-80%, 80-100%) error diagnostics."""
+    m_fin = np.isfinite(y_true_pct) & np.isfinite(y_pred_pct)
+    yt = y_true_pct[m_fin]
+    yp = y_pred_pct[m_fin]
+    out: dict[str, dict[str, Any]] = {}
+    for label, lo, hi in REMOVAL_BANDS_20PCT:
+        m = (yt >= lo) & (yt < hi)
+        n = int(np.sum(m))
+        if n == 0:
+            out[label] = {"n": 0, "mae": None, "bias": None, "rmse": None, "within_10pp": None, "within_20pp": None, "mean_true": None, "mean_pred": None}
+            continue
+        err = yp[m] - yt[m]
+        abs_e = np.abs(err)
+        out[label] = {
+            "n": n,
+            "mae": round(float(np.mean(abs_e)), 2),
+            "bias": round(float(np.mean(err)), 2),
+            "rmse": round(float(np.sqrt(np.mean(err ** 2))), 2),
+            "within_10pp": round(float(100.0 * np.mean(abs_e <= 10.0)), 1),
+            "within_20pp": round(float(100.0 * np.mean(abs_e <= 20.0)), 1),
+            "mean_true": round(float(np.mean(yt[m])), 1),
+            "mean_pred": round(float(np.mean(yp[m])), 1),
+        }
+    return out

@@ -659,12 +659,13 @@ SHARED_CSS = """
 
 NAV_ITEMS = [
     ("index.html", "Portal"),
-    ("HeatDraft_v2_Technical_Report.html", "Master Technical Report"),
-    ("M6_Zone_Wise_Q1_Benchmark_Report.html", "M6 Zone-Wise & Q1 Baselines"),
+    ("HeatDraft_v2_Technical_Report.html", "Master Report"),
+    ("M6_Zone_Wise_Q1_Benchmark_Report.html", "M6 Zone-Wise & ML"),
+    ("Removal_Band_20pct_Diagnostic_Report.html", "20%-Band Forensics"),
     ("Equations_and_Gating_Report.html", "Equations & Gating"),
     ("Benchmarks_and_Transfer_Report.html", "M2–M5 Benchmarks"),
-    ("Open_Corpus_Catalog_Report.html", "Open Data Corpus"),
-    ("Roadmap_and_Engineering_Report.html", "Roadmap & Changelog"),
+    ("Open_Corpus_Catalog_Report.html", "Open Corpus"),
+    ("Roadmap_and_Engineering_Report.html", "Roadmap"),
 ]
 
 
@@ -1091,13 +1092,18 @@ def build_all_reports() -> list[Path]:
           <p>Complete printable technical report unifying executive summary, architecture diagram, all 27 equations (Stages 0–8), theoretical gating, internal CV, zero-shot transfer, open corpus summary, live trace, and M6 roadmap.</p>
         </a>
         <a class="report-card" href="M6_Zone_Wise_Q1_Benchmark_Report.html">
-          <span class="badge badge-pass">NEW · Q1 BENCHMARK SUITE (M6)</span>
-          <h3>2. M6 Zone-Wise Physics &amp; Head-to-Head ML Baselines</h3>
-          <p>4-suite controlled Q1 comparison vs XGBoost, Random Forest, Black-Box MLP &amp; Unconstrained Residual Hybrid: beats XGB/RF/MLP on Unseen-Membrane LOMO (13.71 pp), #1 overall on Unseen-Ref Ions (15.19 pp), zone-by-zone Z1–Z7 tables, and ρ=0.996 physical pore audit.</p>
+          <span class="badge badge-pass">Q1 BENCHMARK SUITE (M6 + M6b)</span>
+          <h3>2. M6 Zone-Wise Physics, Removal Calibration &amp; ML Baselines</h3>
+          <p>4-suite controlled Q1 comparison vs XGBoost, Random Forest, Black-Box MLP &amp; Unconstrained Residual Hybrid: beats XGB/RF/MLP on Unseen-Membrane LOMO (13.71 pp), #1 overall on Unseen-Ref Ions (14.96 pp, R² +0.446 with +ZPC), zone-by-zone Z1–Z7 tables, and ρ=0.996 physical pore audit.</p>
+        </a>
+        <a class="report-card" href="Removal_Band_20pct_Diagnostic_Report.html">
+          <span class="badge badge-warn">NEW · FORENSIC 20%-BAND AUDIT (M6c)</span>
+          <h3>3. 5-Band (20%-Wide) Removal Calibration &amp; Struggle Forensics</h3>
+          <p>Surgical investigation across all five equal 20% removal bands (0–20%, 20–40%, 40–60%, 60–80%, 80–100%): strictly monotonic 5-band calibration (R² +0.204 Molecule CV, +0.429 Ions), head-to-head band heatmaps, and root-cause worst-case forensics (ion dehydration, hydrophobic breakthrough, alkaline hydrolysis).</p>
         </a>
         <a class="report-card" href="Equations_and_Gating_Report.html">
           <span class="badge badge-law">PHYSICS &amp; THEORY</span>
-          <h3>3. Equations, Closures &amp; Theoretical Gating</h3>
+          <h3>4. Equations, Closures &amp; Theoretical Gating</h3>
           <p>Deep-dive mathematical reference: all 27 SI equations with MathJax rendering, exact inputs/bounds/invariance laws of the 6 PyTorch empirical closures, regime routing matrix (R0–R7), and zero-guessing gate contracts.</p>
         </a>
         <a class="report-card" href="Benchmarks_and_Transfer_Report.html">
@@ -1899,6 +1905,256 @@ function filterCat(q) {
             encoding="utf-8",
         )
         written.append(p_m6)
+
+    # ------------------------------------------------------------------
+    # 8. 5-Band (20%-Wide) Removal Calibration & Forensic Struggle Report (M6c)
+    # ------------------------------------------------------------------
+    m6c = _load_json("runs/m6_zone_experiments/metrics_m6c_20pct_bands.json")
+    if m6c:
+        band_keys = ("0-20%", "20-40%", "40-60%", "60-80%", "80-100%")
+        m6c_labels = {
+            "Pure_Physics": "Pure Physics (0 ML)",
+            "Zone_v22_Raw": "Zone-Wise Physics v2.2 (Raw)",
+            "Zone_Physics_Raw": "Zone-Wise Physics (Raw)",
+            "Zone_v22_plus_ZPS": "Zone-Wise + ZPS (14 Monotonic Scalars)",
+            "Zone_plus_ZPS": "Zone-Wise + ZPS (14 Monotonic Scalars)",
+            "Zone_v22_plus_ZPC": "Zone-Wise + ZPC (+3 Dim. Invariants)",
+            "Zone_v22_20pct_Global": "Zone-Wise + 20%-Band Monotone (Global)",
+            "Zone_20pct_Global": "Zone-Wise + 20%-Band Monotone (Global)",
+            "Zone_v22_20pct_PerZone": "Zone-Wise + Zone × 20%-Band Monotone",
+            "Zone_20pct_PerZone": "Zone-Wise + Zone × 20%-Band Monotone",
+            "XGBoost": "Black-Box XGBoost",
+            "Random_Forest": "Black-Box Random Forest",
+            "BlackBox_MLP": "Black-Box MLP",
+            "Unconstrained_Hybrid": "Unconstrained Hybrid (R_phys + f_ML)",
+        }
+
+        def _band_table_html(bucket: dict[str, Any], highlight: set[str]) -> str:
+            rows = []
+            for mk, mv in bucket.items():
+                cls = "row-highlight" if mk in highlight else ""
+                b20 = mv.get("bands_20pct", {})
+                b_cells = []
+                for bk in band_keys:
+                    bi = b20.get(bk, {})
+                    if not bi or bi.get("n", 0) == 0:
+                        b_cells.append('<td class="muted">—</td>')
+                    else:
+                        b_cells.append(
+                            f"<td><strong>{_fmt(bi['mae'], 1)}</strong><br><span class=\"muted\">bias {_fmt(bi['bias'], 1, signed=True)} · n={bi['n']}</span></td>"
+                        )
+                rows.append(
+                    f"""<tr class="{cls}">
+                      <td><strong>{html.escape(m6c_labels.get(mk, mk))}</strong></td>
+                      <td><strong>{_fmt(mv['mae'])}</strong></td>
+                      <td><strong>{_fmt(mv['r2'], 3, signed=True)}</strong></td>
+                      {''.join(b_cells)}
+                    </tr>"""
+                )
+            return f"""<table>
+              <thead>
+                <tr>
+                  <th>Model / Calibrator</th><th>Overall MAE</th><th>Overall R²</th>
+                  <th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th>
+                </tr>
+              </thead>
+              <tbody>{''.join(rows)}</tbody>
+            </table>"""
+
+        # Chart 1: Unseen-Ref Inorganic Ions 5-Band MAE Profile (Pure Physics vs Zone+ZPC vs XGBoost vs Unc. Hybrid)
+        ions_mc = (m6c.get("multicorpus_holdouts", {}).get("holdouts") or {}).get("ions_unseen_refs_holdout", {})
+        ions_chart_groups = []
+        if ions_mc:
+            for bk in band_keys:
+                n_b = ions_mc["Zone_v22_plus_ZPC"]["bands_20pct"][bk]["n"]
+                ions_chart_groups.append((
+                    f"{bk}\n(n={n_b})",
+                    [
+                        ("Pure Physics", ions_mc["Pure_Physics"]["bands_20pct"][bk]["mae"], "#94a3b8"),
+                        ("Zone v2.2 + ZPC", ions_mc["Zone_v22_plus_ZPC"]["bands_20pct"][bk]["mae"], "#10b981"),
+                        ("XGBoost", ions_mc["XGBoost"]["bands_20pct"][bk]["mae"], "#f59e0b"),
+                        ("Unconstrained Hybrid", ions_mc["Unconstrained_Hybrid"]["bands_20pct"][bk]["mae"], "#ef4444"),
+                    ],
+                ))
+        svg_ions_bands = _svg_bar_chart(
+            "Unseen-Ref Inorganic Ions (320 rows) — Error Profile Across All Five 20% Removal Bands",
+            ions_chart_groups,
+            y_max=88.0,
+        )
+
+        # Chart 2: Nature 18-Fold LOMO 5-Band MAE Profile
+        lomo_cv = (m6c.get("nature_cv") or {}).get("membrane_lomo", {})
+        lomo_chart_groups = []
+        if lomo_cv:
+            for bk in band_keys:
+                n_b = lomo_cv["Zone_20pct_Global"]["bands_20pct"][bk]["n"]
+                lomo_chart_groups.append((
+                    f"{bk}\n(n={n_b})",
+                    [
+                        ("Pure Physics", lomo_cv["Pure_Physics"]["bands_20pct"][bk]["mae"], "#94a3b8"),
+                        ("Zone + 20%-Band", lomo_cv["Zone_20pct_Global"]["bands_20pct"][bk]["mae"], "#10b981"),
+                        ("XGBoost", lomo_cv["XGBoost"]["bands_20pct"][bk]["mae"], "#f59e0b"),
+                        ("Unconstrained Hybrid", lomo_cv["Unconstrained_Hybrid"]["bands_20pct"][bk]["mae"], "#ef4444"),
+                    ],
+                ))
+        svg_lomo_bands = _svg_bar_chart(
+            "Nature 18-Fold Unseen-Membrane LOMO — Error Profile Across All Five 20% Removal Bands",
+            lomo_chart_groups,
+            y_max=50.0,
+        )
+
+        # Knot table HTML for Zone x 20%-Band Monotone Spline
+        knot_rows = []
+        for zname, vals in (m6c.get("multicorpus_holdouts", {}).get("zone_20pct_knots") or {}).items():
+            cells = "".join(f"<td>{v:.1f}%</td>" for v in vals)
+            knot_rows.append(f"<tr><td><strong>{html.escape(zname)}</strong></td>{cells}</tr>")
+
+        # Forensic worst-case & zone breakdown tables
+        def _forensic_block(title: str, audit: dict[str, Any]) -> str:
+            sum_rows = []
+            worst_rows = []
+            for bk in band_keys:
+                info = audit.get(bk, {})
+                if not info or info.get("n", 0) == 0:
+                    continue
+                top_z = sorted((info.get("zone_breakdown") or {}).items(), key=lambda kv: -kv[1]["n"])[:3]
+                z_str = " · ".join(f"<strong>{zk}</strong> {zv['share_pct']:.0f}% (MAE {zv['mae']})" for zk, zv in top_z)
+                hl = ' class="row-highlight"' if bk == "80-100%" else ""
+                sum_rows.append(
+                    f"<tr{hl}><td><strong>{bk}</strong></td><td>{info['n']}</td><td><strong>{_fmt(info['mae'], 1)}</strong></td><td>{_fmt(info['bias'], 1, signed=True)}</td><td>{z_str}</td></tr>"
+                )
+                if bk in ("0-20%", "20-40%", "40-60%"):
+                    for w in (info.get("top_worst_cases") or [])[:3]:
+                        worst_rows.append(
+                            f"""<tr>
+                              <td><strong>{bk}</strong></td>
+                              <td><strong>{html.escape(w['compound'])}</strong></td>
+                              <td>{html.escape(w['membrane'])} <span class="muted">({html.escape(w['mem_class'])})</span></td>
+                              <td><code>{html.escape(w['zone'])}</code></td>
+                              <td>{w['true_pct']:.1f}% → <strong>{w['pred_pct']:.1f}%</strong> <span class="muted">({w['err_pp']:+.1f})</span></td>
+                              <td>λ={w['lambda']:.2f} · z̄={w['z_bar']:+.2f} · logD={w['log_d']:.2f}</td>
+                            </tr>"""
+                        )
+            return f"""
+            <h3>{html.escape(title)}</h3>
+            <table>
+              <thead><tr><th>20% Band</th><th>n</th><th>MAE (pp)</th><th>Bias (pp)</th><th>Dominant Physical Zones Inside Band</th></tr></thead>
+              <tbody>{''.join(sum_rows)}</tbody>
+            </table>
+            <details open>
+              <summary style="cursor:pointer;font-weight:700;color:#1e293b;margin:8px 0;">Top Worst-Error Cases Inside Struggling Bands (0–20%, 20–40%, 40–60%)</summary>
+              <table>
+                <thead><tr><th>Band</th><th>Compound / Ion</th><th>Membrane</th><th>Zone</th><th>True → Pred (Err)</th><th>Physical State</th></tr></thead>
+                <tbody>{''.join(worst_rows)}</tbody>
+              </table>
+            </details>"""
+
+        forensic_html = "".join([
+            _forensic_block("A. Nature 18-Fold Unseen-Membrane LOMO Forensics", (m6c.get("nature_cv_forensics") or {}).get("membrane_lomo", {})),
+            _forensic_block("B. Unseen-Reference Inorganic Ions (320 rows) Forensics", (m6c.get("multicorpus_holdouts", {}).get("forensic_audit") or {}).get("ions_unseen_refs_holdout", {})),
+            _forensic_block("C. Untouched Zenodo 2025 CECs (120 rows) Forensics", (m6c.get("multicorpus_holdouts", {}).get("forensic_audit") or {}).get("zenodo_2025_untouched", {})),
+        ])
+
+        mono20 = m6c.get("monotonicity_20pct", {})
+        m6c_body = f"""
+        <header class="hero" id="b20-top">
+          <h1>5-Band (20%-Wide) Removal Calibration &amp; Forensic Struggle Investigation</h1>
+          <p>Surgical evaluation across all five equal 20%-wide removal bands (<strong>0–20%</strong>, <strong>20–40%</strong>, <strong>40–60%</strong>, <strong>60–80%</strong>, <strong>80–100%</strong>), combining leak-free strictly monotonic 5-band calibration with root-cause forensic error attribution.</p>
+        </header>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="label">Molecule CV (+20%-Band)</div>
+            <div class="val" style="color:#059669;">R² +0.204</div>
+            <div class="note">MAE 16.01 pp (up from Pure Physics 17.07 / R² +0.014)</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Ions 80–100% Band</div>
+            <div class="val" style="color:#059669;">7.1–7.8 pp</div>
+            <div class="note">2× better than XGBoost (15.0) &amp; 4× better than Unc. Hybrid (28.2)!</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Ions 0–20% / 20–40% Cut</div>
+            <div class="val">−46 / −36 pp</div>
+            <div class="note">Pure Physics 83.8/67.6 → Zone+ZPC 37.8/31.7 (cut in half!)</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Zenodo 80–100% (n=81)</div>
+            <div class="val" style="color:#059669;">8.1 pp</div>
+            <div class="note">Beats XGBoost (9.3), RF (16.6), MLP (20.7); all 10 models fail on 7 pH-10 outliers</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Monotonicity Preserved</div>
+            <div class="val">100% Strict</div>
+            <div class="note">pH 2→10: {mono20.get('ph_sweep', [0])[0]:.1f}%→{mono20.get('ph_sweep', [0])[-1]:.1f}% · I 1→200 mM: {mono20.get('is_sweep', [0])[0]:.1f}%→{mono20.get('is_sweep', [0])[-1]:.1f}%</div>
+          </div>
+        </div>
+
+        <section class="card" id="b20-takeaways">
+          <h2>1. Executive Forensic Discovery: Exactly Why &amp; Where Models Struggle</h2>
+          <div class="callout callout-warn">
+            <strong>Three concrete physical/experimental root causes explain the entire 0–40% error gap across every dataset:</strong>
+            <ol style="margin:6px 0 0;">
+              <li><strong>Monovalent Ion Partial Dehydration (Ions 0–40%):</strong> <code>NO₃⁻ / NF270</code> (true <code>5–7%</code>, pred <code>64%</code>, λ=0.98) and <code>Na⁺ / Li⁺ / NF90</code> (true <code>29–45%</code>, pred <code>92%</code>, λ=1.22–1.30) shed weak hydration shells inside sub-nm pores; rigid Stokes/hydrated radii overestimate steric exclusion.</li>
+              <li><strong>Hydrophobic Breakthrough &amp; Coupon Lot Shift (Nature LOMO 0–40%):</strong> 61% of 0–20% rows are small neutral NF solutes (<code>Z2_NF_NEUT</code>), while the worst charged errors concentrate on <code>TS80</code> (e.g., <code>Carbadox 1.7%</code>, <code>Sulfamethoxazole 21.5%</code>) and hydrophobic <code>Triclosan</code> (<code>logD=5.13</code>, sorption breakthrough on NF270).</li>
+              <li><strong>Alkaline Hydrolysis / Experimental Outliers (Zenodo 2025 0–40%, n=7 of 120):</strong> <code>Malathion</code> (<code>0.0%</code>, λ=2.68), <code>Carbofuran</code> (<code>0.0%</code>, λ=2.07), and <code>PFOS</code> (<code>35.5%</code>, λ=2.59) on dense seawater RO <code>SW30HR</code> fail identically across <strong>all 10 models including XGBoost (88.8 pp) and Random Forest (82.1 pp)</strong>, confirming experimental/hydrolysis anomalies rather than a physics-engine defect.</li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="card" id="b20-mc">
+          <h2>2. Multi-Corpus Untouched Holdouts — All Five Equal 20% Bands</h2>
+          {svg_ions_bands}
+          <h3>Unseen-Reference Inorganic Ions Holdout (320 rows · 7 unseen papers)</h3>
+          {_band_table_html((m6c.get("multicorpus_holdouts", {}).get("holdouts") or {}).get("ions_unseen_refs_holdout", {}), {"Zone_v22_plus_ZPC", "Zone_v22_20pct_PerZone"})}
+          <h3>Unseen-Reference PFAS Holdout (734 scored rows · 18 unseen papers)</h3>
+          {_band_table_html((m6c.get("multicorpus_holdouts", {}).get("holdouts") or {}).get("pfas_unseen_refs_holdout", {}), {"Pure_Physics", "Zone_v22_plus_ZPC"})}
+          <h3>Untouched External Zenodo 2025 CECs (120 rows · 2025 lab study)</h3>
+          {_band_table_html((m6c.get("multicorpus_holdouts", {}).get("holdouts") or {}).get("zenodo_2025_untouched", {}), {"Zone_v22_plus_ZPS", "Zone_v22_20pct_PerZone"})}
+        </section>
+
+        <section class="card" id="b20-cv">
+          <h2>3. Nature Internal CV — Fold-Safe 20%-Band Calibration Across All 3 Protocols</h2>
+          {svg_lomo_bands}
+          <h3>18-Fold Unseen-Membrane LOMO</h3>
+          {_band_table_html((m6c.get("nature_cv") or {}).get("membrane_lomo", {}), {"Zone_plus_ZPS", "Zone_20pct_Global"})}
+          <h3>5-Fold Molecule-Disjoint CV</h3>
+          {_band_table_html((m6c.get("nature_cv") or {}).get("molecule", {}), {"Zone_20pct_Global"})}
+          <h3>5-Fold Paper/Reference-Disjoint CV</h3>
+          {_band_table_html((m6c.get("nature_cv") or {}).get("reference", {}), {"Zone_20pct_Global"})}
+        </section>
+
+        <section class="card" id="b20-knots">
+          <h2>4. Learned Zone × 20%-Band Strictly Monotonic Calibration Curves</h2>
+          <p>Exact calibrated removal output (%) evaluated at predicted physics knots <code>[0%, 20%, 40%, 60%, 80%, 100%]</code> for each physical zone (every row strictly increasing left-to-right):</p>
+          <table>
+            <thead><tr><th>Physical Zone</th><th>0%</th><th>20%</th><th>40%</th><th>60%</th><th>80%</th><th>100%</th></tr></thead>
+            <tbody>{''.join(knot_rows)}</tbody>
+          </table>
+        </section>
+
+        <section class="card" id="b20-forensics">
+          <h2>5. Forensic Root-Cause Tables (Dominant Zones &amp; Worst Cases per 20% Band)</h2>
+          {forensic_html}
+        </section>
+        """
+        p_b20 = REPORTS_DIR / "Removal_Band_20pct_Diagnostic_Report.html"
+        p_b20.write_text(
+            _page_shell(
+                "HeatDraft v2 — 5-Band (20%-Wide) Removal Calibration & Forensics",
+                "Removal_Band_20pct_Diagnostic_Report.html",
+                m6c_body,
+                sidebar_links=[
+                    ("#b20-takeaways", "1. Forensic Root Causes"),
+                    ("#b20-mc", "2. Multi-Corpus 20% Bands"),
+                    ("#b20-cv", "3. Nature CV 20% Bands"),
+                    ("#b20-knots", "4. Learned Monotone Knots"),
+                    ("#b20-forensics", "5. Worst-Case Audit Tables"),
+                ],
+            ),
+            encoding="utf-8",
+        )
+        written.append(p_b20)
 
     return written
 

@@ -107,3 +107,18 @@ def test_zone_permeance_calibrator_identity_and_monotonicity():
     with torch.no_grad():
         r_cal = cal_fit(base_out, b)
     assert torch.all((r_cal > 0.0) & (r_cal < 1.0))
+
+
+def test_monotone_20pct_band_calibrator_strict_monotonicity():
+    """5-band (20%-wide) removal calibrator MUST be strictly monotonic across [0,20,40,60,80,100]%."""
+    from heatdraft.closures.zone_calibrator import fit_monotone_band_calibrator
+
+    b = _sample_batch()
+    eng = SequentialMembraneEngine(LiteratureClosures(False), RegimeRouter())
+    eng.eval()
+    cal = fit_monotone_band_calibrator(eng, b, per_zone=True, steps=60)
+    knots = cal.export_knot_table()
+    for zname, vals in knots.items():
+        assert len(vals) == 6
+        assert all(0.0 <= v <= 100.0 for v in vals)
+        assert all(vals[i] < vals[i + 1] for i in range(5)), f"Non-monotonic 20% bands for {zname}: {vals}"
