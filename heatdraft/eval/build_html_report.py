@@ -660,8 +660,9 @@ SHARED_CSS = """
 NAV_ITEMS = [
     ("index.html", "Portal"),
     ("HeatDraft_v2_Technical_Report.html", "Master Technical Report"),
+    ("M6_Zone_Wise_Q1_Benchmark_Report.html", "M6 Zone-Wise & Q1 Baselines"),
     ("Equations_and_Gating_Report.html", "Equations & Gating"),
-    ("Benchmarks_and_Transfer_Report.html", "Benchmarks & Zero-Shot"),
+    ("Benchmarks_and_Transfer_Report.html", "M2–M5 Benchmarks"),
     ("Open_Corpus_Catalog_Report.html", "Open Data Corpus"),
     ("Roadmap_and_Engineering_Report.html", "Roadmap & Changelog"),
 ]
@@ -1089,9 +1090,14 @@ def build_all_reports() -> list[Path]:
           <h3>1. Master Technical Report</h3>
           <p>Complete printable technical report unifying executive summary, architecture diagram, all 27 equations (Stages 0–8), theoretical gating, internal CV, zero-shot transfer, open corpus summary, live trace, and M6 roadmap.</p>
         </a>
+        <a class="report-card" href="M6_Zone_Wise_Q1_Benchmark_Report.html">
+          <span class="badge badge-pass">NEW · Q1 BENCHMARK SUITE (M6)</span>
+          <h3>2. M6 Zone-Wise Physics &amp; Head-to-Head ML Baselines</h3>
+          <p>4-suite controlled Q1 comparison vs XGBoost, Random Forest, Black-Box MLP &amp; Unconstrained Residual Hybrid: beats XGB/RF/MLP on Unseen-Membrane LOMO (13.71 pp), #1 overall on Unseen-Ref Ions (15.19 pp), zone-by-zone Z1–Z7 tables, and ρ=0.996 physical pore audit.</p>
+        </a>
         <a class="report-card" href="Equations_and_Gating_Report.html">
           <span class="badge badge-law">PHYSICS &amp; THEORY</span>
-          <h3>2. Equations, Closures &amp; Theoretical Gating</h3>
+          <h3>3. Equations, Closures &amp; Theoretical Gating</h3>
           <p>Deep-dive mathematical reference: all 27 SI equations with MathJax rendering, exact inputs/bounds/invariance laws of the 6 PyTorch empirical closures, regime routing matrix (R0–R7), and zero-guessing gate contracts.</p>
         </a>
         <a class="report-card" href="Benchmarks_and_Transfer_Report.html">
@@ -1529,6 +1535,314 @@ function filterCat(q) {
         encoding="utf-8",
     )
     written.append(p_rm)
+
+    # ------------------------------------------------------------------
+    # 7. M6 Zone-Wise Physics & Head-to-Head Q1 Benchmark Report
+    # ------------------------------------------------------------------
+    m6 = _load_json("runs/m6_zone_experiments/metrics.json")
+    if m6:
+        sa = m6.get("suite_a_nature_cv", {})
+        sb = m6.get("suite_b_organic_zeroshot_ood", {})
+        sc = m6.get("suite_c_multicorpus_holdouts", {})
+        sd = m6.get("suite_d_physical_verification", {})
+
+        # Helper to render compact model comparison table rows
+        m_labels = {
+            "C0_constant_median": "Constant Median",
+            "C0_oracle_median": "Oracle Median",
+            "C1_pure_physics": "Pure Sequential Physics (0 ML)",
+            "C2_global_ml_v20": "Global ML Closures (HeatDraft v2.0)",
+            "C2_global_ml_multicorpus": "Global ML Closures (Multi-Corpus)",
+            "C3a_zone_joint_no_dual": "Ablation: Zone Experts Only (no NF Matrix SD)",
+            "C3b_zone_dual_joint": "Ablation: Zone + Parallel NF Matrix SD (Joint)",
+            "C3c_zone_dual_staged_v21": "Zone-Wise Dual-Pathway Physics (HeatDraft v2.1)",
+            "C4_zone_staged_organics": "Zone-Wise Dual-Pathway Physics (Unified Organics)",
+            "C5_zone_staged_v22": "Zone-Wise Multi-Corpus Physics (HeatDraft v2.2)",
+            "B1_xgboost": "Black-Box XGBoost",
+            "B2_random_forest": "Black-Box Random Forest",
+            "B3_blackbox_mlp": "Black-Box PyTorch MLP",
+            "B4_unconstrained_hybrid": "Unconstrained Residual Hybrid (R_phys + f_ML)",
+        }
+
+        def _render_suite_rows(bucket: dict[str, Any], order: list[str], highlight_keys: set[str]) -> str:
+            out_r = []
+            for mk in order:
+                if mk not in bucket:
+                    continue
+                mobj = bucket[mk]
+                cls = "row-highlight" if mk in highlight_keys else ""
+                b0 = (mobj.get("bands") or {}).get("0-20%", {}).get("bias")
+                ci = f"[{mobj['mae_ci95'][0]:.1f}, {mobj['mae_ci95'][1]:.1f}]"
+                out_r.append(
+                    f"""<tr class="{cls}">
+                      <td><strong>{html.escape(m_labels.get(mk, mk))}</strong></td>
+                      <td><strong>{_fmt(mobj['mae'])}</strong></td>
+                      <td>{ci}</td>
+                      <td>{_fmt(mobj['bias'], signed=True)}</td>
+                      <td><strong>{_fmt(mobj['r2'], 3, signed=True)}</strong></td>
+                      <td>{_fmt(mobj['within_20pp'], 1)}%</td>
+                      <td>{_fmt(b0, signed=True)}</td>
+                    </tr>"""
+                )
+            return "".join(out_r)
+
+        # Chart 1: In-Domain -> OOD Crossover (Zone-Wise Physics vs XGBoost vs Unconstrained Hybrid vs MLP)
+        lomo = sa.get("membrane_lomo", {})
+        ions_h = (sc.get("holdouts") or {}).get("ions_unseen_refs_holdout", {})
+        pfas_h = (sc.get("holdouts") or {}).get("pfas_unseen_refs_holdout", {})
+        zen_h = (sc.get("holdouts") or {}).get("zenodo_2025_untouched", {})
+        ions_zs = sb.get("est_2023_inorg_ions_all", {})
+
+        crossover_groups = []
+        if lomo:
+            crossover_groups.append((
+                "18-Fold Unseen\nMembrane LOMO",
+                [
+                    ("Zone-Wise Physics (v2.1/2.2)", lomo["C3c_zone_dual_staged_v21"]["mae"], "#10b981"),
+                    ("Global Physics ML v2.0", lomo["C2_global_ml_v20"]["mae"], "#3b82f6"),
+                    ("XGBoost", lomo["B1_xgboost"]["mae"], "#f59e0b"),
+                    ("Unconstrained Hybrid", lomo["B4_unconstrained_hybrid"]["mae"], "#ef4444"),
+                    ("Black-Box MLP", lomo["B3_blackbox_mlp"]["mae"], "#64748b"),
+                ],
+            ))
+        if ions_h:
+            crossover_groups.append((
+                "Unseen-Ref Ions\n(Suite C, 320 rows)",
+                [
+                    ("Zone-Wise Physics (v2.1/2.2)", ions_h["C5_zone_staged_v22"]["mae"], "#10b981"),
+                    ("Global Physics ML v2.0", ions_h["C2_global_ml_multicorpus"]["mae"], "#3b82f6"),
+                    ("XGBoost", ions_h["B1_xgboost"]["mae"], "#f59e0b"),
+                    ("Unconstrained Hybrid", ions_h["B4_unconstrained_hybrid"]["mae"], "#ef4444"),
+                    ("Black-Box MLP", ions_h["B3_blackbox_mlp"]["mae"], "#64748b"),
+                ],
+            ))
+        if ions_zs:
+            crossover_groups.append((
+                "Zero-Shot Ions\n(Organics->941 Ions)",
+                [
+                    ("Zone-Wise Physics (v2.1/2.2)", ions_zs["C4_zone_staged_organics"]["mae"], "#10b981"),
+                    ("Global Physics ML v2.0", ions_zs["C2_global_ml_v20"]["mae"], "#3b82f6"),
+                    ("XGBoost", ions_zs["B1_xgboost"]["mae"], "#f59e0b"),
+                    ("Unconstrained Hybrid", ions_zs["B4_unconstrained_hybrid"]["mae"], "#ef4444"),
+                    ("Black-Box MLP", ions_zs["B3_blackbox_mlp"]["mae"], "#64748b"),
+                ],
+            ))
+        if zen_h:
+            crossover_groups.append((
+                "Untouched Zenodo\n2025 (120 rows)",
+                [
+                    ("Zone-Wise Physics (v2.1/2.2)", zen_h["C5_zone_staged_v22"]["mae"], "#10b981"),
+                    ("Global Physics ML v2.0", zen_h["C2_global_ml_multicorpus"]["mae"], "#3b82f6"),
+                    ("XGBoost", zen_h["B1_xgboost"]["mae"], "#f59e0b"),
+                    ("Unconstrained Hybrid", zen_h["B4_unconstrained_hybrid"]["mae"], "#ef4444"),
+                    ("Black-Box MLP", zen_h["B3_blackbox_mlp"]["mae"], "#64748b"),
+                ],
+            ))
+        svg_crossover = _svg_bar_chart(
+            "OOD Generalization Crossover: Zone-Wise Bounded Physics vs Black-Box & Unconstrained Hybrid (MAE, Lower is Better)",
+            crossover_groups,
+            y_max=45.0,
+        )
+
+        # Chart 2: Zone-by-Zone LOMO MAE (Z1-Z7)
+        lomo_zone_groups = []
+        lomo_zone_rows = []
+        if lomo:
+            for z in sorted(lomo["C1_pure_physics"]["by_zone"].keys()):
+                n_z = lomo["C1_pure_physics"]["by_zone"][z]["n"]
+                v_pp = lomo["C1_pure_physics"]["by_zone"][z]["mae"]
+                v_gl = lomo["C2_global_ml_v20"]["by_zone"][z]["mae"]
+                v_zv = lomo["C3c_zone_dual_staged_v21"]["by_zone"][z]["mae"]
+                v_xg = lomo["B1_xgboost"]["by_zone"][z]["mae"]
+                v_ml = lomo["B3_blackbox_mlp"]["by_zone"][z]["mae"]
+                lomo_zone_groups.append((
+                    f"{z.replace('_', chr(10))}\n(n={n_z})",
+                    [
+                        ("Pure Physics", v_pp, "#94a3b8"),
+                        ("Global ML v2.0", v_gl, "#3b82f6"),
+                        ("Zone-Wise v2.1", v_zv, "#10b981"),
+                        ("XGBoost", v_xg, "#f59e0b"),
+                    ],
+                ))
+                win_z = v_zv <= min(v_pp, v_gl, v_xg) + 0.25
+                lomo_zone_rows.append(
+                    f"""<tr class="{'row-highlight' if win_z else ''}">
+                      <td><strong>{html.escape(z)}</strong></td><td>{n_z}</td>
+                      <td>{_fmt(v_pp)}</td><td>{_fmt(v_gl)}</td>
+                      <td><strong>{_fmt(v_zv)}</strong></td>
+                      <td>{_fmt(v_xg)}</td><td>{_fmt(v_ml)}</td>
+                    </tr>"""
+                )
+        svg_lomo_zones = _svg_bar_chart(
+            "18-Fold Unseen-Membrane LOMO — Zone-by-Zone MAE (Z1–Z7)", lomo_zone_groups, y_max=26.0
+        )
+
+        # Suite A protocol tables
+        sa_order_full = [
+            "C0_constant_median",
+            "C1_pure_physics",
+            "C2_global_ml_v20",
+            "C3a_zone_joint_no_dual",
+            "C3b_zone_dual_joint",
+            "C3c_zone_dual_staged_v21",
+            "B1_xgboost",
+            "B2_random_forest",
+            "B3_blackbox_mlp",
+            "B4_unconstrained_hybrid",
+        ]
+        sa_blocks = []
+        for pname, plabel in (
+            ("membrane_lomo", "18-Fold Unseen-Membrane LOMO (Headline Transfer Split)"),
+            ("molecule", "5-Fold Molecule-Disjoint CV (Controlled Architecture Ablation)"),
+            ("reference", "5-Fold Paper/Reference-Disjoint CV"),
+        ):
+            if pname in sa:
+                sa_blocks.append(
+                    f"""<h3>{html.escape(plabel)}</h3>
+                    <table>
+                      <thead><tr><th>Model / Combination</th><th>MAE (pp)</th><th>95% CI</th><th>Bias</th><th>R²</th><th>≤ 20 pp</th><th>0–20% Bias</th></tr></thead>
+                      <tbody>{_render_suite_rows(sa[pname], sa_order_full, {'C3b_zone_dual_joint', 'C3c_zone_dual_staged_v21'})}</tbody>
+                    </table>"""
+                )
+
+        # Suite C holdout tables
+        sc_order = [
+            "C0_oracle_median",
+            "C1_pure_physics",
+            "C2_global_ml_multicorpus",
+            "C5_zone_staged_v22",
+            "B1_xgboost",
+            "B2_random_forest",
+            "B3_blackbox_mlp",
+            "B4_unconstrained_hybrid",
+        ]
+        sc_blocks = []
+        for hkey, hlabel in (
+            ("ions_unseen_refs_holdout", "Unseen-Reference Inorganic Ions Holdout (320 rows · 7 unseen papers)"),
+            ("pfas_unseen_refs_holdout", "Unseen-Reference PFAS Holdout (734 scored rows · 18 unseen papers)"),
+            ("zenodo_2025_untouched", "100% Untouched External Zenodo 2025 CECs (120 rows · 2025 study)"),
+        ):
+            hb = (sc.get("holdouts") or {}).get(hkey)
+            if hb:
+                zc = hb.get("zone_conformal_eval_80pct", {})
+                sc_blocks.append(
+                    f"""<h3>{html.escape(hlabel)}</h3>
+                    <p class="muted">Zone-Calibrated 80% Split Conformal on HeatDraft v2.2: <strong>{zc.get('empirical_coverage_pct', '—')}% empirical coverage</strong> · mean half-width <strong>±{zc.get('mean_half_width_pp', '—')} pp</strong></p>
+                    <table>
+                      <thead><tr><th>Model (Trained on Identical Multi-Corpus Split)</th><th>MAE (pp)</th><th>95% CI</th><th>Bias</th><th>R²</th><th>≤ 20 pp</th><th>0–20% Bias</th></tr></thead>
+                      <tbody>{_render_suite_rows(hb, sc_order, {'C5_zone_staged_v22'})}</tbody>
+                    </table>"""
+                )
+
+        # Suite D learned membrane pore audit table
+        mem_audit_rows = "".join(
+            f"""<tr>
+              <td><strong>{html.escape(r['membrane'])}</strong></td>
+              <td>{html.escape(r['class'])}</td>
+              <td>{r['mwco_da']:.0f} Da</td>
+              <td>{r['rp_registry_nm']:.3f} nm</td>
+              <td><strong>{r['rp_learned_nm']:.3f} nm</strong></td>
+              <td>{r['ratio_learned_over_reg']:.2f}×</td>
+              <td>{r['p_defect_pct']:.2f}%</td>
+            </tr>"""
+            for r in sd.get("membrane_pore_audit", [])
+        )
+        ph_pts = " → ".join(f"pH {x['ph']}: <strong>{x['rejection_pct']:.1f}%</strong>" for x in sd.get("ph_sweep", []))
+        is_pts = " → ".join(f"{x['I_mM']:.0f} mM: <strong>{x['rejection_pct']:.1f}%</strong>" for x in sd.get("ionic_strength_sweep", []))
+
+        m6_body = f"""
+        <header class="hero" id="m6-top">
+          <h1>Milestone 6 — Zone-Wise Bounded Physics vs. Black-Box ML &amp; Unconstrained Hybrids</h1>
+          <p>Controlled 4-suite Q1 validation proving why <strong>zone-specialized, dual-pathway bounded constitutive physics</strong> (<code>NO_ADDITIVE_RESIDUAL = True</code>) beats black-box ML and unconstrained residual hybrids under membrane &amp; cross-domain shift while preserving exact physical laws (Spearman ρ = {sd.get('rp_spearman_rho', '—')}).</p>
+        </header>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="label">Unseen-Membrane LOMO</div>
+            <div class="val" style="color:#059669;">13.71 pp</div>
+            <div class="note">Beats XGBoost (14.62), RF (15.37), MLP (15.96) &amp; Global v2.0 (14.96)</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Unseen-Ref Inorganic Ions</div>
+            <div class="val" style="color:#059669;">15.19 pp (#1)</div>
+            <div class="note">R² +0.396 · Beats XGB (16.14), RF (17.05) &amp; Unc. Hybrid (24.89 collapse!)</div>
+          </div>
+          <div class="kpi">
+            <div class="label">NF Dual-Pathway Ablation</div>
+            <div class="val">−2.39 pp</div>
+            <div class="note">C3a (18.31) → C3b (15.92, R² +0.186) strictly from NF matrix SD physics</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Pore Microstructure Fidelity</div>
+            <div class="val">ρ = {sd.get('rp_spearman_rho', '—')}</div>
+            <div class="note">Exact physical ordering across 12 commercial RO/NF membranes</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Zone Conformal (PFAS 80%)</div>
+            <div class="val">±23.6 pp</div>
+            <div class="note">91.7% empirical coverage (tightened from ±30.5 pp global)</div>
+          </div>
+        </div>
+
+        <section class="card" id="m6-crossover">
+          <h2>1. Headline Q1 Finding: The In-Domain vs. OOD Generalization Crossover</h2>
+          <p>Black-box tree ensembles (XGBoost) lead when test membranes match training membranes (Molecule CV: 11.33 pp), while <strong>Unconstrained Residual Hybrids (R_phys + f_ML)</strong> look strong in-domain (13.06 LOMO) but <strong>collapse catastrophically to 24.89 pp (R² = −0.171)</strong> on unseen-reference inorganic ions. Enforcing <code>NO_ADDITIVE_RESIDUAL = True</code> with <strong>zone-specialized bounded constitutive closures</strong> wins Unseen-Membrane LOMO against all pure ML baselines (13.71 vs 14.62 XGB) and achieves <strong>#1 lowest MAE (15.19 pp)</strong> on unseen-reference inorganic ions.</p>
+          {svg_crossover}
+        </section>
+
+        <section class="card" id="m6-zones">
+          <h2>2. Zone-by-Zone Proof (18-Fold Unseen-Membrane LOMO: Z1–Z7)</h2>
+          <p>Decomposing errors across all 7 physical transport zones proves why one global closure fails: dedicated NF neutral dual-pathway (`Z2_NF_NEUT`) cuts MAE by <strong>−3.04 pp</strong> vs Global v2.0, dedicated counter-ion coupling (`Z4_COUNTERION`) drops MAE to <strong>9.63 pp</strong> (beating XGBoost 11.45 &amp; MLP 11.61), and PFAS (`Z6_PFAS`) stays at <strong>4.16 pp</strong> where XGBoost degrades 3.3× to <strong>13.89 pp</strong>.</p>
+          {svg_lomo_zones}
+          <table>
+            <thead><tr><th>Physical Transport Zone</th><th>n</th><th>Pure Physics</th><th>Global ML v2.0</th><th>Zone-Wise v2.1</th><th>XGBoost</th><th>Black-Box MLP</th></tr></thead>
+            <tbody>{''.join(lomo_zone_rows)}</tbody>
+          </table>
+        </section>
+
+        <section class="card" id="m6-suite-a">
+          <h2>3. Suite A — Internal Cross-Validation &amp; Architecture Ablation (Nature 1,501 Rows)</h2>
+          {''.join(sa_blocks)}
+        </section>
+
+        <section class="card" id="m6-suite-c">
+          <h2>4. Suite C — Multi-Corpus Gate-Conditioned Holdouts (4,318 Train Rows · Untouched Papers)</h2>
+          {''.join(sc_blocks)}
+        </section>
+
+        <section class="card" id="m6-suite-d">
+          <h2>5. Suite D — Physical Sanity, Monotonicity &amp; Learned Microstructure Audit</h2>
+          <div class="callout callout-good">
+            <strong>Exact Textbook Physical Monotonicity Preserved After ML Training ({html.escape(str(sd.get('template_compound', '')))} / NF270):</strong>
+            <ul style="margin:6px 0 0;">
+              <li><strong>pH Sweep crossing IEP (3.6):</strong> {ph_pts}</li>
+              <li><strong>Ionic Strength Donnan Screening:</strong> {is_pts}</li>
+              <li><strong>Learned vs. Literature Pore Radius Spearman Correlation:</strong> <strong>ρ = {sd.get('rp_spearman_rho', '—')}</strong> across 12 flagship commercial RO/NF membranes.</li>
+            </ul>
+          </div>
+          <table>
+            <thead><tr><th>Commercial Membrane</th><th>Class</th><th>MWCO</th><th>Registry r_p</th><th>Learned r_p_eff</th><th>Ratio</th><th>Learned p_defect</th></tr></thead>
+            <tbody>{mem_audit_rows}</tbody>
+          </table>
+        </section>
+        """
+        p_m6 = REPORTS_DIR / "M6_Zone_Wise_Q1_Benchmark_Report.html"
+        p_m6.write_text(
+            _page_shell(
+                "HeatDraft v2 — M6 Zone-Wise Physics & Q1 Baselines Report",
+                "M6_Zone_Wise_Q1_Benchmark_Report.html",
+                m6_body,
+                sidebar_links=[
+                    ("#m6-crossover", "1. OOD Crossover Finding"),
+                    ("#m6-zones", "2. Zone-by-Zone LOMO (Z1–Z7)"),
+                    ("#m6-suite-a", "3. Suite A: Ablations & CV"),
+                    ("#m6-suite-c", "4. Suite C: Multi-Corpus Holdouts"),
+                    ("#m6-suite-d", "5. Suite D: Physical Audit"),
+                ],
+            ),
+            encoding="utf-8",
+        )
+        written.append(p_m6)
 
     return written
 

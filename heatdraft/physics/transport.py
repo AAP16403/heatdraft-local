@@ -99,19 +99,38 @@ def two_interface_donnan_transport_factor(
     z_bar: Tensor,
     X_d_mol_m3: Tensor,
     ionic_strength_mol_m3: Tensor,
+    counter_ion_beta: Tensor | float = 0.6,
 ) -> Tensor:
     """Two-interface (feed + permeate) Donnan transport factor for 1D pore ENP.
 
     - Co-ion (z_bar * X_d > 0): feed-mouth exclusion governs pore entry -> exact Phi_D in (0, 1].
     - Counter-ion (z_bar * X_d < 0): feed-mouth enrichment is opposed by the permeate-interface
-      Donnan exit barrier and zero-current electroneutrality coupling, preventing unphysical
-      10-20x flux blowup while preserving modest counter-ion electrostatic attraction (1.0 .. 1.6).
+      Donnan exit barrier and zero-current electroneutrality coupling, parameterized by
+      bounded counter_ion_beta (default 0.6 in pure textbook mode; tuned specifically in Z4).
     """
     I_safe = torch.clamp(ionic_strength_mol_m3, min=0.05)
     log_phi = -z_bar * torch.asinh(X_d_mol_m3 / (2.0 * I_safe))
     co_ion = torch.exp(torch.clamp(log_phi, min=-12.0, max=0.0))
-    counter_ion = 1.0 + 0.6 * torch.tanh(torch.clamp(log_phi, min=0.0, max=10.0) / 2.0)
+    counter_ion = 1.0 + counter_ion_beta * torch.tanh(torch.clamp(log_phi, min=0.0, max=10.0) / 2.0)
     return torch.where(log_phi <= 0.0, co_ion, counter_ion)
+
+
+def nf_dual_pathway_intrinsic_passage(
+    P_pore: Tensor,
+    J_w_m_s: Tensor,
+    B_matrix_m_s: Tensor,
+    f_matrix_coupling: Tensor,
+) -> Tensor:
+    """Dual-pathway NF neutral transport: parallel hindered pore flow + polyamide matrix SD leakage.
+
+    Models physically parallel transport of small neutral/amphiphilic organics through both
+    water-filled nanopores (P_pore) and the surrounding dense polyamide matrix (P_mat = B/(J_w+B)):
+        P_dual = 1 - (1 - P_pore) * (1 - f_mat * P_mat)
+    Guarantees P_dual in [0, 1], reduces identically to P_pore when f_mat = 0 or B_mat -> 0.
+    """
+    p_mat = solution_diffusion_intrinsic_passage(J_w_m_s, B_matrix_m_s)
+    f_safe = torch.clamp(f_matrix_coupling, min=0.0, max=0.90)
+    return torch.clamp(1.0 - (1.0 - torch.clamp(P_pore, 0.0, 1.0)) * (1.0 - f_safe * p_mat), min=0.0, max=1.0)
 
 
 def born_dielectric_partition(

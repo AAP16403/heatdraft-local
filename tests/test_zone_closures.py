@@ -1,0 +1,86 @@
+"""Tests for HeatDraft v2.1 Zone-Specialized Physics & Constitutive Closures (M6)."""
+
+from __future__ import annotations
+
+import torch
+
+from heatdraft.closures.empirical import LiteratureClosures
+from heatdraft.closures.zone_closures import ZoneSpecializedClosures
+from heatdraft.data.loaders import load_nature_dataset
+from heatdraft.engine import SequentialMembraneEngine, dataframe_to_batch
+from heatdraft.routing.router import RegimeRouter
+
+
+def _sample_batch():
+    df = load_nature_dataset(validate=False).head(40).copy()
+    return dataframe_to_batch(df, device="cpu")
+
+
+def test_zone_closures_membrane_invariance():
+    """Shared membrane closures (#1A pore geometry, #5C defect floor) MUST be mathematically invariant to solute."""
+    torch.manual_seed(7)
+    zc = ZoneSpecializedClosures(hidden_dim=16, abraham_dropout_p=0.0)
+    # Perturb weights so non-zero nonlinear branches are active
+    for p in zc.parameters():
+        with torch.no_grad():
+            p.add_(0.1 * torch.randn_like(p))
+    zc.eval()
+
+    eng = SequentialMembraneEngine(closures=zc, router=RegimeRouter())
+    b1 = _sample_batch()
+    b2 = {k: v.clone() for k, v in b1.items()}
+    # Dramatically perturb solute-only properties while keeping membrane + pressure fixed
+    b2["mw_g_mol"] = b2["mw_g_mol"] * 2.5
+    b2["log_kow"] = b2["log_kow"] + 3.0
+    b2["abraham_E"] = b2["abraham_E"] + 1.5
+    b2["reported_charge"] = -b2["reported_charge"]
+
+    with torch.no_grad():
+        o1 = eng(b1)
+        o2 = eng(b2)
+
+    assert torch.allclose(o1.closures.r_p_eff_m, o2.closures.r_p_eff_m, atol=1e-12)
+    assert torch.allclose(o1.closures.sigma_star, o2.closures.sigma_star, atol=1e-7)
+    assert torch.allclose(o1.closures.p_defect, o2.closures.p_defect, atol=1e-7)
+
+
+def test_zone_closures_bounds_and_dual_pathway_monotonicity():
+    """All zone closure outputs remain strictly within physical bounds and dual-pathway NF never lowers passage."""
+    torch.manual_seed(11)
+    b = _sample_batch()
+    zc_dual = ZoneSpecializedClosures(hidden_dim=16, abraham_dropout_p=0.0, enable_dual_pathway_nf=True)
+    zc_pore = ZoneSpecializedClosures(hidden_dim=16, abraham_dropout_p=0.0, enable_dual_pathway_nf=False)
+    zc_pore.load_state_dict(zc_dual.state_dict())
+    zc_dual.eval()
+    zc_pore.eval()
+
+    e_dual = SequentialMembraneEngine(zc_dual, RegimeRouter())
+    e_pore = SequentialMembraneEngine(zc_pore, RegimeRouter())
+
+    with torch.no_grad():
+        od = e_dual(b)
+        op = e_pore(b)
+
+    assert torch.all((od.rejection_pct >= 0.0) & (od.rejection_pct <= 100.0))
+    assert torch.all(od.ledger["P_r2"] >= op.ledger["P_r2"] - 1e-6)
+    assert torch.all((od.closures.counter_ion_beta >= 0.05) & (od.closures.counter_ion_beta <= 1.40))
+    for k, v in od.closures.zone_eps_star.items():
+        assert torch.all((v >= 6.0) & (v <= 60.0)), f"eps* out of bounds for {k}"
+    assert "zone_id" in od.ledger
+
+
+def test_zone_closures_gradients_and_abraham_dropout():
+    """Gradients flow cleanly through Stages 1-8 into shared invariants and zone experts with Abraham dropout."""
+    torch.manual_seed(3)
+    zc = ZoneSpecializedClosures(hidden_dim=12, abraham_dropout_p=0.5)
+    eng = SequentialMembraneEngine(zc, RegimeRouter())
+    b = _sample_batch()
+    eng.train()
+    out = eng(b)
+    loss = ((out.rejection_frac - b["rejection_frac"]) ** 2).mean()
+    loss.backward()
+
+    assert zc.net_pore.linear.weight.grad is not None and torch.isfinite(zc.net_pore.linear.weight.grad).all()
+    assert zc.z2_net_nf.linear.weight.grad is not None and torch.isfinite(zc.z2_net_nf.linear.weight.grad).all()
+    assert zc.z3_net_chg.linear.weight.grad is not None and torch.isfinite(zc.z3_net_chg.linear.weight.grad).all()
+    assert zc.z4_net_chg.linear.weight.grad is not None and torch.isfinite(zc.z4_net_chg.linear.weight.grad).all()

@@ -55,6 +55,16 @@ class ClosureOutputs:
     # Audit ledger: normalized ML movement (zeros identically in Pure Physics mode)
     ml_deltas: dict[str, Tensor]
 
+    # Optional Zone-Specialized Physics Closures (HeatDraft v2.1 / M6; None in pure M2/M3 mode)
+    nf_matrix_leak_frac: Tensor | None = None      # Parallel NF polymer SD leakage coupling f_mat in [0, 0.85]
+    nf_matrix_B_m_s: Tensor | None = None          # Dedicated NF polyamide matrix permeability B_NF [m/s]
+    counter_ion_beta: Tensor | None = None         # Two-interface counter-ion Donnan coupling beta_ci in [0.05, 1.40]
+    zone_eps_star: dict[str, Tensor] | None = None       # Zone-specific confined dielectric: Z3_CO, Z4_CI, Z5_ZW, Z6_PFAS
+    zone_r_solute_scale: dict[str, Tensor] | None = None # Zone-specific hydration scale: Z2_NF, Z3_CO, Z4_CI, Z5_ZW, Z6_PFAS
+    zone_phi_aff: dict[str, Tensor] | None = None        # Zone-specific pore affinity: Z2_NF, Z3_CO, Z4_CI, Z5_ZW, Z6_PFAS
+    zone_charge_scale: dict[str, Tensor] | None = None   # Zone-specific charge scaling: Z3_CO, Z4_CI, Z6_PFAS
+    pfas_k_ca_m3_mol: Tensor | None = None         # Dedicated PFAS Ca2+ bridging affinity [m^3/mol]
+
 
 def _lser_base_log10_km(
     abraham_E: Tensor,

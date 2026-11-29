@@ -60,6 +60,7 @@ from heatdraft.physics.transport import (
     donnan_partition,
     film_theory_observed_rejection,
     image_force_partition,
+    nf_dual_pathway_intrinsic_passage,
     precompute_psd_steric_grid,
     psd_hindered_pore_passage,
     solution_diffusion_intrinsic_passage,
@@ -72,6 +73,16 @@ from heatdraft.routing.router import (
     MEM_RO,
     MEM_TIGHT_NF,
     RegimeRouter,
+)
+
+ZONE_NAMES: tuple[str, ...] = (
+    "Z1_RO_NEUT",
+    "Z2_NF_NEUT",
+    "Z3_COION",
+    "Z4_COUNTERION",
+    "Z5_ZWIT",
+    "Z6_PFAS",
+    "Z7_SIZE_EXCL",
 )
 
 _MEM_CLASS_MAP = {"RO": MEM_RO, "tight-NF": MEM_TIGHT_NF, "loose-NF": MEM_LOOSE_NF}
@@ -309,40 +320,139 @@ class SequentialMembraneEngine(nn.Module):
         w = route_out["weights"]  # [B, 6] -> (R1, R2, R3, R5, R6, R7)
 
         # ============================================================== STAGE 6: Route-Specific Transport
-        # --- R1: Dense RO Solution-Diffusion (6A) ---
+        # --- R1 / Z1: Dense RO Solution-Diffusion (6A) ---
         K_m = torch.pow(10.0, cl.log10_K_m)
         D_m = D_T * cl.D_m_ratio
         B_sd = (D_m * K_m) / torch.clamp(batch["delta_m_prior_m"], min=1e-8)
         P_r1 = solution_diffusion_intrinsic_passage(J_w, B_sd)
 
-        # Precompute shared log-normal PSD steric quadrature grid ONCE across all pore routes
-        psd_grid = precompute_psd_steric_grid(r_eff_steric, r_p, cl.sigma_star)
+        if cl.zone_eps_star is None:
+            # --- Standard M2/M3 single-closure path (bit-identical to M2/M3/M4) ---
+            psd_grid = precompute_psd_steric_grid(r_eff_steric, r_p, cl.sigma_star)
 
-        # --- R2: Steric Hindered Pore NF (6B: Dechadilok-Deen + PSD + LSER Pore Affinity + Corrected SKK) ---
-        P_r2 = psd_hindered_pore_passage(
-            r_eff_steric, r_p, cl.sigma_star, cl.phi_pore_affinity, J_w, dx_over_eps, D_T, mode="skk", psd_cache=psd_grid
-        )
+            # R2: Steric Hindered Pore NF (6B: Dechadilok-Deen + PSD + LSER Pore Affinity + Corrected SKK)
+            P_r2 = psd_hindered_pore_passage(
+                r_eff_steric, r_p, cl.sigma_star, cl.phi_pore_affinity, J_w, dx_over_eps, D_T, mode="skk", psd_cache=psd_grid
+            )
 
-        # --- R3 & R6: Charged DSPM-DE (6C: Steric + 2-Interface Donnan + Born + Image Force + Affinity + ENP + PSD) ---
-        Phi_D = two_interface_donnan_transport_factor(z_bar, X_d, I_mol_m3)
-        Phi_B = born_dielectric_partition(z_rms, r_s, eps_p, T_K)
-        Phi_im = image_force_partition(z_rms, r_p, lambda_D, I_mol_m3, T_K, alpha_im=cl.alpha_im)
-        Phi_elec = Phi_D * Phi_B * Phi_im * cl.phi_pore_affinity
-        P_r3 = psd_hindered_pore_passage(
-            r_eff_steric, r_p, cl.sigma_star, Phi_elec, J_w, dx_over_eps, D_T, mode="enp", psd_cache=psd_grid
-        )
+            # R3 & R6: Charged DSPM-DE (6C: Steric + 2-Interface Donnan + Born + Image Force + Affinity + ENP + PSD)
+            Phi_D = two_interface_donnan_transport_factor(z_bar, X_d, I_mol_m3)
+            Phi_B = born_dielectric_partition(z_rms, r_s, eps_p, T_K)
+            Phi_im = image_force_partition(z_rms, r_p, lambda_D, I_mol_m3, T_K, alpha_im=cl.alpha_im)
+            Phi_elec = Phi_D * Phi_B * Phi_im * cl.phi_pore_affinity
+            P_r3 = psd_hindered_pore_passage(
+                r_eff_steric, r_p, cl.sigma_star, Phi_elec, J_w, dx_over_eps, D_T, mode="enp", psd_cache=psd_grid
+            )
 
-        # --- R5: Zwitterion (6C without net-z Donnan collapse; Born evaluated on z_rms!) ---
-        Phi_zw = Phi_B * Phi_im * cl.phi_pore_affinity
-        P_r5 = psd_hindered_pore_passage(
-            r_eff_steric, r_p, cl.sigma_star, Phi_zw, J_w, dx_over_eps, D_T, mode="enp", psd_cache=psd_grid
-        )
+            # R5: Zwitterion (6C without net-z Donnan collapse; Born evaluated on z_rms!)
+            Phi_zw = Phi_B * Phi_im * cl.phi_pore_affinity
+            P_r5 = psd_hindered_pore_passage(
+                r_eff_steric, r_p, cl.sigma_star, Phi_zw, J_w, dx_over_eps, D_T, mode="enp", psd_cache=psd_grid
+            )
 
-        # --- R6: PFAS Surfactant (uses PFAS-tail orientation r_eff + head-group eps* + Ca2+ bridging via Phi_elec) ---
-        P_r6 = P_r3
+            # R6: PFAS Surfactant
+            P_r6 = P_r3
+        else:
+            # --- HeatDraft v2.1 Zone-Specialized Physics (Z1-Z7) ---
+            z_eps = cl.zone_eps_star
+            z_rsol = cl.zone_r_solute_scale or {}
+            z_aff = cl.zone_phi_aff or {}
+            z_chg = cl.zone_charge_scale or {}
+            zeros = torch.zeros_like(P_r1)
+            Phi_im = image_force_partition(z_rms, r_p, lambda_D, I_mol_m3, T_K, alpha_im=cl.alpha_im)
 
-        # --- R7: Sieve-Limited Defect Floor ---
+            # Z2 (R2): NF Neutral Dual-Pathway — Hindered Pore (DD+PSD+SKK) + Parallel Polyamide Matrix Leakage
+            if float(w[:, 1].max().item()) > 1e-4:
+                r_z2 = torch.clamp(r_eff * z_rsol.get("Z2_NF", cl.r_solute_scale), min=0.8e-10, max=4.0e-9)
+                P_r2_pore = psd_hindered_pore_passage(
+                    r_z2, r_p, cl.sigma_star, z_aff.get("Z2_NF", cl.phi_pore_affinity), J_w, dx_over_eps, D_T, mode="skk"
+                )
+                if cl.nf_matrix_leak_frac is not None and cl.nf_matrix_B_m_s is not None:
+                    P_r2 = nf_dual_pathway_intrinsic_passage(P_r2_pore, J_w, cl.nf_matrix_B_m_s, cl.nf_matrix_leak_frac)
+                else:
+                    P_r2 = P_r2_pore
+            else:
+                P_r2 = zeros
+
+            # Z3 (R3 Co-ion: z_bar * X_d > 0) vs Z4 (R3 Counter-ion: z_bar * X_d < 0)
+            s_co = torch.sigmoid((z_bar * X_d) / 2.0)
+            chg_base = torch.clamp(cl.charge_scale, min=1e-6)
+            X_d_co = X_d * (z_chg.get("Z3_CO", cl.charge_scale) / chg_base)
+            X_d_ci = X_d * (z_chg.get("Z4_CI", cl.charge_scale) / chg_base)
+
+            eps_p_co = bowen_pore_dielectric(r_p, eps_star=z_eps.get("Z3_CO", cl.eps_star))
+            Phi_D_co = two_interface_donnan_transport_factor(z_bar, X_d_co, I_mol_m3, counter_ion_beta=0.6)
+            Phi_B_co = born_dielectric_partition(z_rms, r_s, eps_p_co, T_K)
+
+            eps_p_ci = bowen_pore_dielectric(r_p, eps_star=z_eps.get("Z4_CI", cl.eps_star))
+            beta_ci = cl.counter_ion_beta if cl.counter_ion_beta is not None else 0.6
+            Phi_D_ci = two_interface_donnan_transport_factor(z_bar, X_d_ci, I_mol_m3, counter_ion_beta=beta_ci)
+            Phi_B_ci = born_dielectric_partition(z_rms, r_s, eps_p_ci, T_K)
+
+            Phi_D = s_co * Phi_D_co + (1.0 - s_co) * Phi_D_ci
+            Phi_B = s_co * Phi_B_co + (1.0 - s_co) * Phi_B_ci
+
+            if float(w[:, 2].max().item()) > 1e-4:
+                # Blend effective co-ion / counter-ion hydration & partitioning smoothly -> single 11-pt PSD pass!
+                r_r3 = torch.clamp(
+                    r_eff * (s_co * z_rsol.get("Z3_CO", cl.r_solute_scale) + (1.0 - s_co) * z_rsol.get("Z4_CI", cl.r_solute_scale)),
+                    min=0.8e-10,
+                    max=4.0e-9,
+                )
+                Phi_r3 = (
+                    s_co * (Phi_D_co * Phi_B_co * z_aff.get("Z3_CO", cl.phi_pore_affinity))
+                    + (1.0 - s_co) * (Phi_D_ci * Phi_B_ci * z_aff.get("Z4_CI", cl.phi_pore_affinity))
+                ) * Phi_im
+                P_r3 = psd_hindered_pore_passage(
+                    r_r3, r_p, cl.sigma_star, Phi_r3, J_w, dx_over_eps, D_T, mode="enp"
+                )
+            else:
+                P_r3 = zeros
+
+            # Z5 (R5): Zwitterion — Steric + Dedicated Zwitterion Born Dielectric (skip PSD if 0 zwitterions in batch!)
+            if float(w[:, 3].max().item()) > 1e-3:
+                eps_p_zw = bowen_pore_dielectric(r_p, eps_star=z_eps.get("Z5_ZW", cl.eps_star))
+                Phi_B_zw = born_dielectric_partition(z_rms, r_s, eps_p_zw, T_K)
+                r_z5 = torch.clamp(r_eff * z_rsol.get("Z5_ZW", cl.r_solute_scale), min=0.8e-10, max=4.0e-9)
+                P_r5 = psd_hindered_pore_passage(
+                    r_z5, r_p, cl.sigma_star, Phi_B_zw * Phi_im * z_aff.get("Z5_ZW", cl.phi_pore_affinity),
+                    J_w, dx_over_eps, D_T, mode="enp",
+                )
+            else:
+                P_r5 = zeros
+
+            # Z6 (R6): PFAS Amphiphiles — Dedicated Ca2+ Bridging + Fluorocarbon Dielectric (skip PSD if 0 PFAS in batch!)
+            if bool(batch["is_pfas"].any().item()) or float(w[:, 4].max().item()) > 1e-3:
+                k_ca_pfas = cl.pfas_k_ca_m3_mol if cl.pfas_k_ca_m3_mol is not None else cl.k_ca_m3_mol
+                X_d_pfas = effective_membrane_charge(
+                    batch["ph"], batch["iep_prior"], batch["zeta_mV"], batch["has_zeta"],
+                    I_mol_m3, r_p, T_K, batch["divalent_cation_mol_m3"],
+                    charge_scale=z_chg.get("Z6_PFAS", cl.charge_scale), pk_cooh=cl.pk_cooh, k_ca_m3_mol=k_ca_pfas,
+                )
+                eps_p_pfas = bowen_pore_dielectric(r_p, eps_star=z_eps.get("Z6_PFAS", cl.eps_star))
+                Phi_D_pfas = two_interface_donnan_transport_factor(z_bar, X_d_pfas, I_mol_m3, counter_ion_beta=0.5)
+                Phi_B_pfas = born_dielectric_partition(z_rms, r_s, eps_p_pfas, T_K)
+                r_z6 = torch.clamp(r_eff * z_rsol.get("Z6_PFAS", cl.r_solute_scale), min=0.8e-10, max=4.0e-9)
+                P_r6 = psd_hindered_pore_passage(
+                    r_z6, r_p, cl.sigma_star, Phi_D_pfas * Phi_B_pfas * Phi_im * z_aff.get("Z6_PFAS", cl.phi_pore_affinity),
+                    J_w, dx_over_eps, D_T, mode="enp",
+                )
+            else:
+                P_r6 = zeros
+
+        # --- R7 / Z7: Sieve-Limited Defect Floor ---
         P_r7 = cl.p_defect
+
+        # Compute physical 7-zone assignment ID (0:Z1, 1:Z2, 2:Z3_CO, 3:Z4_CI, 4:Z5_ZW, 5:Z6_PFAS, 6:Z7_EXCL)
+        dom = route_out["dominant_idx"]
+        zone_id = torch.zeros_like(dom)
+        zone_id = torch.where(dom == 0, torch.zeros_like(dom), zone_id)
+        zone_id = torch.where(dom == 1, torch.ones_like(dom), zone_id)
+        is_counter = (z_bar * X_d) < 0.0
+        zone_id = torch.where(dom == 2, torch.where(is_counter, torch.full_like(dom, 3), torch.full_like(dom, 2)), zone_id)
+        zone_id = torch.where(dom == 3, torch.full_like(dom, 4), zone_id)
+        zone_id = torch.where(dom == 4, torch.full_like(dom, 5), zone_id)
+        zone_id = torch.where(dom == 5, torch.full_like(dom, 6), zone_id)
 
         # Parallel flux conservation: mix PASSAGES (never rejections), plus tiny membrane defect floor
         P_routes = torch.stack([P_r1, P_r2, P_r3, P_r5, P_r6, P_r7], dim=-1)  # [B, 6]
@@ -400,6 +510,7 @@ class SequentialMembraneEngine(nn.Module):
             "R_obs_ss": R_obs_ss,
             "tau_bt": tau_bt,
             "R_final": R_final,
+            "zone_id": zone_id,
         }
 
         return SimulationOutput(
