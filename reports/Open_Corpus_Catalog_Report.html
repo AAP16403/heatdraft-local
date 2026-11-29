@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>HeatDraft v2 — Open Corpus Catalog Report</title>
+
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #2563eb;
+    --green: #059669;
+    --amber: #d97706;
+    --purple: #7c3aed;
+    --red: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  .topbar {
+    background: #0b1220;
+    border-bottom: 1px solid #1e293b;
+    padding: 10px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topbar .brand {
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.95rem;
+    margin-right: 12px;
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+  .topbar a.nav-pill {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.82rem;
+    padding: 5px 11px;
+    border-radius: 999px;
+    transition: background 0.15s;
+  }
+  .topbar a.nav-pill:hover { background: #1e293b; color: #fff; }
+  .topbar a.nav-pill.active { background: var(--accent); color: #fff; font-weight: 600; }
+  .layout { display: flex; min-height: calc(100vh - 46px); }
+  nav.sidebar {
+    width: 256px;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 22px 16px;
+    position: sticky;
+    top: 46px;
+    height: calc(100vh - 46px);
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  nav.sidebar h2 { font-size: 1.08rem; margin: 0 0 4px; color: #fff; }
+  nav.sidebar .sub { font-size: 0.77rem; color: #94a3b8; margin-bottom: 18px; display: block; }
+  nav.sidebar a {
+    display: block;
+    color: #cbd5e1;
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    margin-bottom: 3px;
+  }
+  nav.sidebar a:hover { background: #1e293b; color: #fff; }
+  main { flex: 1; padding: 30px 40px; max-width: 1240px; margin: 0 auto; width: 100%; }
+  main.wide { max-width: 1280px; }
+  header.hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    padding: 30px 34px;
+    border-radius: 14px;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+  }
+  header.hero h1 { margin: 0 0 8px; font-size: 1.85rem; letter-spacing: -0.02em; }
+  header.hero p { margin: 0; color: #cbd5e1; max-width: 860px; font-size: 0.96rem; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 14px;
+    margin: 20px 0 26px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px 17px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+  }
+  .kpi .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+  .kpi .val { font-size: 1.58rem; font-weight: 800; margin: 4px 0 2px; color: var(--ink); }
+  .kpi .note { font-size: 0.79rem; color: var(--muted); }
+  .portal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 18px;
+    margin: 22px 0;
+  }
+  a.report-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+  }
+  a.report-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 8px 20px rgba(37,99,235,0.10);
+  }
+  a.report-card h3 { margin: 6px 0 8px; color: #0f172a; font-size: 1.12rem; }
+  a.report-card p { margin: 0; font-size: 0.88rem; color: #475569; }
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 26px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+  }
+  section.card h2 {
+    margin: 0 0 14px;
+    font-size: 1.32rem;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #eff6ff;
+    color: #0f172a;
+  }
+  section.card h3 { margin: 18px 0 8px; font-size: 1.03rem; color: #1e293b; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.855rem; margin: 12px 0; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 700; color: #334155; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  tr.row-highlight { background: #ecfdf5; }
+  .muted { color: var(--muted); font-size: 0.79rem; }
+  .code-loc { font-size: 0.73rem; color: #475569; background: #f1f5f9; padding: 2px 5px; border-radius: 4px; display: inline-block; margin-top: 4px; }
+  .math-cell { min-width: 340px; font-size: 0.85rem; overflow-x: auto; }
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 999px;
+    font-size: 0.69rem; font-weight: 700; letter-spacing: 0.04em; margin-top: 3px;
+  }
+  .badge-law { background: #dbeafe; color: #1d4ed8; }
+  .badge-emp { background: #ede9fe; color: #6d28d9; }
+  .badge-gate { background: #fef3c7; color: #b45309; }
+  .badge-pass { background: #d1fae5; color: #047857; }
+  .badge-warn { background: #fee2e2; color: #b91c1c; }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+  .filter-btn {
+    border: 1px solid var(--border); background: #fff; color: #334155;
+    padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.81rem; font-weight: 600;
+  }
+  .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .search-input {
+    border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px;
+    font-size: 0.86rem; width: 320px; max-width: 100%;
+  }
+  .chart-svg { width: 100%; height: auto; margin: 14px 0; }
+  .callout {
+    border-left: 4px solid var(--accent); background: #eff6ff; padding: 13px 16px;
+    border-radius: 0 8px 8px 0; margin: 14px 0; font-size: 0.9rem;
+  }
+  .callout-warn { border-left-color: var(--amber); background: #fffbeb; }
+  .callout-good { border-left-color: var(--green); background: #ecfdf5; }
+  pre {
+    background: #0f172a; color: #e2e8f0; padding: 16px; border-radius: 10px;
+    overflow-x: auto; font-size: 0.79rem; line-height: 1.45;
+  }
+  footer.foot {
+    text-align: center; color: var(--muted); font-size: 0.8rem;
+    padding: 20px 0 10px; border-top: 1px solid var(--border); margin-top: 24px;
+  }
+  @media (max-width: 960px) {
+    .layout { flex-direction: column; }
+    nav.sidebar { width: 100%; height: auto; position: static; }
+    main { padding: 18px; }
+  }
+  @media print {
+    .topbar, nav.sidebar, .filter-bar { display: none !important; }
+    main { padding: 0; max-width: 100%; }
+    section.card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">HeatDraft v2</a>
+  <a class="nav-pill" href="index.html">Portal</a>
+    <a class="nav-pill" href="HeatDraft_v2_Technical_Report.html">Master Technical Report</a>
+    <a class="nav-pill" href="Equations_and_Gating_Report.html">Equations &amp; Gating</a>
+    <a class="nav-pill" href="Benchmarks_and_Transfer_Report.html">Benchmarks &amp; Zero-Shot</a>
+    <a class="nav-pill active" href="Open_Corpus_Catalog_Report.html">Open Data Corpus</a>
+    <a class="nav-pill" href="Roadmap_and_Engineering_Report.html">Roadmap &amp; Changelog</a>
+</header>
+<div class="layout">
+  <nav class="sidebar">
+    <h2>HeatDraft v2</h2>
+    <span class="sub">Generated 2026-11-29<br>Branch: <code>v2-revamp</code></span>
+    <a href="#hygiene">1. Overlap &amp; Unit Audits</a>
+    <a href="#catalog-table">2. All 145 Cataloged Tables</a>
+  </nav>
+  <main>
+    
+    <header class="hero" id="corpus-top">
+      <h1>Open-Access Membrane Data Corpus &amp; Hygiene Audit</h1>
+      <p>Complete searchable inventory of all 20 downloaded open-access membrane repositories (183 files · 227.2 MB · 183 cataloged tables · 463,586 raw rows; catalog snapshot 2026-11-29 14:29:13), plus data overlap discovery and unit/SMILES repairs.</p>
+    </header>
+    <section class="card" id="hygiene">
+      <h2>1. Critical Data Audits, Overlap Discovery &amp; Unit Repairs</h2>
+      <ul>
+        <li><strong>Nature vs. ES&amp;T 2024 Overlap Audit:</strong> All 49 literature references in ES&amp;T 2024 (<code>es3c08523_si_001.xlsx</code>, 2,160 rows) overlap <code>Nature paper.xlsx</code> (58 refs, 1,501 rows), with ES&amp;T 2024 acting as the richer superset containing real <em>T</em> (100%), pure water flux <em>J_w</em> (100%), cited <em>A</em> (37 membranes), filtration duration, and cross-flow velocity <em>u</em>. Deduplicated Unified TrOCs = 2,231 rows (ES&amp;T 2024 + 9 extra non-overlapping Nature refs).</li>
+        <li><strong>Stirred-Cell RPM Quarantine (ES&amp;T 2024):</strong> Cross-flow velocities &gt; 200 cm/s (<code>300</code>, <code>800</code>, <code>4500</code>) were identified as stirred-cell RPMs and quarantined as <code>MISSING</code> rather than parsed as m/s.</li>
+        <li><strong>Exact SI Units on ES&amp;T 2023 Inorganic Ions:</strong> Pressures parsed in <strong>kPa</strong> (not bar), ionic strength in <strong>mM</strong>, hydrated radius in <strong>nm</strong>, and cited IEPs for 24 commercial membranes integrated into <code>membrane_registry.py</code>.</li>
+        <li><strong>SMILES &amp; Diffusivity Hygiene (Nature + Zenodo 2025):</strong> Repaired 11 corrupted SMILES compounds (~67 rows including 14 missing-F PFOS and 24 Bromoform), repaired unkekulizable Ofloxacin SMILES in Zenodo 2025 (120/120 scored), and harmonized the 10⁻⁹ vs 10⁻⁵ diffusivity populations via Hayduk–Laudie.</li>
+      </ul>
+    </section>
+    <section class="card" id="catalog-table">
+      <h2>2. Complete Searchable Table Inventory (183 Tables from <code>CATALOG.md</code>)</h2>
+      <div class="filter-bar">
+        <input type="text" id="cat-search" class="search-input" placeholder="Filter by source, file, sheet, or physical column (e.g. SMILES, Flux, Zeta)..." oninput="filterCat(this.value)"/>
+        <span class="muted" id="cat-count">Showing 183 tables</span>
+      </div>
+      <table id="cat-tbl">
+        <thead>
+          <tr><th>Source Repository</th><th>File / Sheet</th><th>Rows</th><th>Cols</th><th>Detected Physical Columns</th></tr>
+        </thead>
+        <tbody><tr>
+          <td><code>figshare_22272254_est_inorg_ions</code></td>
+          <td>es2c08384_si_002.xlsx :: Single_salt</td>
+          <td><strong>644</strong></td>
+          <td>25</td>
+          <td>Rejection, pH, IonicStr/Salt, Zeta/Charge, MWCO/Pore</td>
+        </tr><tr>
+          <td><code>figshare_22272254_est_inorg_ions</code></td>
+          <td>es2c08384_si_002.xlsx :: Cation</td>
+          <td><strong>463</strong></td>
+          <td>17</td>
+          <td>Rejection, pH, IonicStr/Salt, Zeta/Charge, MWCO/Pore</td>
+        </tr><tr>
+          <td><code>figshare_22272254_est_inorg_ions</code></td>
+          <td>es2c08384_si_002.xlsx :: Anion</td>
+          <td><strong>478</strong></td>
+          <td>17</td>
+          <td>Rejection, pH, IonicStr/Salt, Zeta/Charge, MWCO/Pore</td>
+        </tr><tr>
+          <td><code>figshare_22272254_est_inorg_ions</code></td>
+          <td>es2c08384_si_002.xlsx :: mb_ref</td>
+          <td><strong>26</strong></td>
+          <td>4</td>
+          <td>MWCO/Pore</td>
+        </tr><tr>
+          <td><code>figshare_22272254_est_inorg_ions</code></td>
+          <td>es2c08384_si_002.xlsx :: input_variables</td>
+          <td><strong>46</strong></td>
+          <td>3</td>
+          <td>IonicStr/Salt</td>
+        </tr><tr>
+          <td><code>figshare_25431100_est_trocs_polyamide</code></td>
+          <td>es3c08523_si_001.xlsx :: TrOCs properties</td>
+          <td><strong>227</strong></td>
+          <td>17</td>
+          <td>SMILES, pH, Zeta/Charge, MWCO/Pore</td>
+        </tr><tr>
+          <td><code>figshare_25431100_est_trocs_polyamide</code></td>
+          <td>es3c08523_si_001.xlsx :: Membrane characteristics </td>
+          <td><strong>37</strong></td>
+          <td>12</td>
+          <td>Rejection, PWP/A, Pressure, pH, IonicStr/Salt, Zeta/Charge, MWCO/Pore</td>
+        </tr><tr>
+          <td><code>figshare_25431100_est_trocs_polyamide</code></td>
+          <td>es3c08523_si_001.xlsx :: dataset</td>
+          <td><strong>2160</strong></td>
+          <td>28</td>
+          <td>Rejection, Flux, Pressure, pH, Temp, IonicStr/Salt, Zeta/Charge, MWCO/Pore</td>
+        </tr><tr>
+          <td><code>figshare_31573588_negative_rejection</code></td>
+          <td>Source_Data.xlsx :: Fig. 2a-b</td>
+          <td><strong>100</strong></td>
+          <td>2</td>
+          <td>Pressure</td>
+        </tr><tr>
+          <td><code>figshare_31573588_negative_rejection</code></td>
+          <td>Source_Data.xlsx :: Fig. 2c</td>
+          <td><strong>114</strong></td>
+          <td>5</td>
+          <td>Rejection</td>
+        </tr><tr>
+          <td><code>figshare_31573588_negative_rejection</code></td>
+          <td>Source_Data.xlsx :: Fig. 2d</td>
+          <td><strong>51</strong></td>
+          <td>9</td>
+          <td></td>
+        </tr><tr>
+          <td><code>figshare_31573588_negative_rejection</code></td>
+          <td>Source_Data.xlsx :: Fig. 3a-b</td>
+          <td><strong>7</strong></td>
+          <td>11</td>
+          <td></td>
+        </tr><tr>
+          <td><code>figshare_31573588_negative_rejection</code></td>
+          <td>Source_Data.xlsx :: Fig. 3c-d</td>
+          <td><strong>99</strong></td>
+          <td>14</td>
+          <td></td>
+        </tr><tr>
+          <td><code>figshare_31573588_negative_rejection</code></td>
+          <td>Source_Data.xlsx :: Fig. 4b</td>
+          <td><strong>11</strong></td>
+          <td>5</td>
+          <td>Rejection, IonicStr/Salt</td>
+        </tr><tr>
+          <td><code>figshare_31573588_negative_rejection</code></td>
+          <td>Source_Data.xlsx :: Fig. 4c</td>
+          <td><strong>11</strong></td>
+          <td>5</td>
+          <td>Rejection, IonicStr/Salt</td>
+        </tr><tr>
+          <td><code>figshare_31573588_negative_rejection</code></td>
+          <td>Source_Data.xlsx :: Fig. 4d</td>
+          <td><strong>10</strong></td>
+          <td>8</td>
+          <td>Rejection</td>
+        </tr><tr>
+          <td><code>figshare_32091626_est_tfn_membranes</code></td>
+          <td>es5c17147_si_002.csv</td>
+          <td><strong>139</strong></td>
+          <td>19</td>
+          <td>pH, IonicStr/Salt, MWCO/Pore</td>
+        </tr><tr>
+          <td><code>github_chemengml_mp_fo</code></td>
+          <td>Database - Copy.csv</td>
+          <td><strong>221</strong></td>
+          <td>29</td>
+          <td>Rejection, Flux, pH, Temp, IonicStr/Salt, Zeta/Charge, MWCO/Pore</td>
+        </tr><tr>
+          <td><code>github_chemengml_mp_fo</code></td>
+          <td>Database.csv</td>
+          <td><strong>234</strong></td>
+          <td>29</td>
+          <td>Rejection, Flux, pH, Temp, IonicStr/Salt, Zeta/Charge, MWCO/Pore</td>
+        </tr><tr>
+          <td><code>github_chemengml_mp_fo</code></td>
+          <td>Dataset.csv</td>
+          <td><strong>641</strong></td>
+          <td>45</td>
+          <td>Rejection, Flux, pH, Temp, IonicStr/Salt, Zeta/Charge, MWCO/Pore</td>
+        </tr><tr>
+          <td><code>github_ignaczgerg_osn_solvent</code></td>
+          <td>data/literature.csv</td>
+          <td><strong>120</strong></td>
+          <td>12</td>
+          <td>SMILES, Rejection, Temp, MWCO/Pore</td>
+        </tr><tr>
+          <td><code>github_ignaczgerg_osn_solvent</code></td>
+          <td>model/args.json (JSON dict)</td>
+          <td><strong>113 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_ignaczgerg_osn_solvent</code></td>
+          <td>model/fold_0/test_scores.json (JSON dict)</td>
+          <td><strong>2 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_ignaczgerg_osn_solvent</code></td>
+          <td>model/fold_1/test_scores.json (JSON dict)</td>
+          <td><strong>2 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_ignaczgerg_osn_solvent</code></td>
+          <td>model/fold_2/test_scores.json (JSON dict)</td>
+          <td><strong>2 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_ignaczgerg_osn_solvent</code></td>
+          <td>model/fold_3/test_scores.json (JSON dict)</td>
+          <td><strong>2 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_ignaczgerg_osn_solvent</code></td>
+          <td>model/fold_4/test_scores.json (JSON dict)</td>
+          <td><strong>2 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_ignaczgerg_osn_solvent</code></td>
+          <td>model/fold_5/test_scores.json (JSON dict)</td>
+          <td><strong>2 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_ignaczgerg_osn_solvent</code></td>
+          <td>model/fold_6/test_scores.json (JSON dict)</td>
+          <td><strong>2 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_ignaczgerg_osn_solvent</code></td>
+          <td>model/fold_7/test_scores.json (JSON dict)</td>
+          <td><strong>2 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_ignaczgerg_osn_solvent</code></td>
+          <td>model/fold_8/test_scores.json (JSON dict)</td>
+          <td><strong>2 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_ignaczgerg_osn_solvent</code></td>
+          <td>model/fold_9/test_scores.json (JSON dict)</td>
+          <td><strong>2 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_ignaczgerg_osn_solvent</code></td>
+          <td>model/test_scores.csv</td>
+          <td><strong>1</strong></td>
+          <td>25</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/data/curation_audit.json (JSON dict)</td>
+          <td><strong>35 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/data/paper_reference_map.csv</td>
+          <td><strong>262</strong></td>
+          <td>2</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/data/pure_solvent_permeance_domain.csv</td>
+          <td><strong>1934</strong></td>
+          <td>160</td>
+          <td>SMILES, Rejection, PWP/A, pH, Temp, IonicStr/Salt, MWCO/Pore</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/data/pure_solvent_permeance_external_new.csv</td>
+          <td><strong>283</strong></td>
+          <td>163</td>
+          <td>SMILES, Rejection, PWP/A, pH, Temp, IonicStr/Salt, MWCO/Pore</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/data/rejection_long.csv</td>
+          <td><strong>6216</strong></td>
+          <td>164</td>
+          <td>SMILES, Rejection, PWP/A, pH, Temp, IonicStr/Salt, MWCO/Pore</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/data/solution_permeance_domain.csv</td>
+          <td><strong>3190</strong></td>
+          <td>160</td>
+          <td>SMILES, Rejection, PWP/A, pH, Temp, IonicStr/Salt, MWCO/Pore</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/data/solution_permeance_external_new.csv</td>
+          <td><strong>4138</strong></td>
+          <td>163</td>
+          <td>SMILES, Rejection, PWP/A, pH, Temp, IonicStr/Salt, MWCO/Pore</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/data/solvent_descriptors.csv</td>
+          <td><strong>36</strong></td>
+          <td>17</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/data/year_audit.csv</td>
+          <td><strong>258</strong></td>
+          <td>5</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/anchor_design.csv</td>
+          <td><strong>66</strong></td>
+          <td>6</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/anchor_empirical.csv</td>
+          <td><strong>11</strong></td>
+          <td>7</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/benchmark_metrics.csv</td>
+          <td><strong>25</strong></td>
+          <td>11</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/benchmark_oof.csv</td>
+          <td><strong>50000</strong></td>
+          <td>8</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/benchmark_test_fold_assignments.csv</td>
+          <td><strong>16209</strong></td>
+          <td>5</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/conformal_coverage.csv</td>
+          <td><strong>396</strong></td>
+          <td>9</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/exemplar_series.csv</td>
+          <td><strong>81</strong></td>
+          <td>10</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/fewshot_external_pure_solvent_permeance.csv</td>
+          <td><strong>7082</strong></td>
+          <td>16</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/fewshot_external_solution_permeance.csv</td>
+          <td><strong>50000</strong></td>
+          <td>16</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/fewshot_paired_sp.csv</td>
+          <td><strong>20</strong></td>
+          <td>6</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/fewshot_pure_solvent_permeance.csv</td>
+          <td><strong>50000</strong></td>
+          <td>16</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/fewshot_solution_permeance.csv</td>
+          <td><strong>50000</strong></td>
+          <td>16</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/fewshot_summary_pm.csv</td>
+          <td><strong>44</strong></td>
+          <td>8</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/fewshot_summary_sp.csv</td>
+          <td><strong>44</strong></td>
+          <td>8</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/fewshot_untouched_pure_solvent_permeance.csv</td>
+          <td><strong>5688</strong></td>
+          <td>16</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/fewshot_untouched_solution_permeance.csv</td>
+          <td><strong>9720</strong></td>
+          <td>16</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/fig4_example.json (JSON dict)</td>
+          <td><strong>10 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/fig4_verification.json (JSON list)</td>
+          <td><strong>5</strong></td>
+          <td>6</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/fingerprint_population.json (JSON dict)</td>
+          <td><strong>4 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/fingerprints.csv</td>
+          <td><strong>60</strong></td>
+          <td>20</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/hift_coverage_pm.csv</td>
+          <td><strong>24</strong></td>
+          <td>7</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/hift_coverage_sp.csv</td>
+          <td><strong>24</strong></td>
+          <td>7</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/hift_params_pure_solvent_permeance.csv</td>
+          <td><strong>15</strong></td>
+          <td>10</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/hift_params_solution_permeance.csv</td>
+          <td><strong>15</strong></td>
+          <td>10</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/indep_inventory.json (JSON dict)</td>
+          <td><strong>6 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/indep_nested_choices_pure_solvent_permeance.csv</td>
+          <td><strong>15</strong></td>
+          <td>11</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/indep_nested_choices_solution_permeance.csv</td>
+          <td><strong>15</strong></td>
+          <td>11</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/indep_nested_mapped_pure_solvent_permeance.csv</td>
+          <td><strong>50000</strong></td>
+          <td>16</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/indep_nested_mapped_solution_permeance.csv</td>
+          <td><strong>50000</strong></td>
+          <td>16</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/indep_summary.json (JSON dict)</td>
+          <td><strong>5 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/indep_untouched.json (JSON dict)</td>
+          <td><strong>2 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/interlab_cells.csv</td>
+          <td><strong>100</strong></td>
+          <td>12</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/key_numbers.json (JSON dict)</td>
+          <td><strong>25 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/noise_summary.json (JSON dict)</td>
+          <td><strong>2 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/reference_duplicates.json (JSON dict)</td>
+          <td><strong>5 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/rejection_benchmark.csv</td>
+          <td><strong>4</strong></td>
+          <td>11</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/rejection_oof_random.csv</td>
+          <td><strong>37296</strong></td>
+          <td>7</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/rejection_oof_unseen_paper.csv</td>
+          <td><strong>37296</strong></td>
+          <td>7</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/si_cleaning_rules.csv</td>
+          <td><strong>12</strong></td>
+          <td>7</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/si_ensemble_weight.csv</td>
+          <td><strong>66</strong></td>
+          <td>4</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/si_fewshot_per_class.csv</td>
+          <td><strong>20</strong></td>
+          <td>5</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/si_learning_curve.csv</td>
+          <td><strong>150</strong></td>
+          <td>7</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/si_mlp.csv</td>
+          <td><strong>6</strong></td>
+          <td>5</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/si_nested_choices_random.csv</td>
+          <td><strong>5</strong></td>
+          <td>5</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/si_nested_choices_unseen.csv</td>
+          <td><strong>5</strong></td>
+          <td>5</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/si_nested_tuning.csv</td>
+          <td><strong>4</strong></td>
+          <td>4</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/si_per_class_heldout.csv</td>
+          <td><strong>30</strong></td>
+          <td>6</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/si_reliability.csv</td>
+          <td><strong>8</strong></td>
+          <td>4</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/solvent_effects.csv</td>
+          <td><strong>11</strong></td>
+          <td>15</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/temporal_control.csv</td>
+          <td><strong>20</strong></td>
+          <td>6</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>analysis/results/variance_components.csv</td>
+          <td><strong>5</strong></td>
+          <td>17</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>data/raw/OMD_SRNF_2025-04-08.csv</td>
+          <td><strong>5638</strong></td>
+          <td>154</td>
+          <td>SMILES, Rejection, PWP/A, pH, Temp, IonicStr/Salt, MWCO/Pore</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>data/raw/download_manifest.json (JSON dict)</td>
+          <td><strong>5 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>data/raw/external/OMD_SRNF_2026-10-23.csv</td>
+          <td><strong>13424</strong></td>
+          <td>155</td>
+          <td>SMILES, Rejection, PWP/A, pH, Temp, IonicStr/Salt, MWCO/Pore</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>data/raw/external/snapshot_manifest.json (JSON dict)</td>
+          <td><strong>9 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>data/reference/solvent_descriptors_verified.csv</td>
+          <td><strong>36</strong></td>
+          <td>9</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>data/reference/solvent_edge_values.csv</td>
+          <td><strong>13</strong></td>
+          <td>8</td>
+          <td>Temp, IonicStr/Salt</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>data/reference/solvent_table_before_verification.json (JSON dict)</td>
+          <td><strong>39 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>examples/pure_solvent_permeance_anchors.json (JSON dict)</td>
+          <td><strong>1 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>examples/pure_solvent_permeance_expected.csv</td>
+          <td><strong>4</strong></td>
+          <td>6</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>examples/pure_solvent_permeance_panel.csv</td>
+          <td><strong>6</strong></td>
+          <td>31</td>
+          <td>SMILES, pH, Temp, IonicStr/Salt</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>examples/solution_permeance_anchors.json (JSON dict)</td>
+          <td><strong>1 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>examples/solution_permeance_expected.csv</td>
+          <td><strong>9</strong></td>
+          <td>6</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>examples/solution_permeance_panel.csv</td>
+          <td><strong>712</strong></td>
+          <td>31</td>
+          <td>SMILES, pH, Temp, IonicStr/Salt</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>models/pure_solvent_permeance/metadata.json (JSON dict)</td>
+          <td><strong>19 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>models/solution_permeance/metadata.json (JSON dict)</td>
+          <td><strong>19 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>release_manifest.json (JSON list)</td>
+          <td><strong>139</strong></td>
+          <td>3</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>reports/model_export_validation.json (JSON dict)</td>
+          <td><strong>2 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>reports/numerical_run_provenance.json (JSON dict)</td>
+          <td><strong>5 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>reports/verification/bibliography_applied_changes.json (JSON list)</td>
+          <td><strong>99</strong></td>
+          <td>4</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>reports/verification/bibliography_checklist.csv</td>
+          <td><strong>49</strong></td>
+          <td>17</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>reports/verification/crc84_reference_identity.json (JSON dict)</td>
+          <td><strong>8 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>reports/verification/data_rights_check.json (JSON dict)</td>
+          <td><strong>8 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>reports/verification/hsp_handbook_audit.csv</td>
+          <td><strong>117</strong></td>
+          <td>21</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>reports/verification/hsp_handbook_audit.metadata.json (JSON dict)</td>
+          <td><strong>13 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>reports/verification/references_a.json (JSON dict)</td>
+          <td><strong>8 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>reports/verification/references_b.json (JSON dict)</td>
+          <td><strong>7 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>reports/verification/references_c.json (JSON dict)</td>
+          <td><strong>5 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>reports/verification/solvent_descriptor_audit.csv</td>
+          <td><strong>312</strong></td>
+          <td>12</td>
+          <td>Temp, IonicStr/Salt</td>
+        </tr><tr>
+          <td><code>github_liubo520_osn_hift</code></td>
+          <td>reports/verification/solvent_edge_sources.json (JSON dict)</td>
+          <td><strong>6 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_nohyeong_est_inorg_ml</code></td>
+          <td>Supplementary_data_final.xlsx :: Single_salt</td>
+          <td><strong>644</strong></td>
+          <td>26</td>
+          <td>Rejection, pH, IonicStr/Salt, Zeta/Charge, MWCO/Pore</td>
+        </tr><tr>
+          <td><code>github_nohyeong_est_inorg_ml</code></td>
+          <td>Supplementary_data_final.xlsx :: Cation</td>
+          <td><strong>463</strong></td>
+          <td>18</td>
+          <td>Rejection, pH, IonicStr/Salt, Zeta/Charge, MWCO/Pore</td>
+        </tr><tr>
+          <td><code>github_nohyeong_est_inorg_ml</code></td>
+          <td>Supplementary_data_final.xlsx :: Anion</td>
+          <td><strong>478</strong></td>
+          <td>18</td>
+          <td>Rejection, pH, IonicStr/Salt, Zeta/Charge, MWCO/Pore</td>
+        </tr><tr>
+          <td><code>github_nohyeong_est_inorg_ml</code></td>
+          <td>Supplementary_data_final.xlsx :: mb_ref</td>
+          <td><strong>26</strong></td>
+          <td>4</td>
+          <td>MWCO/Pore</td>
+        </tr><tr>
+          <td><code>github_nohyeong_est_inorg_ml</code></td>
+          <td>Supplementary_data_final.xlsx :: input_variables</td>
+          <td><strong>46</strong></td>
+          <td>3</td>
+          <td>IonicStr/Salt</td>
+        </tr><tr>
+          <td><code>github_open_membrane_database</code></td>
+          <td>membranes-srnf.json (JSON dict)</td>
+          <td><strong>2 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_open_membrane_database</code></td>
+          <td>membranes.json (JSON dict)</td>
+          <td><strong>2 keys</strong></td>
+          <td>-</td>
+          <td>-</td>
+        </tr><tr>
+          <td><code>github_ruoyuwang16_natwater_nf</code></td>
+          <td>Wang_Source_Data.xlsx :: Fig. 2A</td>
+          <td><strong>201</strong></td>
+          <td>19</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_ruoyuwang16_natwater_nf</code></td>
+          <td>Wang_Source_Data.xlsx :: Fig. 2B</td>
+          <td><strong>61</strong></td>
+          <td>20</td>
+          <td>Rejection</td>
+        </tr><tr>
+          <td><code>github_ruoyuwang16_natwater_nf</code></td>
+          <td>Wang_Source_Data.xlsx :: Fig. 2C</td>
+          <td><strong>53</strong></td>
+          <td>14</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_ruoyuwang16_natwater_nf</code></td>
+          <td>Wang_Source_Data.xlsx :: Fig. 2D</td>
+          <td><strong>202</strong></td>
+          <td>22</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_ruoyuwang16_natwater_nf</code></td>
+          <td>Wang_Source_Data.xlsx :: Fig. 3</td>
+          <td><strong>16</strong></td>
+          <td>19</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_ruoyuwang16_natwater_nf</code></td>
+          <td>Wang_Source_Data.xlsx :: Fig. 4</td>
+          <td><strong>19</strong></td>
+          <td>27</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_ruoyuwang16_natwater_nf</code></td>
+          <td>Wang_Source_Data.xlsx :: Fig. 5A</td>
+          <td><strong>85</strong></td>
+          <td>19</td>
+          <td>Pressure</td>
+        </tr><tr>
+          <td><code>github_ruoyuwang16_natwater_nf</code></td>
+          <td>Wang_Source_Data.xlsx :: Fig. 5B</td>
+          <td><strong>47</strong></td>
+          <td>5</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_ruoyuwang16_natwater_nf</code></td>
+          <td>Wang_Supplementary_Data.xlsx :: Fig. S1</td>
+          <td><strong>81</strong></td>
+          <td>5</td>
+          <td>Flux, Pressure</td>
+        </tr><tr>
+          <td><code>github_ruoyuwang16_natwater_nf</code></td>
+          <td>Wang_Supplementary_Data.xlsx :: Fig. S2</td>
+          <td><strong>6</strong></td>
+          <td>23</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_ruoyuwang16_natwater_nf</code></td>
+          <td>Wang_Supplementary_Data.xlsx :: Fig. S3</td>
+          <td><strong>47</strong></td>
+          <td>5</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_ruoyuwang16_natwater_nf</code></td>
+          <td>Wang_Supplementary_Data.xlsx :: Fig. S4</td>
+          <td><strong>47</strong></td>
+          <td>7</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_ruoyuwang16_natwater_nf</code></td>
+          <td>Wang_Supplementary_Data.xlsx :: Fig. S5</td>
+          <td><strong>85</strong></td>
+          <td>14</td>
+          <td>Pressure</td>
+        </tr><tr>
+          <td><code>github_ruoyuwang16_natwater_nf</code></td>
+          <td>Wang_Supplementary_Data.xlsx :: Fig. S6</td>
+          <td><strong>47</strong></td>
+          <td>5</td>
+          <td></td>
+        </tr><tr>
+          <td><code>github_yuanjiZhang717_loose_nf</code></td>
+          <td>data.xlsx :: all_data</td>
+          <td><strong>273</strong></td>
+          <td>21</td>
+          <td>pH</td>
+        </tr><tr>
+          <td><code>zenodo_14764699_sea4value_nf</code></td>
+          <td>Moving lab nanofiltration Results.xlsx :: NF</td>
+          <td><strong>103</strong></td>
+          <td>34</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_17732831_pharma_pest_pfas_membranes</code></td>
+          <td>Data Membranes - Desal-5 DK membrane.csv</td>
+          <td><strong>36</strong></td>
+          <td>10</td>
+          <td>Rejection, Pressure, pH, IonicStr/Salt</td>
+        </tr><tr>
+          <td><code>zenodo_17732831_pharma_pest_pfas_membranes</code></td>
+          <td>Data Membranes - Excel file.xlsx :: SW30HR</td>
+          <td><strong>48</strong></td>
+          <td>11</td>
+          <td>Rejection, Pressure, pH, IonicStr/Salt</td>
+        </tr><tr>
+          <td><code>zenodo_17732831_pharma_pest_pfas_membranes</code></td>
+          <td>Data Membranes - Excel file.xlsx :: Desal-5 DK</td>
+          <td><strong>36</strong></td>
+          <td>10</td>
+          <td>Rejection, Pressure, pH, IonicStr/Salt</td>
+        </tr><tr>
+          <td><code>zenodo_17732831_pharma_pest_pfas_membranes</code></td>
+          <td>Data Membranes - Excel file.xlsx :: NF270</td>
+          <td><strong>36</strong></td>
+          <td>10</td>
+          <td>Rejection, Pressure, pH, IonicStr/Salt</td>
+        </tr><tr>
+          <td><code>zenodo_17732831_pharma_pest_pfas_membranes</code></td>
+          <td>Data Membranes - NF270 membrane.csv</td>
+          <td><strong>36</strong></td>
+          <td>10</td>
+          <td>Rejection, Pressure, pH, IonicStr/Salt</td>
+        </tr><tr>
+          <td><code>zenodo_17732831_pharma_pest_pfas_membranes</code></td>
+          <td>Data Membranes - SW30HR membrane.csv</td>
+          <td><strong>96</strong></td>
+          <td>11</td>
+          <td>Rejection, Pressure, pH, IonicStr/Salt</td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>NF 270 (50 kDa).xlsx :: Precompactación</td>
+          <td><strong>103</strong></td>
+          <td>9</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>NF 270 (50 kDa).xlsx :: Permeabilidad inicial</td>
+          <td><strong>118</strong></td>
+          <td>9</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>NF 270 (50 kDa).xlsx :: Ensayo concentración constante</td>
+          <td><strong>106</strong></td>
+          <td>12</td>
+          <td>IonicStr/Salt</td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>NF 270 (50 kDa).xlsx :: caracterizacion muestras cc</td>
+          <td><strong>16</strong></td>
+          <td>23</td>
+          <td>Pressure</td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>NF 270 (50 kDa).xlsx :: Jp recuperado cc</td>
+          <td><strong>20</strong></td>
+          <td>9</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>NF 270 (50 kDa).xlsx :: Plan ensayo FRV</td>
+          <td><strong>7</strong></td>
+          <td>4</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>NF 270 (50 kDa).xlsx :: Ensayo conc variable</td>
+          <td><strong>299</strong></td>
+          <td>9</td>
+          <td>Pressure</td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>NF 270 (50 kDa).xlsx :: FRV vs J</td>
+          <td><strong>9</strong></td>
+          <td>3</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>50 kDa spiral membrane.xlsx :: Jp vs time (water)</td>
+          <td><strong>96</strong></td>
+          <td>15</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>50 kDa spiral membrane.xlsx :: Water permeability</td>
+          <td><strong>16</strong></td>
+          <td>3</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>50 kDa spiral membrane.xlsx :: Jp vs time (wastewater)</td>
+          <td><strong>103</strong></td>
+          <td>14</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>50 kDa spiral membrane.xlsx :: J wastewater vs TMP</td>
+          <td><strong>17</strong></td>
+          <td>27</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>50 kDa spiral membrane.xlsx :: Sample characterization CC </td>
+          <td><strong>65</strong></td>
+          <td>15</td>
+          <td>Pressure</td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>50 kDa spiral membrane.xlsx :: WP after UF</td>
+          <td><strong>112</strong></td>
+          <td>18</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>50 kDa spiral membrane.xlsx :: Water Permability after UF</td>
+          <td><strong>18</strong></td>
+          <td>3</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>50 kDa spiral membrane.xlsx :: Jp vs time (FRV wastewater)</td>
+          <td><strong>316</strong></td>
+          <td>24</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>NF 270 (5 kDa).xlsx :: Water permeability (Raw)</td>
+          <td><strong>171</strong></td>
+          <td>13</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>NF 270 (5 kDa).xlsx :: Permeability pure water </td>
+          <td><strong>18</strong></td>
+          <td>6</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>NF 270 (5 kDa).xlsx :: Water permeability (Raw) (2) </td>
+          <td><strong>185</strong></td>
+          <td>14</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>NF 270 (5 kDa).xlsx :: Permeability pure water (2)</td>
+          <td><strong>17</strong></td>
+          <td>6</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>NF 270 (5 kDa).xlsx :: Wastewater cc (Raw)</td>
+          <td><strong>131</strong></td>
+          <td>15</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>NF 270 (5 kDa).xlsx :: Wastewater TMP vs J (cc)</td>
+          <td><strong>49</strong></td>
+          <td>24</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>NF 270 (5 kDa).xlsx :: Jp recuperado</td>
+          <td><strong>37</strong></td>
+          <td>13</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>NF 270 (5 kDa).xlsx :: VCF NF270 (plan)</td>
+          <td><strong>25</strong></td>
+          <td>4</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>5 kDa spiral membrane.xlsx :: Jp vs time (water)</td>
+          <td><strong>204</strong></td>
+          <td>15</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>5 kDa spiral membrane.xlsx :: Water permeability</td>
+          <td><strong>30</strong></td>
+          <td>3</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>5 kDa spiral membrane.xlsx :: Jp vs time (wastewater)</td>
+          <td><strong>93</strong></td>
+          <td>14</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>5 kDa spiral membrane.xlsx :: J wastewater vs TMP</td>
+          <td><strong>10</strong></td>
+          <td>27</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>5 kDa spiral membrane.xlsx :: Sample characterization CC</td>
+          <td><strong>63</strong></td>
+          <td>16</td>
+          <td>Pressure</td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>5 kDa spiral membrane.xlsx :: WP after UF</td>
+          <td><strong>112</strong></td>
+          <td>18</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>5 kDa spiral membrane.xlsx :: Water Permability after UF</td>
+          <td><strong>18</strong></td>
+          <td>3</td>
+          <td></td>
+        </tr><tr>
+          <td><code>zenodo_18328556_phenolics_nf270</code></td>
+          <td>5 kDa spiral membrane.xlsx :: Jp vs time (FRV wastewater)</td>
+          <td><strong>372</strong></td>
+          <td>24</td>
+          <td></td>
+        </tr></tbody>
+      </table>
+    </section>
+    
+    <footer class="foot">HeatDraft v2 Report Suite · Generated 2026-11-29 directly from verified disk artifacts (<code>runs/*/metrics.json</code>, <code>datasets/open_corpus/CATALOG.md</code>) · Zero Additive Residual (<code>NO_ADDITIVE_RESIDUAL = True</code>)</footer>
+  </main>
+</div>
+<script>
+function filterCat(q) {
+  const s = q.trim().toLowerCase();
+  let vis = 0;
+  document.querySelectorAll('#cat-tbl tbody tr').forEach(tr => {
+    const ok = !s || tr.textContent.toLowerCase().includes(s);
+    tr.style.display = ok ? '' : 'none';
+    if (ok) vis++;
+  });
+  document.getElementById('cat-count').textContent = 'Showing ' + vis + ' tables';
+}
+</script>
+</body>
+</html>

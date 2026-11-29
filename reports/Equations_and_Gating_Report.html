@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>HeatDraft v2 — Equations &amp; Theoretical Gating Report</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #2563eb;
+    --green: #059669;
+    --amber: #d97706;
+    --purple: #7c3aed;
+    --red: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  .topbar {
+    background: #0b1220;
+    border-bottom: 1px solid #1e293b;
+    padding: 10px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topbar .brand {
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.95rem;
+    margin-right: 12px;
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+  .topbar a.nav-pill {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.82rem;
+    padding: 5px 11px;
+    border-radius: 999px;
+    transition: background 0.15s;
+  }
+  .topbar a.nav-pill:hover { background: #1e293b; color: #fff; }
+  .topbar a.nav-pill.active { background: var(--accent); color: #fff; font-weight: 600; }
+  .layout { display: flex; min-height: calc(100vh - 46px); }
+  nav.sidebar {
+    width: 256px;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 22px 16px;
+    position: sticky;
+    top: 46px;
+    height: calc(100vh - 46px);
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  nav.sidebar h2 { font-size: 1.08rem; margin: 0 0 4px; color: #fff; }
+  nav.sidebar .sub { font-size: 0.77rem; color: #94a3b8; margin-bottom: 18px; display: block; }
+  nav.sidebar a {
+    display: block;
+    color: #cbd5e1;
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    margin-bottom: 3px;
+  }
+  nav.sidebar a:hover { background: #1e293b; color: #fff; }
+  main { flex: 1; padding: 30px 40px; max-width: 1240px; margin: 0 auto; width: 100%; }
+  main.wide { max-width: 1280px; }
+  header.hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    padding: 30px 34px;
+    border-radius: 14px;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+  }
+  header.hero h1 { margin: 0 0 8px; font-size: 1.85rem; letter-spacing: -0.02em; }
+  header.hero p { margin: 0; color: #cbd5e1; max-width: 860px; font-size: 0.96rem; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 14px;
+    margin: 20px 0 26px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px 17px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+  }
+  .kpi .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+  .kpi .val { font-size: 1.58rem; font-weight: 800; margin: 4px 0 2px; color: var(--ink); }
+  .kpi .note { font-size: 0.79rem; color: var(--muted); }
+  .portal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 18px;
+    margin: 22px 0;
+  }
+  a.report-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+  }
+  a.report-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 8px 20px rgba(37,99,235,0.10);
+  }
+  a.report-card h3 { margin: 6px 0 8px; color: #0f172a; font-size: 1.12rem; }
+  a.report-card p { margin: 0; font-size: 0.88rem; color: #475569; }
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 26px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+  }
+  section.card h2 {
+    margin: 0 0 14px;
+    font-size: 1.32rem;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #eff6ff;
+    color: #0f172a;
+  }
+  section.card h3 { margin: 18px 0 8px; font-size: 1.03rem; color: #1e293b; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.855rem; margin: 12px 0; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 700; color: #334155; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  tr.row-highlight { background: #ecfdf5; }
+  .muted { color: var(--muted); font-size: 0.79rem; }
+  .code-loc { font-size: 0.73rem; color: #475569; background: #f1f5f9; padding: 2px 5px; border-radius: 4px; display: inline-block; margin-top: 4px; }
+  .math-cell { min-width: 340px; font-size: 0.85rem; overflow-x: auto; }
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 999px;
+    font-size: 0.69rem; font-weight: 700; letter-spacing: 0.04em; margin-top: 3px;
+  }
+  .badge-law { background: #dbeafe; color: #1d4ed8; }
+  .badge-emp { background: #ede9fe; color: #6d28d9; }
+  .badge-gate { background: #fef3c7; color: #b45309; }
+  .badge-pass { background: #d1fae5; color: #047857; }
+  .badge-warn { background: #fee2e2; color: #b91c1c; }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+  .filter-btn {
+    border: 1px solid var(--border); background: #fff; color: #334155;
+    padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.81rem; font-weight: 600;
+  }
+  .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .search-input {
+    border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px;
+    font-size: 0.86rem; width: 320px; max-width: 100%;
+  }
+  .chart-svg { width: 100%; height: auto; margin: 14px 0; }
+  .callout {
+    border-left: 4px solid var(--accent); background: #eff6ff; padding: 13px 16px;
+    border-radius: 0 8px 8px 0; margin: 14px 0; font-size: 0.9rem;
+  }
+  .callout-warn { border-left-color: var(--amber); background: #fffbeb; }
+  .callout-good { border-left-color: var(--green); background: #ecfdf5; }
+  pre {
+    background: #0f172a; color: #e2e8f0; padding: 16px; border-radius: 10px;
+    overflow-x: auto; font-size: 0.79rem; line-height: 1.45;
+  }
+  footer.foot {
+    text-align: center; color: var(--muted); font-size: 0.8rem;
+    padding: 20px 0 10px; border-top: 1px solid var(--border); margin-top: 24px;
+  }
+  @media (max-width: 960px) {
+    .layout { flex-direction: column; }
+    nav.sidebar { width: 100%; height: auto; position: static; }
+    main { padding: 18px; }
+  }
+  @media print {
+    .topbar, nav.sidebar, .filter-bar { display: none !important; }
+    main { padding: 0; max-width: 100%; }
+    section.card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">HeatDraft v2</a>
+  <a class="nav-pill" href="index.html">Portal</a>
+    <a class="nav-pill" href="HeatDraft_v2_Technical_Report.html">Master Technical Report</a>
+    <a class="nav-pill active" href="Equations_and_Gating_Report.html">Equations &amp; Gating</a>
+    <a class="nav-pill" href="Benchmarks_and_Transfer_Report.html">Benchmarks &amp; Zero-Shot</a>
+    <a class="nav-pill" href="Open_Corpus_Catalog_Report.html">Open Data Corpus</a>
+    <a class="nav-pill" href="Roadmap_and_Engineering_Report.html">Roadmap &amp; Changelog</a>
+</header>
+<div class="layout">
+  <nav class="sidebar">
+    <h2>HeatDraft v2</h2>
+    <span class="sub">Generated 2026-11-29<br>Branch: <code>v2-revamp</code></span>
+    <a href="#eq-all">1. All 27 Equations (0–8)</a>
+    <a href="#closures">2. 6 ML Empirical Closures</a>
+    <a href="#regimes">3. Regime Router (R0–R7)</a>
+    <a href="#gates">4. Academic Gate Matrix</a>
+  </nav>
+  <main>
+    
+    <header class="hero" id="eq-top">
+      <h1>Equations, Bounded ML Closures &amp; Theoretical Gating Reference</h1>
+      <p>Complete mathematical blueprint of HeatDraft v2 (Stages 0 → 8 in strict SI units), the 6 physically bounded PyTorch empirical closures, the regime router (R0–R7), and formal academic equation gating with zero silent parameter guessing.</p>
+    </header>
+    <section class="card" id="eq-all">
+      <h2>1. All 27 Implemented Equations (Stages 0 → 8)</h2>
+      <p>Filter interactively by Exact Physical Law, Empirical ML-Tuned Closure, or Gate/Router layer. Every formula links directly to its verified Python module and function.</p>
+      
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterEq('ALL', this)">All (27)</button>
+        <button class="filter-btn" onclick="filterEq('LAW', this)">Exact Laws (17)</button>
+        <button class="filter-btn" onclick="filterEq('LAW + EMP', this)">Empirical ML-Tuned (8)</button>
+        <button class="filter-btn" onclick="filterEq('GATE', this)">Gates &amp; Router (2)</button>
+      </div>
+      <table id="eq-table">
+        <thead>
+          <tr>
+            <th style="width:94px;">ID / Stage</th>
+            <th style="width:235px;">Equation &amp; Code Reference</th>
+            <th>Mathematical Formulation (SI Units)</th>
+            <th style="width:240px;">Theoretical Gate / Empirical Condition</th>
+          </tr>
+        </thead>
+        <tbody>
+        <tr data-stage="Stage 0" data-kind="GATE">
+          <td><strong>G0.1–G0.3</strong><br><span class="muted">Stage 0</span></td>
+          <td><strong>Chemical Identity, Operating Bounds &amp; Driving Force</strong><br><span class="badge badge-gate">GATE</span><br><code class="code-loc">heatdraft/gating/conditions.py :: gate_stage0_identity_and_bounds</code></td>
+          <td class="math-cell">\[\text{RDKit}(\text{SMILES}) \land |\text{MW}_{\text{smi}} - \text{MW}_{\text{rep}}| \le \max(20, 0.1\,\text{MW}), \;\; \text{pH}\in[0,14],\; T\in[273.15,373.15]\text{ K},\; \Delta P\in[0.1,200]\text{ bar}\]</td>
+          <td>Always evaluated first. Any violation or missing driving force (neither ΔP nor J_w) -&gt; R0 ABSTAIN.</td>
+        </tr>
+        <tr data-stage="Stage 1" data-kind="LAW">
+          <td><strong>EQ-1.1</strong><br><span class="muted">Stage 1</span></td>
+          <td><strong>Arrhenius Water Viscosity (Handbook #103, N32)</strong><br><span class="badge badge-law">EXACT LAW</span><br><code class="code-loc">heatdraft/physics/fluid_solute.py :: water_viscosity</code></td>
+          <td class="math-cell">\[\mu(T) = \mu_{25}\exp\!\left[\frac{E_\mu}{R}\left(\frac{1}{T} - \frac{1}{298.15}\right)\right], \quad \mu_{25}=8.90\times 10^{-4}\text{ Pa}\cdot\text{s},\; E_\mu=16.5\text{ kJ/mol}\]</td>
+          <td>G1.1: ACTIVE_EXACT when T measured; INTERVAL_BOUNDED over [293.15, 298.15] K when unmeasured.</td>
+        </tr>
+        <tr data-stage="Stage 1" data-kind="LAW">
+          <td><strong>EQ-1.2</strong><br><span class="muted">Stage 1</span></td>
+          <td><strong>Water Density with Salinity (Handbook #104)</strong><br><span class="badge badge-law">EXACT LAW</span><br><code class="code-loc">heatdraft/physics/fluid_solute.py :: water_density</code></td>
+          <td class="math-cell">\[\rho(T, S) = \rho_0\big[1 - \beta_T(T - 298.15) + \gamma_S S\big], \quad \rho_0 = 997.05\text{ kg/m}^3\]</td>
+          <td>G1.1: Coupled with T and background salinity S.</td>
+        </tr>
+        <tr data-stage="Stage 1" data-kind="LAW">
+          <td><strong>EQ-1.3</strong><br><span class="muted">Stage 1</span></td>
+          <td><strong>Hayduk–Laudie &amp; Stokes–Einstein Bulk Diffusivity (N25, N32, N34)</strong><br><span class="badge badge-law">EXACT LAW</span><br><code class="code-loc">heatdraft/data/chemistry.py :: harmonize_diffusivity_si; fluid_solute.py :: bulk_diffusivity_at_T</code></td>
+          <td class="math-cell">\[D_{\text{HL},25} = \frac{1.326\times 10^{-14}}{\mu_{\text{cP}}^{1.14}\,V_b^{0.589}}\;[\text{m}^2/\text{s}], \qquad D_\infty(T) = D_{25}\frac{T\,\mu_{25}}{298.15\,\mu(T)}\]</td>
+          <td>G1.2: Harmonizes 10^-9 vs 10^-5 cm^2/s unit split; uses measured D if within 3x of Hayduk–Laudie, else FALLBACK to Hayduk–Laudie.</td>
+        </tr>
+        <tr data-stage="Stage 1" data-kind="LAW + EMP">
+          <td><strong>EQ-1.4</strong><br><span class="muted">Stage 1</span></td>
+          <td><strong>Stokes–Einstein Radius, Orientation Width (N8) &amp; Solute Hydration Closure (#1B)</strong><br><span class="badge badge-emp">LAW + EMP → ML</span><br><code class="code-loc">heatdraft/physics/fluid_solute.py :: stokes_radius_at_T, effective_entry_radius; ml_closures.py</code></td>
+          <td class="math-cell">\[r_s = \frac{k_B T}{6\pi\mu(T)D_\infty(T)}, \qquad r_{\text{eff}} = \big[(1-w)r_s + w\,r_{\min}\big]\cdot \exp\!\big(0.55\tanh\Delta_{\text{ML}}^{(1B)}\big)\]</td>
+          <td>G1.3: Orientation width activates when asphericity d_max/d_min &gt; 1.5 and min projection measured. Closure #1B is solute-only.</td>
+        </tr>
+        <tr data-stage="Stage 1" data-kind="LAW">
+          <td><strong>EQ-1.5</strong><br><span class="muted">Stage 1</span></td>
+          <td><strong>Piecewise ASTM Temperature Correction Factor for Permeability (Handbook #51)</strong><br><span class="badge badge-law">EXACT LAW</span><br><code class="code-loc">heatdraft/physics/fluid_solute.py :: water_permeability_at_T</code></td>
+          <td class="math-cell">\[A(T) = A_{25}\exp\!\left[k_{\text{TCF}}\left(\frac{1}{298.15} - \frac{1}{T}\right)\right], \quad k_{\text{TCF}}=\begin{cases}2640 & T \ge 298.15\text{ K}\\ 3020 & T < 298.15\text{ K}\end{cases}\]</td>
+          <td>G1.1: Replaces dead legacy TCF code; switches activation slope cleanly at 25 °C.</td>
+        </tr>
+        <tr data-stage="Stage 1" data-kind="LAW">
+          <td><strong>EQ-1.6</strong><br><span class="muted">Stage 1</span></td>
+          <td><strong>PFAS Micellisation &amp; Tanford Tail Radius (N29–N30)</strong><br><span class="badge badge-law">EXACT LAW</span><br><code class="code-loc">heatdraft/physics/fluid_solute.py :: pfas_micelle_adjusted_radius</code></td>
+          <td class="math-cell">\[\log_{10}\text{CMC} = 4.5 - 0.45\,n_{\text{CF}_2}, \quad f_{\text{mono}} = \min\!\left(1, \frac{\text{CMC}}{c_f}\right), \quad r_{\text{mic}} = 1.5\,(0.154 + 0.1265\,n_C)\text{ nm}\]</td>
+          <td>G1.4: ACTIVE_EXACT only when contiguous n_CF2 &gt;= 3 AND c_f &gt; 0.1 CMC; else INACTIVE (f_mono = 1).</td>
+        </tr>
+        <tr data-stage="Stage 2" data-kind="LAW">
+          <td><strong>EQ-2.1</strong><br><span class="muted">Stage 2</span></td>
+          <td><strong>Davies Activity-Corrected pKa (N20)</strong><br><span class="badge badge-law">EXACT LAW</span><br><code class="code-loc">heatdraft/physics/speciation.py :: davies_pka_correction</code></td>
+          <td class="math-cell">\[\text{p}K_a' = \text{p}K_a + (2z_{\text{acid}} - 1)\cdot 0.509\left(\frac{\sqrt{I_M}}{1+\sqrt{I_M}} - 0.3\,I_M\right)\]</td>
+          <td>G2.1: ACTIVE_EXACT iff I measured and 20 &lt; I &lt;= 500 mM; INACTIVE below 20 mM; FALLBACK to ideal pKa when I unmeasured.</td>
+        </tr>
+        <tr data-stage="Stage 2" data-kind="LAW">
+          <td><strong>EQ-2.2</strong><br><span class="muted">Stage 2</span></td>
+          <td><strong>Multiprotic Henderson–Hasselbalch Speciation &amp; Zwitterion Fraction (Handbook #36, N18–N19)</strong><br><span class="badge badge-law">EXACT LAW</span><br><code class="code-loc">heatdraft/physics/speciation.py :: multiprotic_speciation</code></td>
+          <td class="math-cell">\[\alpha_j = \frac{\prod_{k\le j}10^{\text{pH}-\text{p}K_{a,k}}}{\sum_m \prod_{k\le m}10^{\text{pH}-\text{p}K_{a,k}}}, \quad \bar{z}=\sum_j z_j\alpha_j, \quad z_{\text{rms}}=\sqrt{\sum_j z_j^2\alpha_j}, \quad f_{\text{zw}}=\alpha_{(+,-)}\]</td>
+          <td>G2.2: Diprotic/amphoteric HH when pKa1 &amp; pKa2 known; FALLBACK to monoprotic HH when only pKa1 known. Preserves z_rms &gt; 0 for zwitterions!</td>
+        </tr>
+        <tr data-stage="Stage 2" data-kind="LAW">
+          <td><strong>EQ-2.3</strong><br><span class="muted">Stage 2</span></td>
+          <td><strong>pH-Dependent Distribution Coefficient logD(pH)</strong><br><span class="badge badge-law">EXACT LAW</span><br><code class="code-loc">heatdraft/physics/speciation.py :: log_d_at_ph</code></td>
+          <td class="math-cell">\[\log D(\text{pH}) = \begin{cases}\text{interp}(\log D_{5.5}, \log D_{7.4}) & \text{if both measured}\\ \log K_{ow} + \log_{10}(\alpha_{\text{neut}} + 10^{-3}(1-\alpha_{\text{neut}})) & \text{otherwise}\end{cases}\]</td>
+          <td>Uses measured logD(5.5/7.4) when available; Henderson–Hasselbalch shift otherwise.</td>
+        </tr>
+        <tr data-stage="Stage 2" data-kind="LAW">
+          <td><strong>EQ-2.4</strong><br><span class="muted">Stage 2</span></td>
+          <td><strong>Debye Screening Length from Background Ionic Strength (Handbook #35, N17, ED-6 Fixed)</strong><br><span class="badge badge-law">EXACT LAW</span><br><code class="code-loc">heatdraft/physics/speciation.py :: debye_length_m</code></td>
+          <td class="math-cell">\[\lambda_D = \kappa^{-1} = \sqrt{\frac{\varepsilon_b \varepsilon_0 R T}{2 F^2 I}}\]</td>
+          <td>G2.4: ALWAYS uses background ionic strength I (NEVER trace C_feed!). INACTIVE for neutrals; INTERVAL_BOUNDED over [1, 50] mM if I unmeasured on charged solutes.</td>
+        </tr>
+        <tr data-stage="Stage 3" data-kind="LAW + EMP">
+          <td><strong>EQ-3.1</strong><br><span class="muted">Stage 3</span></td>
+          <td><strong>Effective Pore Geometry, PSD Spread &amp; Compaction (Handbook #117, Closure #1A)</strong><br><span class="badge badge-emp">LAW + EMP → ML</span><br><code class="code-loc">heatdraft/physics/membrane_state.py :: compacted_pore_radius; ml_closures.py</code></td>
+          <td class="math-cell">\[r_{p,\text{eff}} = r_{p,\text{reg}}\exp\!\big(0.45\tanh\Delta_{\text{ML}}^{(1A)}\big), \qquad r_p(\Delta P) = r_{p,\text{eff}}\!\left(1 - \text{clip}\!\left(\frac{\Delta P}{E_{\text{comp}}}, 0, 0.20\right)\right)\]</td>
+          <td>G3.1: Compaction active for ΔP &gt; 2 bar. Closure #1A (r_p_eff, sigma*) is STRICTLY membrane+pressure only (mathematically invariant to solute identity).</td>
+        </tr>
+        <tr data-stage="Stage 3" data-kind="LAW">
+          <td><strong>EQ-3.2</strong><br><span class="muted">Stage 3</span></td>
+          <td><strong>Hagen–Poiseuille Effective Pore Thickness (Handbook #2, N14)</strong><br><span class="badge badge-law">EXACT LAW</span><br><code class="code-loc">heatdraft/physics/membrane_state.py :: hagen_poiseuille_thickness</code></td>
+          <td class="math-cell">\[\frac{\Delta x}{\varepsilon} = \frac{r_p^2}{8\,\mu(T)\,A(T)}\]</td>
+          <td>Couples active-layer transport path length directly to measured/cited pure-water permeability A(T).</td>
+        </tr>
+        <tr data-stage="Stage 3" data-kind="LAW + EMP">
+          <td><strong>EQ-3.3</strong><br><span class="muted">Stage 3</span></td>
+          <td><strong>pH-Dependent Amphoteric + Grahame Membrane Charge &amp; Ca²⁺ Bridging (N10, N11, N31, Closure #2)</strong><br><span class="badge badge-emp">LAW + EMP → ML</span><br><code class="code-loc">heatdraft/physics/membrane_state.py :: grahame_volume_charge, amphoteric_site_charge, effective_membrane_charge</code></td>
+          <td class="math-cell">\[\sigma_s = \sqrt{8\varepsilon_b\varepsilon_0 R T I}\sinh\!\left(\frac{F\zeta}{2RT}\right),\;\; X_d(\text{pH}) = X_{\text{mag}}\,\mathcal{A}(\text{pH};\text{IEP},\text{p}K_{\text{COOH}})\,\left(1 - \frac{K_{\text{Ca}}[\text{Ca}^{2+}]}{1+K_{\text{Ca}}[\text{Ca}^{2+}]}\right)\]</td>
+          <td>G3.3/G3.4: Flips charge sign cleanly across pH = IEP (fixes constant-negative zeta bug!). Bridging active when [Ca2+] &gt; 0.05 mM. Closure #2 tunes (charge_scale, pK_COOH).</td>
+        </tr>
+        <tr data-stage="Stage 3" data-kind="LAW + EMP">
+          <td><strong>EQ-3.4</strong><br><span class="muted">Stage 3</span></td>
+          <td><strong>Bowen–Welfoot Confined Pore Permittivity (N15, Closure #3)</strong><br><span class="badge badge-emp">LAW + EMP → ML</span><br><code class="code-loc">heatdraft/physics/membrane_state.py :: bowen_pore_dielectric</code></td>
+          <td class="math-cell">\[\varepsilon_p = \varepsilon_b - 2(\varepsilon_b - \varepsilon^*)\frac{d}{r_p} + (\varepsilon_b - \varepsilon^*)\left(\frac{d}{r_p}\right)^2, \quad d = 0.28\text{ nm},\; \varepsilon^* \in [6, 60]\]</td>
+          <td>G3.5: ACTIVE_EXACT iff z_rms &gt;= 0.30 and r_p &lt; 1.5 nm; else INACTIVE (bulk eps_b). Closure #3 bounds eps* and alpha_im.</td>
+        </tr>
+        <tr data-stage="Stage 4" data-kind="LAW + EMP">
+          <td><strong>EQ-4.1</strong><br><span class="muted">Stage 4</span></td>
+          <td><strong>Condition-Selected Sherwood Mass Transfer k_mt (Handbook #6, #75, #119, N4, Closure #4)</strong><br><span class="badge badge-emp">LAW + EMP → ML</span><br><code class="code-loc">heatdraft/physics/hydrodynamics.py :: mass_transfer_coefficient; gating/conditions.py :: gate_sherwood_mass_transfer</code></td>
+          <td class="math-cell">\[Sh = \begin{cases}1.85(Re\,Sc\,d_h/L)^{1/3} & \text{flat laminar }(Re<2100)\\ 0.023\,Re^{0.8}Sc^{0.33} & \text{flat turbulent }(Re\ge 2100)\\ 0.065\,Re^{0.875}Sc^{0.25} & \text{spacer/spiral}\\ 0.23\,Re_{\text{rot}}^{0.567}Sc^{0.33} & \text{stirred dead-end}\end{cases}, \qquad k_{mt} = \gamma_k\frac{Sh\,D_\infty}{d_h}\]</td>
+          <td>G4.1: Routes strictly by cell geometry &amp; Re when u/rpm measured (quarantining u &gt; 2 m/s); INTERVAL_BOUNDED over [1.5e-5, 7.5e-5] m/s when unmeasured.</td>
+        </tr>
+        <tr data-stage="Stage 4" data-kind="LAW">
+          <td><strong>EQ-4.2</strong><br><span class="muted">Stage 4</span></td>
+          <td><strong>Van &#x27;t Hoff Background Osmotic Pressure &amp; Coupled Picard Flux Loop (Handbook #19, #26, #92, N1–N2)</strong><br><span class="badge badge-law">EXACT LAW</span><br><code class="code-loc">heatdraft/physics/hydrodynamics.py :: background_osmotic_pressure, coupled_water_flux</code></td>
+          <td class="math-cell">\[\pi_b = \phi_{\text{osm}}(2I)RT\;\;(I>5\text{ mM}), \qquad J_w = A(T)\Big[\Delta P - \sigma_{\text{salt}}\,\pi_b\exp\!\left(\frac{J_w}{k_{mt}}\right)\Big]\]</td>
+          <td>G4.2/G4.3: Uses directly measured flux J_w when available; otherwise solves damped Picard iteration (8 steps, fully differentiable). Osmotic term active iff I &gt; 5 mM measured.</td>
+        </tr>
+        <tr data-stage="Stage 5" data-kind="GATE">
+          <td><strong>EQ-5.1</strong><br><span class="muted">Stage 5</span></td>
+          <td><strong>Condition-Based Regime Router &amp; Parallel Passage Mixing (R0–R7)</strong><br><span class="badge badge-gate">GATE</span><br><code class="code-loc">heatdraft/routing/router.py :: RegimeRouter; gating/conditions.py :: gate_transport_regime</code></td>
+          <td class="math-cell">\[w_k(\mathbf{x}) = \frac{\exp(g_k(\mathbf{x})/T_{\text{route}})}{\sum_j \exp(g_j(\mathbf{x})/T_{\text{route}})}, \qquad P_{\text{int}} = \sum_{k\in\{R1,R2,R3,R5,R6,R7\}} w_k P_{\text{int},k}\]</td>
+          <td>Physical threshold centres fixed (|z|=0.1, xi=0.1, lam=1.05/1.2, f_zw=0.5, PFAS). Mixes PASSAGES (flux conservation), never rejections. R0 abstains immediately.</td>
+        </tr>
+        <tr data-stage="Stage 6A" data-kind="LAW + EMP">
+          <td><strong>EQ-6A</strong><br><span class="muted">Stage 6A</span></td>
+          <td><strong>Dense RO Solution–Diffusion with Abraham LSER K_m &amp; Free-Volume D_m (Handbook #7, N22–N24, Closure #5)</strong><br><span class="badge badge-emp">LAW + EMP → ML</span><br><code class="code-loc">heatdraft/physics/transport.py :: solution_diffusion_intrinsic_passage; closures/ml_closures.py</code></td>
+          <td class="math-cell">\[\log_{10}K_m = c + eE + sS + aA + bB + vV + \Delta_{\text{ML}}^{(5A)}, \quad D_m = D_\infty D_0 e^{-\beta V_b^{2/3}+\Delta_{\text{ML}}^{(5B)}}, \quad B=\frac{D_m K_m}{\delta_m}, \quad P_{\text{int},R1}=\frac{B}{J_w+B}\]</td>
+          <td>G6.1: Active for dense RO neutral solutes (|z|&lt;0.1, lam&lt;1.05). Uses Abraham E–V when present, fallback to logD otherwise.</td>
+        </tr>
+        <tr data-stage="Stage 6B" data-kind="LAW">
+          <td><strong>EQ-6B.1</strong><br><span class="muted">Stage 6B</span></td>
+          <td><strong>Ferry Steric Partition &amp; Dechadilok–Deen (2006) Hindrance Factors (N5–N6)</strong><br><span class="badge badge-law">EXACT LAW</span><br><code class="code-loc">heatdraft/physics/transport.py :: ferry_partition, dechadilok_deen</code></td>
+          <td class="math-cell">\[\Phi_s = (1-\lambda)^2, \quad K_d = \frac{1+\frac{9}{8}\lambda\ln\lambda + \sum_{k=1}^7 c_k\lambda^k}{\Phi_s}, \quad K_c = \frac{1+3.867\lambda-1.907\lambda^2-0.834\lambda^3}{1+1.867\lambda-0.741\lambda^2}, \quad \sigma = 1 - \Phi_{\text{tot}}K_c\]</td>
+          <td>G6.2: Valid for 0 &lt;= lambda &lt; 0.95; verified to &lt;1e-6 against pure-Python next_phase reference equations.</td>
+        </tr>
+        <tr data-stage="Stage 6B" data-kind="LAW">
+          <td><strong>EQ-6B.2</strong><br><span class="muted">Stage 6B</span></td>
+          <td><strong>Log-Normal Pore-Size Distribution Integration (N7) &amp; Corrected Spiegler–Kedem (Handbook #10, ED-1 Fixed)</strong><br><span class="badge badge-law">EXACT LAW</span><br><code class="code-loc">heatdraft/physics/transport.py :: psd_hindered_pore_passage, spiegler_kedem_intrinsic_passage</code></td>
+          <td class="math-cell">\[P_{\text{int}} = \frac{\int_0^\infty P_{\text{pore}}(r)\,r^2 f(r;r_p,\sigma^*)\,dr}{\int_0^\infty r^2 f(r;r_p,\sigma^*)\,dr}, \qquad F = \exp\!\left(-\frac{(1-\sigma)J_w}{P_s}\right), \quad P_{\text{SKK}} = \frac{1-\sigma}{1-\sigma F}\]</td>
+          <td>G6.2: 11-point Gauss–Hermite quadrature over ln(r) with Hagen–Poiseuille r^2 flux weight. Fixes ED-1 exponent error (1-sigma vs sigma).</td>
+        </tr>
+        <tr data-stage="Stage 6C" data-kind="LAW">
+          <td><strong>EQ-6C.1</strong><br><span class="muted">Stage 6C</span></td>
+          <td><strong>Two-Interface Donnan Transport Factor (Handbook #12, #34, N12)</strong><br><span class="badge badge-law">EXACT LAW</span><br><code class="code-loc">heatdraft/physics/transport.py :: donnan_partition, two_interface_donnan_transport_factor</code></td>
+          <td class="math-cell">\[\ln\Phi_D = -\bar{z}\,\operatorname{asinh}\!\left(\frac{X_d}{2I}\right), \qquad \Phi_{D,\text{eff}} = \begin{cases}\exp(\ln\Phi_D) & \bar{z}X_d > 0\text{ (co-ion exclusion)}\\ 1 + 0.6\tanh(\tfrac{1}{2}\ln\Phi_D) & \bar{z}X_d < 0\text{ (two-interface counter-ion)}\end{cases}\]</td>
+          <td>G6.3: Active iff |z_bar| &gt;= 0.10, f_zw &lt;= 0.5, and xi &gt; 0.10. Accounts for permeate-side Donnan barrier preventing 20x cation flux blowup.</td>
+        </tr>
+        <tr data-stage="Stage 6C" data-kind="LAW">
+          <td><strong>EQ-6C.2</strong><br><span class="muted">Stage 6C</span></td>
+          <td><strong>Born Dielectric Solvation &amp; Yaroshchuk Image-Force Exclusion (N15–N16)</strong><br><span class="badge badge-law">EXACT LAW</span><br><code class="code-loc">heatdraft/physics/transport.py :: born_dielectric_partition, image_force_partition</code></td>
+          <td class="math-cell">\[\Phi_B = \exp\!\left[-\frac{z_{\text{rms}}^2 e^2}{8\pi\varepsilon_0 r_s k_B T}\left(\frac{1}{\varepsilon_p}-\frac{1}{\varepsilon_b}\right)\right], \qquad \Phi_{\text{im}} = \exp\!\left[\frac{z_{\text{rms}}^2 l_B \alpha_{\text{im}}}{2 r_p}\ln\!\left(1 - e^{-r_p/\lambda_D}\right)\right]\]</td>
+          <td>G6.4: Born active iff z_rms &gt;= 0.30 &amp; r_p &lt; 1.5 nm (captures zwitterions!). G6.5: Image force active iff z_rms &gt;= 0.30 &amp; measured I &lt; 10 mM.</td>
+        </tr>
+        <tr data-stage="Stage 6C" data-kind="LAW">
+          <td><strong>EQ-6C.3</strong><br><span class="muted">Stage 6C</span></td>
+          <td><strong>Trace-Limit Hindered Extended Nernst–Planck / DSPM-DE (Handbook #4, N13)</strong><br><span class="badge badge-law">EXACT LAW</span><br><code class="code-loc">heatdraft/physics/transport.py :: hindered_enp_intrinsic_passage</code></td>
+          <td class="math-cell">\[Pe' = \frac{K_c J_w (\Delta x/\varepsilon)}{K_d D_\infty(T)}, \qquad P_{\text{ENP}} = \frac{K_c \Phi_{\text{tot}}}{1 - (1 - K_c\Phi_{\text{tot}})e^{-Pe'}}, \qquad \Phi_{\text{tot}} = \Phi_s\Phi_{D,\text{eff}}\Phi_B\Phi_{\text{im}}\Phi_{\text{aff}}\]</td>
+          <td>Verified to &lt;1e-6 against next_phase reference and cross-checked against MATLAB 1D bvp4c ENP solver.</td>
+        </tr>
+        <tr data-stage="Stage 6D" data-kind="LAW + EMP">
+          <td><strong>EQ-6D</strong><br><span class="muted">Stage 6D</span></td>
+          <td><strong>Parallel Membrane Defect-Floor Leakage (Closure #5C)</strong><br><span class="badge badge-emp">LAW + EMP → ML</span><br><code class="code-loc">heatdraft/engine.py :: HeatDraftEngine.forward; closures/ml_closures.py</code></td>
+          <td class="math-cell">\[P_{\text{int,eff}} = p_{\text{def}} + (1 - p_{\text{def}})\,P_{\text{int}}, \qquad p_{\text{def}} \in [10^{-4},\; 0.08], \qquad R_{\text{int}} = 1 - P_{\text{int,eff}}\]</td>
+          <td>Membrane-only parallel pinhole leakage preventing unphysical 100.00% ceilings on real commercial modules.</td>
+        </tr>
+        <tr data-stage="Stage 7" data-kind="LAW">
+          <td><strong>EQ-7</strong><br><span class="muted">Stage 7</span></td>
+          <td><strong>Film-Theory Concentration Polarization: Real to Observed Rejection (Handbook #19, #48, N3, ED-2 Fixed)</strong><br><span class="badge badge-law">EXACT LAW</span><br><code class="code-loc">heatdraft/physics/transport.py :: film_theory_observed_rejection</code></td>
+          <td class="math-cell">\[R_{\text{obs,ss}} = \frac{R_{\text{int}}\exp(-J_w / k_{mt})}{1 - R_{\text{int}}\big(1 - \exp(-J_w / k_{mt})\big)}\]</td>
+          <td>G7.1: Active when J_w/k_mt &gt; 0.02 (higher CP strictly lowers observed rejection R_obs &lt; R_int). Fixes ED-2 (absent in legacy &amp; V3).</td>
+        </tr>
+        <tr data-stage="Stage 8" data-kind="LAW + EMP">
+          <td><strong>EQ-8</strong><br><span class="muted">Stage 8</span></td>
+          <td><strong>Transient Hydrophobic Langmuir Sorption &amp; Breakthrough (Handbook #76, N26–N28, Closure #6)</strong><br><span class="badge badge-emp">LAW + EMP → ML</span><br><code class="code-loc">heatdraft/physics/transport.py :: transient_sorption_apparent_rejection</code></td>
+          <td class="math-cell">\[q_{\text{eq}}=\frac{q_{\max}K_L c_f}{1+K_L c_f}, \quad t_{\text{bt}}=\frac{q_{\text{eq}}(m_{\text{mem}}/A_m)}{J_w c_f}, \quad R_{\text{app}}(t) = 1 - (1 - R_{\text{obs,ss}})\big(1 - e^{-t_{\text{meas}}/t_{\text{bt}}}\big)\]</td>
+          <td>G8.1: Active iff |z_bar| &lt; 0.30, logD(pH) &gt; 2.0, t_meas measured, and tau = t_meas/t_bt &lt; 5; else INACTIVE (steady state).</td>
+        </tr></tbody>
+      </table>
+    </section>
+    <section class="card" id="closures">
+      <h2>2. The 6 Named Bounded PyTorch Empirical Closures (<code>NO_ADDITIVE_RESIDUAL = True</code>)</h2>
+      <p>Machine learning never adds a black-box term to predicted rejection. Every learned parameter is centered at its literature prior (zero-init linear skip + <code>std=0.01</code> SiLU residual, <code>hidden_dim=16</code>, <code>dropout=0.15</code>) and strictly bounded by <code>tanh</code>. Membrane closures (#1A and #5C) are mathematically invariant to solute identity (verified by unit tests).</p>
+      <table>
+        <thead>
+          <tr><th>Closure</th><th>Physical Parameter</th><th>Invariance Constraint</th><th>Allowed Feature Inputs</th><th>Hard Physical Bounds</th><th>Feeds Equations</th></tr>
+        </thead>
+        <tbody><tr>
+          <td><strong>#1A</strong></td>
+          <td><strong>Membrane Pore Geometry (r_p, σ*)</strong></td>
+          <td><span class="badge badge-pass">STRICTLY membrane + ΔP only (zero solute inputs)</span></td>
+          <td>membrane class, log(MWCO), log(A_25), contact angle, log(ΔP)</td>
+          <td><code>r_p_scale ∈ exp(±0.45) [0.64×, 1.57×]; σ* ∈ [0.10, 0.45]</code></td>
+          <td>EQ-3.1, EQ-3.2, EQ-6B.1, EQ-6B.2</td>
+        </tr><tr>
+          <td><strong>#1B</strong></td>
+          <td><strong>Solute Hydration Entry Radius (r_eff)</strong></td>
+          <td><span class="badge badge-pass">Solute + T only (zero membrane inputs)</span></td>
+          <td>log(MW), log(r_s), TPSA, HBD, HBA, |z̄|, z_rms, logD(pH), asphericity</td>
+          <td><code>r_eff_scale ∈ exp(±0.55) [0.58×, 1.73×]</code></td>
+          <td>EQ-1.4, EQ-6B.1</td>
+        </tr><tr>
+          <td><strong>#2</strong></td>
+          <td><strong>Membrane Amphoteric Charge (X_d scale, pK_COOH)</strong></td>
+          <td><span class="badge badge-pass">Membrane + chemistry (pH, IEP, I, ζ)</span></td>
+          <td>membrane class, pH − IEP, ζ, log(I), contact angle, Ca²⁺</td>
+          <td><code>charge_scale ∈ exp(±0.80); pK_COOH ∈ [3.2, 5.2]</code></td>
+          <td>EQ-3.3, EQ-6C.1</td>
+        </tr><tr>
+          <td><strong>#3</strong></td>
+          <td><strong>Confined Pore Dielectric &amp; Image Force (ε*, α_im)</strong></td>
+          <td><span class="badge badge-pass">Membrane + pore scale + solute charge</span></td>
+          <td>membrane class, r_p, contact angle, z_rms, log(I)</td>
+          <td><code>ε* ∈ [6, 60]; α_im ∈ [0.05, 1.50]</code></td>
+          <td>EQ-3.4, EQ-6C.2</td>
+        </tr><tr>
+          <td><strong>#4</strong></td>
+          <td><strong>Sherwood Mass Transfer Correction (γ_k)</strong></td>
+          <td><span class="badge badge-pass">Hydrodynamics + diffusivity (u, d_h, Re, Sc)</span></td>
+          <td>log(Re), log(Sc), log(J_w), cell geometry, membrane class</td>
+          <td><code>γ_k ∈ exp(±0.60) [0.55×, 1.82×]</code></td>
+          <td>EQ-4.1, EQ-4.2, EQ-7</td>
+        </tr><tr>
+          <td><strong>#5A / #5B</strong></td>
+          <td><strong>LSER Partitioning (K_m, Φ_aff) &amp; Free-Volume Diffusivity (D_m)</strong></td>
+          <td><span class="badge badge-pass">Solute + membrane polymer affinity</span></td>
+          <td>Abraham E/S/A/B/V (with availability flag), logD(pH), TPSA, HBD, HBA, V_b, contact angle, membrane class</td>
+          <td><code>Δlog10(K_m) ∈ ±1.20; Δln(D_m) ∈ ±1.40; Φ_aff ∈ exp(±1.20)</code></td>
+          <td>EQ-6A, EQ-6B.1, EQ-6C.3</td>
+        </tr><tr>
+          <td><strong>#5C</strong></td>
+          <td><strong>Membrane Parallel Defect Floor (p_def)</strong></td>
+          <td><span class="badge badge-pass">STRICTLY membrane + ΔP only (zero solute inputs)</span></td>
+          <td>membrane class, log(MWCO), log(A_25), contact angle, log(ΔP)</td>
+          <td><code>p_def ∈ [10⁻⁴, 0.08]</code></td>
+          <td>EQ-6D</td>
+        </tr><tr>
+          <td><strong>#6</strong></td>
+          <td><strong>Hydrophobic Langmuir Sorption (K_L, q_max)</strong></td>
+          <td><span class="badge badge-pass">Hydrophobic neutral solute + polymer contact angle</span></td>
+          <td>logD(pH), TPSA, contact angle, membrane class</td>
+          <td><code>K_L scale ∈ exp(±1.0); q_max scale ∈ exp(±1.0)</code></td>
+          <td>EQ-8</td>
+        </tr></tbody>
+      </table>
+    </section>
+    <section class="card" id="regimes">
+      <h2>3. Condition-Based Transport Regime Router (R0–R7)</h2>
+      <p>Physical regime boundaries are fixed by first principles; the router blends <strong>intrinsic passages</strong> (preserving flux conservation) across smooth boundary zones and immediately abstains on R0.</p>
+      <table>
+        <thead>
+          <tr><th>Regime</th><th>Transport Mechanism</th><th>Activation Condition</th><th>Physics Path Executed</th></tr>
+        </thead>
+        <tbody><tr>
+          <td><strong>R0</strong></td>
+          <td><strong>ABSTAIN (Out-of-Domain / Invalid)</strong></td>
+          <td>Invalid SMILES, |MW_smi−MW_rep| &gt; max(20, 0.1 MW), pH ∉ [0,14], T ∉ [273,373] K, or missing driving force</td>
+          <td>Refuses prediction cleanly; never extrapolates garbage</td>
+        </tr><tr>
+          <td><strong>R1</strong></td>
+          <td><strong>Dense RO Solution–Diffusion</strong></td>
+          <td>Dense RO (MWCO &lt; 150 Da), neutral (|z̄| &lt; 0.10), λ &lt; 1.05</td>
+          <td>EQ-6A: LSER K_m + Free-Volume D_m → B/(J_w + B)</td>
+        </tr><tr>
+          <td><strong>R2</strong></td>
+          <td><strong>NF Hindered Neutral Pore Flow</strong></td>
+          <td>NF/UF (MWCO ≥ 150 Da), neutral (|z̄| &lt; 0.10) or screened (ξ ≤ 0.10), λ &lt; 1.20</td>
+          <td>EQ-6B: Ferry Φ_s + Dechadilok–Deen (K_c, K_d) + 11-pt PSD + SKK</td>
+        </tr><tr>
+          <td><strong>R3</strong></td>
+          <td><strong>Charged DSPM-DE / Hindered ENP</strong></td>
+          <td>Charged (|z̄| ≥ 0.10), non-zwitterion, electrostatic coupling ξ &gt; 0.10, λ &lt; 1.20</td>
+          <td>EQ-6C: Steric + Two-Interface Donnan + Born + Image + Hindered ENP + PSD</td>
+        </tr><tr>
+          <td><strong>R5</strong></td>
+          <td><strong>Zwitterion Steric + Born Exclusion</strong></td>
+          <td>Zwitterion fraction f_zw &gt; 0.50 (|z̄| ≈ 0 but z_rms &gt; 0)</td>
+          <td>EQ-6B + EQ-6C.2: Steric hindrance + Born dielectric exclusion (z_rms²), no Donnan</td>
+        </tr><tr>
+          <td><strong>R6</strong></td>
+          <td><strong>PFAS Coupled Transport + Micellisation</strong></td>
+          <td>Perfluorinated chain n_CF2 ≥ 3</td>
+          <td>EQ-1.6 + EQ-6C: Micellisation (c_f &gt; 0.1 CMC) + Ca²⁺ bridging + ENP + PSD</td>
+        </tr><tr>
+          <td><strong>R7</strong></td>
+          <td><strong>Steric Upper-Bound Size Exclusion</strong></td>
+          <td>Large solute exceeding pore cutoff (λ ≥ 1.05 RO or λ ≥ 1.20 NF)</td>
+          <td>PSD upper tail + membrane defect floor (EQ-6D)</td>
+        </tr></tbody>
+      </table>
+    </section>
+    <section class="card" id="gates">
+      <h2>4. Theoretical Gate-First Execution Matrix (4,441 Audited Rows)</h2>
+      <p>Every input carries an explicit <code>MeasurementStatus</code>. When a gate fires on an unmeasured parameter, HeatDraft v2 propagates the admissible physical box corners instead of guessing a single default value.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Gate / Equation Family</th>
+            <th>Unified TrOCs (2,231 rows: ES&amp;T 2024 + 9 extra Nature refs)</th>
+            <th>Tomsovic PFAS (2,210 rows)</th>
+            <th>ES&amp;T 2023 Ions (1,585 rows)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>G1.1</strong> Temperature Hub (μ, D, A)</td><td><strong>2,112 ACTIVE_EXACT</strong> · 71 INTERVAL</td><td><strong>1,737 ACTIVE_EXACT</strong> · 430 INTERVAL</td><td>Measured</td></tr>
+          <tr><td><strong>G2.2</strong> Diprotic / Zwitterion HH</td><td><strong>326 ACTIVE_EXACT</strong> (73 zwitterions)</td><td>Monoprotic FALLBACK</td><td>Exact ion valence</td></tr>
+          <tr><td><strong>G2.4 / G6.3</strong> Debye &amp; Two-Interface Donnan</td><td>1,248 INTERVAL (<em>I</em> unrecorded)</td><td><strong>2,090 ACTIVE_EXACT</strong></td><td><strong>1,585 ACTIVE_EXACT</strong></td></tr>
+          <tr><td><strong>G3.3</strong> Amphoteric pH-Dependent <em>X_d</em></td><td>1,197 INTERVAL</td><td><strong>1,862 ACTIVE_EXACT</strong></td><td><strong>1,585 ACTIVE_EXACT</strong> (cited IEP)</td></tr>
+          <tr><td><strong>G3.4</strong> Divalent Ca²⁺ Charge Bridging</td><td>INACTIVE</td><td><strong>972 ACTIVE_EXACT</strong></td><td>Divalent salts</td></tr>
+          <tr><td><strong>G4.1 / G7.1</strong> Sherwood <em>k_mt</em> &amp; Film CP</td><td><strong>846 ACTIVE_EXACT</strong> (verified <em>u</em> ≤ 2 m/s)</td><td>INTERVAL (<em>u</em> unrecorded)</td><td>INTERVAL</td></tr>
+          <tr><td><strong>G4.2</strong> Background Osmotic Pressure Δπ</td><td>INACTIVE (<em>I</em> unrecorded)</td><td><strong>949 ACTIVE_EXACT</strong></td><td><strong>1,585 ACTIVE_EXACT</strong></td></tr>
+          <tr><td><strong>G4.3</strong> Water Flux <em>J_w</em> (Direct or Picard)</td><td><strong>2,112 ACTIVE_EXACT</strong> (direct flux)</td><td><strong>2,165 ACTIVE_EXACT</strong></td><td>Pressure + cited <em>A</em></td></tr>
+          <tr><td><strong>G6.1</strong> Dense RO Solution–Diffusion</td><td><strong>200 ACTIVE_EXACT</strong></td><td>INACTIVE</td><td>INACTIVE</td></tr>
+          <tr><td><strong>G6.2</strong> Steric Dechadilok–Deen + PSD</td><td><strong>1,945 ACTIVE_EXACT</strong> · 238 R7</td><td><strong>2,005 ACTIVE_EXACT</strong> · 162 R7</td><td>Hydrated ion radii</td></tr>
+          <tr><td><strong>G6.4 / G6.5</strong> Born &amp; Image Force</td><td><strong>1,248 Born ACTIVE_EXACT</strong></td><td><strong>2,167 Born · 1,354 Image ACTIVE_EXACT</strong></td><td><strong>1,585 Born ACTIVE_EXACT</strong></td></tr>
+          <tr><td><strong>G8.1</strong> Transient Hydrophobic Sorption</td><td><strong>30 ACTIVE_EXACT</strong> (real duration)</td><td>INACTIVE</td><td>INACTIVE</td></tr>
+        </tbody>
+      </table>
+    </section>
+    
+    <footer class="foot">HeatDraft v2 Report Suite · Generated 2026-11-29 directly from verified disk artifacts (<code>runs/*/metrics.json</code>, <code>datasets/open_corpus/CATALOG.md</code>) · Zero Additive Residual (<code>NO_ADDITIVE_RESIDUAL = True</code>)</footer>
+  </main>
+</div>
+<script>
+function filterEq(kind, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#eq-table tbody tr').forEach(tr => {
+    tr.style.display = (kind === 'ALL' || tr.dataset.kind === kind) ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>

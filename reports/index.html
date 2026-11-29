@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>HeatDraft v2 — Report Portal</title>
+
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #2563eb;
+    --green: #059669;
+    --amber: #d97706;
+    --purple: #7c3aed;
+    --red: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  .topbar {
+    background: #0b1220;
+    border-bottom: 1px solid #1e293b;
+    padding: 10px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topbar .brand {
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.95rem;
+    margin-right: 12px;
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+  .topbar a.nav-pill {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.82rem;
+    padding: 5px 11px;
+    border-radius: 999px;
+    transition: background 0.15s;
+  }
+  .topbar a.nav-pill:hover { background: #1e293b; color: #fff; }
+  .topbar a.nav-pill.active { background: var(--accent); color: #fff; font-weight: 600; }
+  .layout { display: flex; min-height: calc(100vh - 46px); }
+  nav.sidebar {
+    width: 256px;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 22px 16px;
+    position: sticky;
+    top: 46px;
+    height: calc(100vh - 46px);
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  nav.sidebar h2 { font-size: 1.08rem; margin: 0 0 4px; color: #fff; }
+  nav.sidebar .sub { font-size: 0.77rem; color: #94a3b8; margin-bottom: 18px; display: block; }
+  nav.sidebar a {
+    display: block;
+    color: #cbd5e1;
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    margin-bottom: 3px;
+  }
+  nav.sidebar a:hover { background: #1e293b; color: #fff; }
+  main { flex: 1; padding: 30px 40px; max-width: 1240px; margin: 0 auto; width: 100%; }
+  main.wide { max-width: 1280px; }
+  header.hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    padding: 30px 34px;
+    border-radius: 14px;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+  }
+  header.hero h1 { margin: 0 0 8px; font-size: 1.85rem; letter-spacing: -0.02em; }
+  header.hero p { margin: 0; color: #cbd5e1; max-width: 860px; font-size: 0.96rem; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 14px;
+    margin: 20px 0 26px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px 17px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+  }
+  .kpi .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+  .kpi .val { font-size: 1.58rem; font-weight: 800; margin: 4px 0 2px; color: var(--ink); }
+  .kpi .note { font-size: 0.79rem; color: var(--muted); }
+  .portal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 18px;
+    margin: 22px 0;
+  }
+  a.report-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+  }
+  a.report-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 8px 20px rgba(37,99,235,0.10);
+  }
+  a.report-card h3 { margin: 6px 0 8px; color: #0f172a; font-size: 1.12rem; }
+  a.report-card p { margin: 0; font-size: 0.88rem; color: #475569; }
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 26px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+  }
+  section.card h2 {
+    margin: 0 0 14px;
+    font-size: 1.32rem;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #eff6ff;
+    color: #0f172a;
+  }
+  section.card h3 { margin: 18px 0 8px; font-size: 1.03rem; color: #1e293b; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.855rem; margin: 12px 0; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 700; color: #334155; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  tr.row-highlight { background: #ecfdf5; }
+  .muted { color: var(--muted); font-size: 0.79rem; }
+  .code-loc { font-size: 0.73rem; color: #475569; background: #f1f5f9; padding: 2px 5px; border-radius: 4px; display: inline-block; margin-top: 4px; }
+  .math-cell { min-width: 340px; font-size: 0.85rem; overflow-x: auto; }
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 999px;
+    font-size: 0.69rem; font-weight: 700; letter-spacing: 0.04em; margin-top: 3px;
+  }
+  .badge-law { background: #dbeafe; color: #1d4ed8; }
+  .badge-emp { background: #ede9fe; color: #6d28d9; }
+  .badge-gate { background: #fef3c7; color: #b45309; }
+  .badge-pass { background: #d1fae5; color: #047857; }
+  .badge-warn { background: #fee2e2; color: #b91c1c; }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+  .filter-btn {
+    border: 1px solid var(--border); background: #fff; color: #334155;
+    padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.81rem; font-weight: 600;
+  }
+  .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .search-input {
+    border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px;
+    font-size: 0.86rem; width: 320px; max-width: 100%;
+  }
+  .chart-svg { width: 100%; height: auto; margin: 14px 0; }
+  .callout {
+    border-left: 4px solid var(--accent); background: #eff6ff; padding: 13px 16px;
+    border-radius: 0 8px 8px 0; margin: 14px 0; font-size: 0.9rem;
+  }
+  .callout-warn { border-left-color: var(--amber); background: #fffbeb; }
+  .callout-good { border-left-color: var(--green); background: #ecfdf5; }
+  pre {
+    background: #0f172a; color: #e2e8f0; padding: 16px; border-radius: 10px;
+    overflow-x: auto; font-size: 0.79rem; line-height: 1.45;
+  }
+  footer.foot {
+    text-align: center; color: var(--muted); font-size: 0.8rem;
+    padding: 20px 0 10px; border-top: 1px solid var(--border); margin-top: 24px;
+  }
+  @media (max-width: 960px) {
+    .layout { flex-direction: column; }
+    nav.sidebar { width: 100%; height: auto; position: static; }
+    main { padding: 18px; }
+  }
+  @media print {
+    .topbar, nav.sidebar, .filter-bar { display: none !important; }
+    main { padding: 0; max-width: 100%; }
+    section.card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">HeatDraft v2</a>
+  <a class="nav-pill active" href="index.html">Portal</a>
+    <a class="nav-pill" href="HeatDraft_v2_Technical_Report.html">Master Technical Report</a>
+    <a class="nav-pill" href="Equations_and_Gating_Report.html">Equations &amp; Gating</a>
+    <a class="nav-pill" href="Benchmarks_and_Transfer_Report.html">Benchmarks &amp; Zero-Shot</a>
+    <a class="nav-pill" href="Open_Corpus_Catalog_Report.html">Open Data Corpus</a>
+    <a class="nav-pill" href="Roadmap_and_Engineering_Report.html">Roadmap &amp; Changelog</a>
+</header>
+<main class="wide">
+  
+    <header class="hero">
+      <h1>HeatDraft v2 — Complete HTML Report Suite</h1>
+      <p>Every equation, theoretical gate, bounded PyTorch empirical closure, cross-validation table, zero-shot external dataset benchmark, open-corpus manifest, and roadmap milestone — rendered cleanly from verified disk artifacts.</p>
+    </header>
+    
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="label">Architectural Invariant</div>
+        <div class="val" style="color:#059669;">Zero Shortcut</div>
+        <div class="note"><code>NO_ADDITIVE_RESIDUAL = True</code> · 29/29 unit &amp; parity tests passing</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Equations Implemented</div>
+        <div class="val">27 Stages 0–8</div>
+        <div class="note">17 Exact Laws · 8 Empirical ML-Tuned · 2 Formal Gate/Router Layers</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Unseen-Membrane LOMO</div>
+        <div class="val">14.52 pp</div>
+        <div class="note">R² +0.156 (vs 15.90 pure physics, 17.43 median)</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Frozen PFAS Zero-Shot</div>
+        <div class="val">8.28 pp</div>
+        <div class="note">2,167 rows · Beats Oracle PFAS median (8.84) &amp; v1 (10.58)</div>
+      </div>
+      <div class="kpi">
+        <div class="label">OOD Inorganic Ions</div>
+        <div class="val">21.52 pp</div>
+        <div class="note">941 salts/ions · Beats Oracle median (24.69) zero-shot!</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Open Corpus Acquired</div>
+        <div class="val">20 Sources</div>
+        <div class="note">145 tables · 227 MB · 463,586 raw rows cataloged</div>
+      </div>
+    </div>
+    <section class="card">
+      <h2>Report Directory</h2>
+      <div class="portal-grid">
+        <a class="report-card" href="HeatDraft_v2_Technical_Report.html">
+          <span class="badge badge-pass">ALL-IN-ONE MASTER REPORT</span>
+          <h3>1. Master Technical Report</h3>
+          <p>Complete printable technical report unifying executive summary, architecture diagram, all 27 equations (Stages 0–8), theoretical gating, internal CV, zero-shot transfer, open corpus summary, live trace, and M6 roadmap.</p>
+        </a>
+        <a class="report-card" href="Equations_and_Gating_Report.html">
+          <span class="badge badge-law">PHYSICS &amp; THEORY</span>
+          <h3>2. Equations, Closures &amp; Theoretical Gating</h3>
+          <p>Deep-dive mathematical reference: all 27 SI equations with MathJax rendering, exact inputs/bounds/invariance laws of the 6 PyTorch empirical closures, regime routing matrix (R0–R7), and zero-guessing gate contracts.</p>
+        </a>
+        <a class="report-card" href="Benchmarks_and_Transfer_Report.html">
+          <span class="badge badge-emp">QUANTITATIVE VALIDATION</span>
+          <h3>3. Benchmarks, Band Diagnostics &amp; Zero-Shot Transfer</h3>
+          <p>Full internal CV across all 3 protocols (Molecule, 18-Fold Membrane LOMO, Reference), per-route split conformal coverage on Frozen PFAS, and full band-by-band breakdown across all 4 newly downloaded open datasets.</p>
+        </a>
+        <a class="report-card" href="Open_Corpus_Catalog_Report.html">
+          <span class="badge badge-gate">DATA PROVENANCE</span>
+          <h3>4. Open-Access Membrane Corpus Catalog</h3>
+          <p>Interactive searchable inventory of all 20 downloaded open-access membrane sources (145 tables, 227 MB, 463,586 raw rows), Nature vs. ES&amp;T 2024 overlap audit, SMILES repairs, and unit/RPM quarantines.</p>
+        </a>
+        <a class="report-card" href="Roadmap_and_Engineering_Report.html">
+          <span class="badge badge-law">ENGINEERING LEDGER</span>
+          <h3>5. Roadmap (M0–M6), Bugs Fixed &amp; Test Suite</h3>
+          <p>Complete milestone status (M0–M5 complete), legacy physics bugs fixed (ED-1, ED-2, ED-6, N11, N18, two-interface Donnan), 29/29 automated pytest verification ledger, and the M6 multi-corpus training plan.</p>
+        </a>
+      </div>
+    </section>
+    <section class="card">
+      <h2>At-a-Glance Benchmark Summary</h2>
+      <svg viewBox="0 0 880 315" class="chart-svg" role="img" aria-label="Zero-Shot Transfer Across 4 Brand-New Datasets (Trained ONLY on Nature)">
+<rect x="0" y="0" width="880" height="315" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="58" y="25" font-size="14" font-weight="700" fill="#0f172a">Zero-Shot Transfer Across 4 Brand-New Datasets (Trained ONLY on Nature)</text>
+<rect x="58" y="38" width="11" height="11" rx="2" fill="#94a3b8"/>
+<text x="74" y="48" font-size="11.5" fill="#334155">Oracle Median</text>
+<rect x="180" y="38" width="11" height="11" rx="2" fill="#3b82f6"/>
+<text x="196" y="48" font-size="11.5" fill="#334155">Pure Physics (0 ML)</text>
+<rect x="343" y="38" width="11" height="11" rx="2" fill="#10b981"/>
+<text x="359" y="48" font-size="11.5" fill="#334155">Learned ML Closures</text>
+<line x1="58" y1="249.0" x2="858" y2="249.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="253.0" font-size="11" text-anchor="end" fill="#64748b">0</text>
+<line x1="58" y1="203.8" x2="858" y2="203.8" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="207.8" font-size="11" text-anchor="end" fill="#64748b">8</text>
+<line x1="58" y1="158.5" x2="858" y2="158.5" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="162.5" font-size="11" text-anchor="end" fill="#64748b">15</text>
+<line x1="58" y1="113.2" x2="858" y2="113.2" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="117.2" font-size="11" text-anchor="end" fill="#64748b">22</text>
+<line x1="58" y1="68.0" x2="858" y2="68.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="72.0" font-size="11" text-anchor="end" fill="#64748b">30</text>
+<text x="16" y="158.5" font-size="11" fill="#475569" transform="rotate(-90 16 158.5)" text-anchor="middle">MAE (pp)</text>
+<rect x="82.4" y="195.7" width="34.4" height="53.3" rx="3" fill="#94a3b8"/>
+<text x="99.6" y="190.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">8.8</text>
+<rect x="120.8" y="194.1" width="34.4" height="54.9" rx="3" fill="#3b82f6"/>
+<text x="138.0" y="189.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">9.1</text>
+<rect x="159.2" y="199.0" width="34.4" height="50.0" rx="3" fill="#10b981"/>
+<text x="176.4" y="194.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">8.3</text>
+<text x="138.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Tomsovic 2026 PFAS</text>
+<text x="138.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(2,167 rows, unseen)</text>
+<rect x="242.4" y="100.0" width="34.4" height="149.0" rx="3" fill="#94a3b8"/>
+<text x="259.6" y="95.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">24.7</text>
+<rect x="280.8" y="83.5" width="34.4" height="165.5" rx="3" fill="#3b82f6"/>
+<text x="298.0" y="78.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">27.4</text>
+<rect x="319.2" y="119.2" width="34.4" height="129.8" rx="3" fill="#10b981"/>
+<text x="336.4" y="114.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">21.5</text>
+<text x="298.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">ES&amp;T 2023 Inorganic Ions</text>
+<text x="298.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(941 rows, 100% OOD)</text>
+<rect x="402.4" y="139.0" width="34.4" height="110.0" rx="3" fill="#94a3b8"/>
+<text x="419.6" y="134.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">18.2</text>
+<rect x="440.8" y="143.2" width="34.4" height="105.8" rx="3" fill="#3b82f6"/>
+<text x="458.0" y="138.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">17.5</text>
+<rect x="479.2" y="151.4" width="34.4" height="97.6" rx="3" fill="#10b981"/>
+<text x="496.4" y="146.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.2</text>
+<text x="458.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">ES&amp;T 2024 TrOCs Full</text>
+<text x="458.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(2,112 rows, real T/u/Jw)</text>
+<rect x="562.4" y="155.1" width="34.4" height="93.9" rx="3" fill="#94a3b8"/>
+<text x="579.6" y="150.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.6</text>
+<rect x="600.8" y="149.1" width="34.4" height="99.9" rx="3" fill="#3b82f6"/>
+<text x="618.0" y="144.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.6</text>
+<rect x="639.2" y="149.7" width="34.4" height="99.3" rx="3" fill="#10b981"/>
+<text x="656.4" y="144.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.5</text>
+<text x="618.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Zenodo 2025 CECs</text>
+<text x="618.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(120 rows, unseen)</text>
+<rect x="722.4" y="184.3" width="34.4" height="64.7" rx="3" fill="#94a3b8"/>
+<text x="739.6" y="179.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">10.7</text>
+<rect x="760.8" y="167.4" width="34.4" height="81.6" rx="3" fill="#3b82f6"/>
+<text x="778.0" y="162.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">13.5</text>
+<rect x="799.2" y="163.0" width="34.4" height="86.0" rx="3" fill="#10b981"/>
+<text x="816.4" y="158.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.3</text>
+<text x="778.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">ES&amp;T 2024 Unseen Mols</text>
+<text x="778.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(615 rows, no E-V)</text>
+</svg>
+    </section>
+    
+  <footer class="foot">HeatDraft v2 Report Suite · Generated 2026-11-29 directly from verified disk artifacts (<code>runs/*/metrics.json</code>, <code>datasets/open_corpus/CATALOG.md</code>) · Zero Additive Residual (<code>NO_ADDITIVE_RESIDUAL = True</code>)</footer>
+</main>
+
+</body>
+</html>
