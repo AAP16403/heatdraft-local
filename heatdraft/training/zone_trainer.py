@@ -74,6 +74,24 @@ def compute_zone_balanced_weights(zone_ids: np.ndarray, alpha: float = 0.45) -> 
     return np.clip(w, 0.35, 3.5).astype(np.float32)
 
 
+def compute_5band_weights(y_frac: np.ndarray, gamma: float = 0.55) -> np.ndarray:
+    """Strictly training-fold-only inverse-frequency weights across all 5 equal 20% removal bands.
+
+    Prevents the 65-83% majority in 80-100% from drowning out 0-20%, 20-40%, and 40-60%.
+    Never touched at validation/test time (standard cost-sensitive imbalanced regression).
+    """
+    if gamma <= 0.0:
+        return np.ones(len(y_frac), dtype=np.float32)
+    bins = np.clip((y_frac * 5.0).astype(int), 0, 4)
+    counts = np.bincount(bins, minlength=5).astype(np.float64)
+    w = np.ones(len(y_frac), dtype=np.float64)
+    for b in range(5):
+        if counts[b] > 0:
+            w[bins == b] = counts[b] ** (-gamma)
+    w = w / np.mean(w)
+    return np.clip(w, 0.25, 5.5).astype(np.float32)
+
+
 def _slice_batch(batch: dict[str, Tensor], idx: Tensor) -> dict[str, Tensor]:
     return {k: v[idx] for k, v in batch.items()}
 
@@ -94,6 +112,7 @@ def train_zone_specialized_engine(
     abraham_dropout_p: float = 0.50,
     use_gate_weights: bool = True,
     use_zone_balance: bool = True,
+    band_balance_gamma: float = 0.0,
     val_early_stop: bool = False,
     val_group_col: str = "reference",
     mse_blend: float = 0.30,
@@ -152,8 +171,16 @@ def train_zone_specialized_engine(
 
     w_gate = compute_gate_confidence_weights(df_fit) if use_gate_weights else np.ones(len(df_fit), dtype=np.float32)
     w_zone = compute_zone_balanced_weights(zone_ids_np) if use_zone_balance else np.ones(len(df_fit), dtype=np.float32)
-    w_joint = torch.tensor((w_gate * w_zone) / float(np.mean(w_gate * w_zone)), device=device, dtype=torch.float32)
-    w_gate_t = torch.tensor(w_gate, device=device, dtype=torch.float32)
+    w_band = compute_5band_weights(y_true.cpu().numpy(), gamma=band_balance_gamma)
+    w_raw = w_gate * w_zone * w_band
+    w_joint = torch.tensor(w_raw / float(np.mean(w_raw)), device=device, dtype=torch.float32)
+    w_gate_band = w_gate * w_band
+    w_gate_t = torch.tensor(w_gate_band / float(np.mean(w_gate_band)), device=device, dtype=torch.float32)
+    w_val_t = (
+        torch.tensor(compute_5band_weights(val_batch["rejection_frac"].cpu().numpy(), gamma=band_balance_gamma * 0.6), device=device, dtype=torch.float32)
+        if (use_es and val_batch is not None)
+        else None
+    )
 
     # ---------------------------------------------------------------- Phase 1: Joint Warm-Start
     total_joint_epochs = epochs_p1 if staged else (epochs_p1 + epochs_p2)
@@ -177,7 +204,7 @@ def train_zone_specialized_engine(
             engine.eval()
             with torch.no_grad():
                 vo = engine(val_batch)
-                vloss = float(F.smooth_l1_loss(vo.rejection_frac, val_batch["rejection_frac"], beta=0.06).item())
+                vloss = float(_composite_loss(vo.rejection_frac, val_batch["rejection_frac"], w_val_t, mse_blend=mse_blend).item())
             if vloss < best_p1_val:
                 best_p1_val = vloss
                 best_p1_state = copy.deepcopy(closures.state_dict())
@@ -287,7 +314,7 @@ def train_zone_specialized_engine(
             engine.eval()
             with torch.no_grad():
                 vo = engine(val_batch)
-                vloss = float(F.smooth_l1_loss(vo.rejection_frac, val_batch["rejection_frac"], beta=0.06).item())
+                vloss = float(_composite_loss(vo.rejection_frac, val_batch["rejection_frac"], w_val_t, mse_blend=mse_blend).item())
             if vloss < best_p3_val:
                 best_p3_val = vloss
                 best_p3_state = copy.deepcopy(closures.state_dict())

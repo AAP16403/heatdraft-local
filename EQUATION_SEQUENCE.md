@@ -129,7 +129,7 @@ Compute dimensionless routing variables: $\lambda = r_{\text{eff}}/r_p$, $\xi = 
 - **`[LAW]` Solute permeability & intrinsic passage:**
   $$B = \frac{D_m K_m}{\delta_m}, \qquad P_{\text{int},R1} = \frac{B}{J_w + B}, \qquad R_{\text{int},R1} = \frac{J_w}{J_w + B}$$
 
-### 6B. Steric & Hindered Pore Transport (`R2`, base of `R3/R5/R6`) *(Handbook #9–#11, N5–N7)*
+### 6B. Steric, Hindered Pore & Dual-Pathway NF Neutral Transport (`R2`, base of `R3/R5/R6`) *(Handbook #9–#11, N5–N7; extended M6/M8)*
 - **`[LAW]` Ferry steric partition & Dechadilok–Deen hindrance:**
   $$\Phi_s(\lambda) = (1-\lambda)^2\;\;(\lambda < 1)$$
   $$H(\lambda) = 1 + \frac{9}{8}\lambda\ln\lambda - 1.56034\lambda + 0.528155\lambda^2 + 1.91521\lambda^3 - 2.81903\lambda^4 + 0.270788\lambda^5 + 1.10115\lambda^6 - 0.435933\lambda^7$$
@@ -137,18 +137,27 @@ Compute dimensionless routing variables: $\lambda = r_{\text{eff}}/r_p$, $\xi = 
 - **`[LAW]` Log-normal pore-size distribution quadrature (`N7`):**
   Flow-weighted integral over $r \sim \text{LogNormal}(r_p, \sigma^*)$ with Hagen–Poiseuille weight $J_v(r) \propto r^2$.
 - **`[LAW]` Corrected Spiegler–Kedem (`ED-1` fixed):**
-  $$P_s = \frac{\Phi_{\text{tot}} K_d D_\infty(T)}{\Delta x / \varepsilon}, \qquad F = \exp\!\left(-\frac{(1 - \sigma) J_w}{P_s}\right), \qquad R_{\text{int}} = \frac{\sigma(1 - F)}{1 - \sigma F}$$
+  $$P_s = \frac{\Phi_{\text{tot}} K_d D_\infty(T)}{\Delta x / \varepsilon}, \qquad F = \exp\!\left(-\frac{(1 - \sigma) J_w}{P_s}\right), \qquad P_{\text{pore}} = \frac{1 - \sigma}{1 - \sigma F}$$
+- **`[LAW + EMP -> Z2]` Dual-Pathway NF Polyamide Matrix Solution–Diffusion Leakage (M6/M8):**
+  Small neutral/amphiphilic organics permeate NF membranes via both water-filled pores ($P_{\text{pore}}$) and parallel polyamide matrix patches ($P_{\text{mat}} = \frac{B_{\text{NF}}}{J_w + B_{\text{NF}}}$, $B_{\text{NF}} \in [10^{-9.5}, 10^{-2.0}]\text{ m/s}$):
+  $$P_{\text{int},R2} = 1 - (1 - P_{\text{pore}})\big(1 - f_{\text{mat}}\,P_{\text{mat}}\big), \qquad f_{\text{mat}} \in [0, 0.98]$$
 
-### 6C. Electrostatic & Dielectric Pore Transport (`R3`, `R5`, `R6`) *(Handbook #4, #12, #34, N12–N16)*
-- **`[LAW]` Two-interface Donnan transport factor (feed + permeate interfaces):**
-  - Co-ion ($\bar{z} \cdot X_d > 0$): exact feed-mouth exclusion $\Phi_D = \exp\!\left(-|\bar{z}|\operatorname{asinh}\!\left(\frac{|X_d|}{2I}\right)\right) \in (0, 1]$.
-  - Counter-ion ($\bar{z} \cdot X_d < 0$): feed-mouth enrichment is opposed by the permeate-interface Donnan exit barrier and zero-current coupling, damping net passage enhancement to physical electrostatic attraction $\Phi_{D,\text{eff}} = 1 + 0.6\tanh(\tfrac{1}{2}\ln\Phi_D) \in [1, 1.6]$.
-- **`[LAW]` Born dielectric exclusion (using $z_{\text{rms}}$):**
+### 6C. Asymmetric Electrostatic, Partial-Dehydration & Dielectric Pore Transport (`Z3` Co-Ion, `Z4` Counter-Ion, `Z5` Zwitterion, `Z6` PFAS) *(Handbook #4, #12, #34, N12–N16; extended M6–M8)*
+- **`[LAW + EMP -> Z3/Z4]` Two-interface Donnan transport factor (feed + permeate interfaces):**
+  - **Co-ion (`Z3`, $\bar{z} \cdot X_d > 0$):** exact feed-mouth exclusion $\Phi_D = \exp\!\left(-|\bar{z}|\operatorname{asinh}\!\left(\frac{|X_d|}{2I}\right)\right) \in (0, 1]$.
+  - **Counter-ion (`Z4`, $\bar{z} \cdot X_d < 0$):** feed-mouth enrichment is opposed by the permeate-interface Donnan exit barrier and zero-current electroneutrality coupling, parameterized by zone-bounded $\beta_{\text{ci}} \in [0.05, 1.40]$ (`0.60` in pure textbook mode):
+    $$\Phi_{D,\text{eff}} = 1 + \beta_{\text{ci}}\tanh\!\left(\tfrac{1}{2}\ln\Phi_D\right)$$
+  - Smooth physical separation between co-ion (`Z3`) and counter-ion (`Z4`) closures uses $s_{\text{co}} = \sigma(\bar{z}X_d / 2.0)$.
+- **`[EMP -> Z3/Z4]` Ion Partial Dehydration Closure (M7/M8):**
+  Conditioned on Born hydration intensity $h_{\text{ion}} = z_{\text{rms}}^2 / \max(r_s/0.3\text{ nm}, 0.5)$ and bare-to-hydrated ratio $r_{\text{bare}}/r_s$, allowing weakly hydrated monovalent ions ($\text{NO}_3^-, \text{Na}^+, \text{Li}^+$) to contract $r_{\text{eff}}$ down to $0.42\times$ while strongly hydrated divalents ($\text{SO}_4^{2-}, \text{Mg}^{2+}$) retain intact hydration shells.
+- **`[LAW + EMP -> Z3–Z6]` Born dielectric exclusion (using $z_{\text{rms}}$, zone-specific $\varepsilon^* \in [6, 78.0]$):**
   $$\Delta W_B = \frac{z_{\text{rms}}^2 e^2}{8\pi\varepsilon_0 r_s}\left(\frac{1}{\varepsilon_p} - \frac{1}{\varepsilon_b}\right), \qquad \Phi_B = \exp\!\left(-\frac{\Delta W_B}{k_B T}\right)$$
+  Allowing $\varepsilon^* \to 78.0$ in wide loose-NF pores recovers bulk water ($\Phi_B \to 1$) cleanly.
 - **`[LAW]` Image-force exclusion (`N16`, gated on $I < 10\text{ mol/m}^3$):** $\Phi_{\text{im}} = \exp(-\Delta W_{\text{im}} / k_B T)$.
 - **`[LAW]` Combined partition & hindered ENP trace-limit transport (`N13`):**
-  $$\Phi_{\text{tot}} = \Phi_s \cdot \Phi_D \cdot \Phi_B \cdot \Phi_{\text{im}} \cdot \Phi_{\text{aff}}, \qquad Pe' = \frac{K_c J_w (\Delta x/\varepsilon)}{K_d D_\infty(T)}, \qquad R_{\text{int}} = 1 - \frac{K_c\Phi_{\text{tot}}}{1 - (1 - K_c\Phi_{\text{tot}})\exp(-Pe')}$$
-  where $\Phi_{\text{aff}}$ is the bounded LSER solute–membrane affinity partitioning from Closure `#5A` (active across dense RO and porous NF routes).
+  $$\Phi_{\text{tot}} = \Phi_s \cdot \Phi_{D,\text{eff}} \cdot \Phi_B \cdot \Phi_{\text{im}} \cdot \Phi_{\text{aff}}, \qquad Pe' = \frac{K_c J_w (\Delta x/\varepsilon)}{K_d D_\infty(T)}, \qquad R_{\text{int}} = 1 - \frac{K_c\Phi_{\text{tot}}}{1 - (1 - K_c\Phi_{\text{tot}})\exp(-Pe')}$$
+- **`[LAW + EMP -> #5C]` Parallel Membrane Defect Floor (strictly membrane-only, invariant to solute):**
+  $$P_{\text{int,eff}} = p_{\text{def}} + (1 - p_{\text{def}})\,P_{\text{int}}, \qquad p_{\text{def}} \in [4\times 10^{-4},\; 0.045]$$
 
 ---
 
@@ -169,8 +178,12 @@ $$R_{\text{int}} = 1 - \sum_k w_k P_{\text{int},k}, \qquad R_{\text{obs,ss}} = \
 
 ---
 
-## Stage 9 — Output, Conformal Uncertainty & Full Physics Ledger
+## Stage 9 — Post-Physics Monotonic Calibration, Conformal Uncertainty & Full Physics Ledger
 
+- **Optional Post-Physics Monotonic Removal Calibration (`zone_calibrator.py`, M6b/M6c):**
+  - **`ZPS` (14 strictly positive zone permeance scalars):** $\operatorname{logit}(R_{\text{cal}}) = \sum_{z=1}^{7} w_z\big(\alpha_z \operatorname{logit}(R_{\text{final}}) + b_z\big)$ with $\alpha_z \in [0.45, 2.20]$ (strictly monotonic wrt $R_{\text{final}}$).
+  - **`ZPC`:** adds a bounded `tanh` term on 3 dimensionless physical invariants $[\lambda, \log(I/10), \log D/3]$.
+  - **5-Band (`20%`-wide) Monotone Spline:** strictly positive piecewise slopes across `[0–20%, 20–40%, 40–60%, 60–80%, 80–100%]`.
 - Point prediction $R_{\text{pred}} = 100\cdot R_{\text{final}}\text{ [\%]}$ (or `None` when `R0` abstains).
-- Per-route conformal interval $[R_{\text{lo}}, R_{\text{hi}}]$ calibrated strictly on held-out calibration folds.
-- Complete per-row audit ledger containing every intermediate physical state variable, active route weights, and exact bounded ML closure deltas.
+- Per-zone (`Z1–Z7`) split conformal interval $[R_{\text{lo}}, R_{\text{hi}}]$ calibrated strictly on held-out ref-disjoint calibration folds.
+- Complete per-row audit ledger containing every intermediate physical state variable, active route/zone weights, gate statuses (`ACTIVE_EXACT` / `INTERVAL_BOUNDED` / `ABSTAIN`), and exact bounded ML closure deltas.

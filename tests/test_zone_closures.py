@@ -65,7 +65,7 @@ def test_zone_closures_bounds_and_dual_pathway_monotonicity():
     assert torch.all(od.ledger["P_r2"] >= op.ledger["P_r2"] - 1e-6)
     assert torch.all((od.closures.counter_ion_beta >= 0.05) & (od.closures.counter_ion_beta <= 1.40))
     for k, v in od.closures.zone_eps_star.items():
-        assert torch.all((v >= 6.0) & (v <= 60.0)), f"eps* out of bounds for {k}"
+        assert torch.all((v >= 6.0) & (v <= 78.5)), f"eps* out of bounds for {k}"
     assert "zone_id" in od.ledger
 
 

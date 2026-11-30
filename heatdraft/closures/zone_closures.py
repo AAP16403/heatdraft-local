@@ -83,12 +83,12 @@ class ZoneSpecializedClosures(nn.Module):
         self.z1_net_sd = _ClosureHead(18, hidden_dim, 2, dropout=dropout)  # -> [d_log10_Km, d_log_Dm]
 
         # ================================================================= Zone Expert Z2_NF (NF Neutral Dual-Pathway)
-        # Inputs: ab(5) + [has_ab, logd, log_mw, vb_23, tpsa, asph, r_ratio, ca, log_rp] + mem_cls(3) + mem_mat(6) = 23
+        # Inputs: ab(5) + [has_ab, logd, log_mw, vb_23, tpsa, asph, r_ratio, ca, log_rp, log_A] + mem_cls(3) + mem_mat(6) = 24
         self.z2_rsol_base = nn.Parameter(torch.tensor(0.0))
         self.z2_aff_base = nn.Parameter(torch.tensor(0.0))
-        self.z2_mat_frac_logit = nn.Parameter(torch.tensor(-1.8))  # starts modest (~0.12)
+        self.z2_mat_frac_logit = nn.Parameter(torch.tensor(1.5))  # high parallel matrix connectivity (~0.82); B_NF controls passage!
         self.z2_mat_B_base = nn.Parameter(torch.tensor(0.0))
-        self.z2_net_nf = _ClosureHead(23, hidden_dim, 4, dropout=dropout)  # -> [r_sol, phi_aff, mat_frac, mat_B]
+        self.z2_net_nf = _ClosureHead(24, hidden_dim, 4, dropout=dropout)  # -> [r_sol, phi_aff, mat_frac, mat_B]
 
         # ================================================================= Zone Expert Z3_CO (Charged Co-Ion Exclusion)
         # Charge inputs: [zeta, dm_chg, ph_iep, log_I, ca] + mem_cls(3) + mem_mat(6) = 14
@@ -117,13 +117,13 @@ class ZoneSpecializedClosures(nn.Module):
         self.z5_net_zw = _ClosureHead(17, h_small, 3, dropout=dropout)       # -> [d_eps_zw, d_rsol_zw, d_aff_zw]
 
         # ================================================================= Zone Expert Z6_PFAS (PFAS Amphiphiles)
-        # Inputs: [log_rp, ca, tpsa, logd, log_mw, abs_z, n_cf2_norm, ca_div_norm, ph_iep, log_I] + pfas_head(6) + mem_mat(6) = 22
+        # Inputs: [log_rp, log_A, ca, tpsa, logd, log_mw, abs_z, n_cf2_norm, ca_div_norm, doc_norm, ph_iep, log_I] + pfas_head(6) + mem_mat(6) = 24
         self.z6_chg_base = nn.Parameter(torch.tensor(0.0))
         self.z6_kca_base = nn.Parameter(torch.tensor(0.0))
         self.z6_eps_base = nn.Parameter(torch.tensor(0.0))
         self.z6_rsol_base = nn.Parameter(torch.tensor(0.0))
         self.z6_aff_base = nn.Parameter(torch.tensor(0.0))
-        self.z6_net_pfas = _ClosureHead(22, hidden_dim, 5, dropout=dropout)  # -> [chg, kca, eps, rsol, aff]
+        self.z6_net_pfas = _ClosureHead(24, hidden_dim, 5, dropout=dropout)  # -> [chg, kca, eps, rsol, aff]
 
     # ---------------------------------------------------------------- Parameter Group Accessors
     def shared_invariant_parameters(self) -> list[nn.Parameter]:
@@ -167,10 +167,9 @@ class ZoneSpecializedClosures(nn.Module):
         reg = torch.tensor(0.0, device=self.log_rp_base.device)
         for p in plist:
             if p is self.z2_mat_frac_logit:
-                reg = reg + ((p + 1.8) ** 2).sum()
-            elif p is self.log_rp_base or p is self.log_def_base:
-                # Keep shared membrane pore radius & defect floor anchored to physical priors
-                reg = reg + 4.0 * (p ** 2).sum()
+                reg = reg + ((p - 1.5) ** 2).sum()
+            elif p is self.log_def_base:
+                reg = reg + 3.0 * (p ** 2).sum()
             else:
                 reg = reg + (p ** 2).sum()
         return reg
@@ -225,14 +224,14 @@ class ZoneSpecializedClosures(nn.Module):
         pfas_head_oh = F.one_hot(torch.clamp(state["pfas_head_id"], 0, 5), num_classes=6).to(dtype)
 
         # ================================================================= Shared Membrane Invariants
-        # #1A: Strictly membrane + pressure ONLY (solute-invariant!)
+        # #1A: Strictly membrane + pressure ONLY (solute-invariant! Wide enough for high-A loose NF/UF coupons)
         x_pore = torch.cat(
             [torch.stack([log_rp, log_mwco, log_A, ca, rough, p_bar], dim=-1), mem_cls_oh, mem_mat_oh], dim=-1
         )
         raw_pore = self.net_pore(x_pore)
-        d_log_rp = 0.45 * torch.tanh(self.log_rp_base + raw_pore[:, 0])
-        d_log_sig = 0.40 * torch.tanh(raw_pore[:, 1])
-        r_p_eff = torch.clamp(rp_reg * torch.exp(d_log_rp), min=1.2e-10, max=2.0e-9)
+        d_log_rp = 0.72 * torch.tanh(self.log_rp_base + raw_pore[:, 0])
+        d_log_sig = 0.45 * torch.tanh(raw_pore[:, 1])
+        r_p_eff = torch.clamp(rp_reg * torch.exp(d_log_rp), min=1.2e-10, max=2.5e-9)
         sigma_star = torch.clamp(1.05 + (state["sigma_star_prior"] - 1.05) * torch.exp(d_log_sig), min=1.05, max=1.85)
         comp_mod = torch.full_like(rp_reg, 2.0e7)
 
@@ -282,21 +281,21 @@ class ZoneSpecializedClosures(nn.Module):
         x_z2 = torch.cat(
             [
                 ab_eff / 2.0,
-                torch.stack([has_ab, logd, log_mw, vb_23, tpsa_norm, asph, r_ratio, ca, log_rp], dim=-1),
+                torch.stack([has_ab, logd, log_mw, vb_23, tpsa_norm, asph, r_ratio, ca, log_rp, log_A], dim=-1),
                 mem_cls_oh,
                 mem_mat_oh,
             ],
             dim=-1,
         )
         raw_z2 = self.z2_net_nf(x_z2)
-        d_rsol_z2 = 0.55 * torch.tanh(self.z2_rsol_base + raw_z2[:, 0])
+        d_rsol_z2 = 0.65 * torch.tanh(self.z2_rsol_base + raw_z2[:, 0])
         r_sol_z2 = torch.exp(d_rsol_z2)
         d_aff_z2 = 1.80 * torch.tanh(0.5 * (self.z2_aff_base + raw_z2[:, 1]))
         phi_aff_z2 = torch.clamp(torch.exp(torch.clamp(0.25 * lser_prior, -0.8, 0.8)) * torch.exp(d_aff_z2), 0.08, 12.0)
 
         if self.enable_dual_pathway_nf:
-            # Physically bounded parallel polyamide matrix SD leakage (active for small / amphiphilic neutrals)
-            f_mat = 0.85 * torch.sigmoid(self.z2_mat_frac_logit + 2.0 * torch.tanh(raw_z2[:, 2]))
+            # Physically uncapped parallel polyamide matrix SD leakage (f_mat up to 0.98; B_NF controls passage!)
+            f_mat = 0.98 * torch.sigmoid(self.z2_mat_frac_logit + 2.5 * torch.tanh(raw_z2[:, 2]))
             # NF matrix permeability B_NF = (D_T * d_m_nf * K_m_nf) / delta_m
             log10_b_nf_prior = (
                 torch.log10(torch.clamp(state["D_T"], min=1e-12))
@@ -305,8 +304,8 @@ class ZoneSpecializedClosures(nn.Module):
                 + 0.45 * torch.clamp(state["log_d_ph"], -4.0, 5.0)
                 - torch.log10(torch.clamp(state["delta_m_prior_m"], min=1e-8))
             )
-            d_log10_b_nf = 2.4 * torch.tanh(0.5 * (self.z2_mat_B_base + raw_z2[:, 3]))
-            nf_matrix_B = torch.pow(10.0, torch.clamp(log10_b_nf_prior + d_log10_b_nf, min=-9.0, max=-2.5))
+            d_log10_b_nf = 3.2 * torch.tanh(0.5 * (self.z2_mat_B_base + raw_z2[:, 3]))
+            nf_matrix_B = torch.pow(10.0, torch.clamp(log10_b_nf_prior + d_log10_b_nf, min=-9.5, max=-2.0))
         else:
             f_mat = torch.zeros_like(rp_reg)
             nf_matrix_B = torch.full_like(rp_reg, 1e-12)
@@ -317,6 +316,7 @@ class ZoneSpecializedClosures(nn.Module):
         bare_ratio = torch.clamp(state["r_min_proj_m"] / torch.clamp(state["r_s"], min=1e-10), 0.2, 1.0)
         bare_ratio = torch.where(state["has_min_proj"] > 0.5, bare_ratio, torch.ones_like(bare_ratio))
         is_inorg = ((state["molar_volume_cm3_mol"] < 55.0) & (state["tpsa_a2"] <= 1.0)).to(dtype)
+        doc_norm = torch.log1p(torch.clamp(state["doc_mg_l"], 0.0, 50.0)) / 3.0
 
         x_chg = torch.cat([torch.stack([zeta, dm_chg, ph_iep, log_I, ca], dim=-1), mem_cls_oh, mem_mat_oh], dim=-1)
         x_sol_elec = torch.cat(
@@ -333,43 +333,48 @@ class ZoneSpecializedClosures(nn.Module):
         # ================================================================= Zone Expert Z3_CO (Co-ion Exclusion)
         raw_z3_c = self.z3_net_chg(x_chg)
         raw_z3_s = self.z3_net_sol(x_sol_elec)
-        chg_co = torch.exp(1.60 * torch.tanh(self.z3_chg_base + raw_z3_c[:, 0]))
+        # Allow weak-charge attenuation down to ~0.06x in high-I / loose-NF pores (exp(-2.8) = 0.06)
+        chg_co = torch.exp(2.60 * torch.tanh(0.6 * (self.z3_chg_base + raw_z3_c[:, 0])))
         pk_cooh = 4.2 + 1.2 * torch.tanh(self.base_pk_cooh_shift + raw_z3_c[:, 1])
-        eps_co = torch.clamp(31.0 * torch.exp(0.75 * torch.tanh(self.z3_eps_base + raw_z3_s[:, 0])), 6.0, 60.0)
-        # Allow physical partial dehydration contraction down to ~0.42x for weakly hydrated monovalent ions
+        # Allow confined water permittivity up to bulk water 78.0 in loose/wide pores (so Born -> 1 physically!)
+        eps_co = torch.clamp(31.0 * torch.exp(0.95 * torch.tanh(self.z3_eps_base + raw_z3_s[:, 0])), 6.0, 78.0)
         r_sol_co = torch.clamp(torch.exp(0.85 * torch.tanh(self.z3_rsol_base + raw_z3_s[:, 1])), 0.42, 1.65)
-        phi_aff_co = torch.clamp(torch.exp(1.60 * torch.tanh(0.5 * (self.z3_aff_base + raw_z3_s[:, 2]))), 0.08, 10.0)
+        phi_aff_co = torch.clamp(torch.exp(1.80 * torch.tanh(0.5 * (self.z3_aff_base + raw_z3_s[:, 2]))), 0.08, 12.0)
 
         # ================================================================= Zone Expert Z4_CI (Counter-ion Coupling)
         raw_z4_c = self.z4_net_chg(x_chg)
         raw_z4_s = self.z4_net_sol(x_sol_elec)
-        chg_ci = torch.exp(1.60 * torch.tanh(self.z4_chg_base + raw_z4_c[:, 0]))
+        chg_ci = torch.exp(2.20 * torch.tanh(0.6 * (self.z4_chg_base + raw_z4_c[:, 0])))
         counter_ion_beta = torch.clamp(0.60 * torch.exp(0.85 * torch.tanh(self.z4_beta_base + raw_z4_c[:, 1])), 0.05, 1.40)
-        eps_ci = torch.clamp(31.0 * torch.exp(0.75 * torch.tanh(self.z4_eps_base + raw_z4_s[:, 0])), 6.0, 60.0)
+        eps_ci = torch.clamp(31.0 * torch.exp(0.95 * torch.tanh(self.z4_eps_base + raw_z4_s[:, 0])), 6.0, 78.0)
         r_sol_ci = torch.clamp(torch.exp(0.85 * torch.tanh(self.z4_rsol_base + raw_z4_s[:, 1])), 0.42, 1.65)
-        phi_aff_ci = torch.clamp(torch.exp(1.60 * torch.tanh(0.5 * (self.z4_aff_base + raw_z4_s[:, 2]))), 0.08, 10.0)
+        phi_aff_ci = torch.clamp(torch.exp(1.80 * torch.tanh(0.5 * (self.z4_aff_base + raw_z4_s[:, 2]))), 0.08, 12.0)
 
         # ================================================================= Zone Expert Z5_ZW (Zwitterions)
         raw_z5 = self.z5_net_zw(x_sol_elec)
-        eps_zw = torch.clamp(31.0 * torch.exp(0.75 * torch.tanh(self.z5_eps_base + raw_z5[:, 0])), 6.0, 60.0)
-        r_sol_zw = torch.exp(0.55 * torch.tanh(self.z5_rsol_base + raw_z5[:, 1]))
+        eps_zw = torch.clamp(31.0 * torch.exp(0.95 * torch.tanh(self.z5_eps_base + raw_z5[:, 0])), 6.0, 78.0)
+        r_sol_zw = torch.exp(0.60 * torch.tanh(self.z5_rsol_base + raw_z5[:, 1]))
         phi_aff_zw = torch.clamp(torch.exp(1.60 * torch.tanh(0.5 * (self.z5_aff_base + raw_z5[:, 2]))), 0.08, 10.0)
 
         # ================================================================= Zone Expert Z6_PFAS (PFAS Amphiphiles)
         x_z6 = torch.cat(
             [
-                torch.stack([log_rp, ca, tpsa_norm, logd, log_mw, abs_z, n_cf2_norm, ca_div_norm, ph_iep, log_I], dim=-1),
+                torch.stack(
+                    [log_rp, log_A, ca, tpsa_norm, logd, log_mw, abs_z, n_cf2_norm, ca_div_norm, doc_norm, ph_iep, log_I],
+                    dim=-1,
+                ),
                 pfas_head_oh,
                 mem_mat_oh,
             ],
             dim=-1,
         )
         raw_z6 = self.z6_net_pfas(x_z6)
-        chg_pfas = torch.exp(1.60 * torch.tanh(self.z6_chg_base + raw_z6[:, 0]))
+        # Allow strong charge attenuation on loose/neutral membranes (SB90, HYDRACORE50, PDADMAC) at trace I=0.05 mM
+        chg_pfas = torch.exp(3.00 * torch.tanh(0.6 * (self.z6_chg_base + raw_z6[:, 0])))
         pfas_k_ca = torch.clamp(0.25 * torch.exp(1.60 * torch.tanh(self.z6_kca_base + raw_z6[:, 1])), 0.02, 4.0)
-        eps_pfas = torch.clamp(31.0 * torch.exp(0.75 * torch.tanh(self.z6_eps_base + raw_z6[:, 2])), 6.0, 60.0)
-        r_sol_pfas = torch.exp(0.55 * torch.tanh(self.z6_rsol_base + raw_z6[:, 3]))
-        phi_aff_pfas = torch.clamp(torch.exp(1.60 * torch.tanh(0.5 * (self.z6_aff_base + raw_z6[:, 4]))), 0.08, 10.0)
+        eps_pfas = torch.clamp(31.0 * torch.exp(0.95 * torch.tanh(self.z6_eps_base + raw_z6[:, 2])), 6.0, 78.0)
+        r_sol_pfas = torch.clamp(torch.exp(0.75 * torch.tanh(self.z6_rsol_base + raw_z6[:, 3])), 0.45, 1.65)
+        phi_aff_pfas = torch.clamp(torch.exp(1.80 * torch.tanh(0.5 * (self.z6_aff_base + raw_z6[:, 4]))), 0.08, 12.0)
 
         return ClosureOutputs(
             r_p_eff_m=r_p_eff,

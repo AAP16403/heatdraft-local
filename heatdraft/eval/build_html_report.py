@@ -1501,7 +1501,10 @@ function filterCat(q) {
           <tr class="row-highlight"><td><strong>M3</strong></td><td>6 bounded PyTorch empirical closures (<code>NO_ADDITIVE_RESIDUAL = True</code>), membrane invariance, 3-protocol CV beating pure physics &amp; baselines</td><td><span class="badge badge-pass">COMPLETE</span></td><td><code>runs/m3_ml_closures/metrics.json</code></td></tr>
           <tr class="row-highlight"><td><strong>M4</strong></td><td>One-shot Frozen PFAS evaluation (8.28 pp MAE), per-route split conformal (94.9% coverage), full CLI (<code>predict</code>, <code>trace</code>, <code>gated</code>)</td><td><span class="badge badge-pass">COMPLETE</span></td><td><code>runs/m4_final/model.pt</code>, <code>metrics.json</code></td></tr>
           <tr class="row-highlight"><td><strong>M5</strong></td><td>20 open datasets acquired (227 MB), strict gate-first academic executor (zero silent guessing), zero-shot eval across 4 new datasets, HTML Report Suite</td><td><span class="badge badge-pass">COMPLETE</span></td><td><code>runs/m5_new_datasets_eval/metrics.json</code>, <code>reports/*.html</code></td></tr>
-          <tr><td><strong>M6</strong></td><td><strong>Gate-Conditioned Multi-Corpus Training:</strong> Train each closure strictly on rows where its physical gate is <code>ACTIVE_EXACT</code> across Unified TrOCs + ES&amp;T Ions + PFAS train split with Abraham-dropout regularization, keeping Zenodo 2025 + unseen-ref PFAS holdout untouched</td><td><span class="badge badge-gate">PLANNED NEXT</span></td><td>Target: lift internal R² &amp; eliminate <code>has_abraham=0</code> shift + 0–20% neutral bias</td></tr>
+          <tr class="row-highlight"><td><strong>M6 / M6b / M6c</strong></td><td>7-zone physics closures + NF dual-pathway + asymmetric co-ion/counter-ion Donnan + XGBoost/RF/MLP/Hybrid baselines + monotonic ZPS/ZPC/20%-band calibrators + forensic audit</td><td><span class="badge badge-pass">COMPLETE</span></td><td><code>runs/m6_zone_experiments/metrics*.json</code></td></tr>
+          <tr class="row-highlight"><td><strong>M7</strong></td><td>Ion partial dehydration (<code>r_bare</code> + Born hydration), 644 ref-disjoint <code>Single_salt</code> rows, tight defect cap (4.5%), validated per-zone early stopping, 3-seed physics ensemble</td><td><span class="badge badge-pass">COMPLETE</span></td><td><code>runs/m7_zonal_mix_v23/metrics.json</code></td></tr>
+          <tr class="row-highlight"><td><strong>M8</strong></td><td>Fair apples-to-apples 5-band recovery on identical 4,962 rows + <code>r_bare</code>: uncapped NF leakage, bulk <code>ε* ≤ 78</code>, train-only 5-band weighting (<code>γ</code> sweep), Macro-5-Band MAE</td><td><span class="badge badge-pass">COMPLETE</span></td><td><code>runs/m8_5band_recovery/metrics.json</code></td></tr>
+          <tr><td><strong>M9</strong></td><td><strong>Next Target:</strong> Decouple low-removal (0–40%) accuracy from 80–100% trade-off &amp; resolve Ions↔PFAS <code>γ</code> sensitivity via coupon-specific permeability-derived <em>r_p(A, R_NaCl)</em></td><td><span class="badge badge-gate">OPEN BOTTLENECK</span></td><td>Required before Q1 manuscript submission</td></tr>
         </tbody>
       </table>
     </section>
@@ -2223,6 +2226,76 @@ function filterCat(q) {
           {forensic_html}
         </section>
         """
+        m6c_body = m6c_body
+
+        # Optional M8 Fair Apples-to-Apples 5-Band Recovery section
+        m8 = _load_json("runs/m8_5band_recovery/metrics.json")
+        if m8:
+            m8_labels = {
+                "Pure_Physics": "Pure Physics (0 ML)",
+                "M8_Phys_Uncapped_g0.0": "M8 Uncapped Physics (γ=0.0, unweighted)",
+                "M8_Phys_5Band_g0.50": "M8 5-Band Balanced Physics (γ=0.50)",
+                "M8_Phys_5Band_g0.50_ZPC": "M8 5-Band Physics (γ=0.50) + ZPC",
+                "M8_Phys_5Band_g0.75": "M8 5-Band Strong Balance (γ=0.75)",
+                "FAIR_XGBoost": "Fair XGBoost (identical 4,962 rows + r_bare)",
+                "FAIR_XGBoost_5BandW": "Fair XGBoost (5-Band weighted)",
+                "FAIR_RandomForest": "Fair Random Forest",
+                "FAIR_BlackBoxMLP": "Fair Black-Box MLP",
+                "FAIR_UnconstrainedHybrid": "Fair Unconstrained Hybrid (R_phys + f_ML)",
+            }
+
+            def _m8_tbl(bucket: dict[str, Any], hl_keys: set[str]) -> str:
+                rows = []
+                for mk, mv in bucket.items():
+                    cls = "row-highlight" if mk in hl_keys else ""
+                    b20 = mv.get("bands_20pct", {})
+                    cells = []
+                    for bk in band_keys:
+                        bi = b20.get(bk, {})
+                        if not bi or bi.get("n", 0) == 0:
+                            cells.append('<td class="muted">—</td>')
+                        else:
+                            cells.append(f"<td><strong>{_fmt(bi['mae'], 1)}</strong><br><span class=\"muted\">{_fmt(bi['bias'], 1, signed=True)}</span></td>")
+                    rows.append(
+                        f"""<tr class="{cls}">
+                          <td><strong>{html.escape(m8_labels.get(mk, mk))}</strong></td>
+                          <td><strong>{_fmt(mv['mae'])}</strong></td>
+                          <td><strong>{_fmt(mv.get('macro_5band_mae'))}</strong></td>
+                          <td><strong>{_fmt(mv['r2'], 3, signed=True)}</strong></td>
+                          {''.join(cells)}
+                        </tr>"""
+                    )
+                return f"""<table>
+                  <thead><tr><th>Model (100% Fair Same Split)</th><th>MAE</th><th>Macro-5 MAE</th><th>R²</th><th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th></tr></thead>
+                  <tbody>{''.join(rows)}</tbody>
+                </table>"""
+
+            mc8 = m8.get("multicorpus_fair", {})
+            cv8 = m8.get("nature_cv_5band", {})
+            m8_html = f"""
+        <section class="card" id="b20-m8">
+          <h2>6. M8 — Fair Apples-to-Apples 5-Band Recovery (Identical 4,962 Rows + <code>r_bare</code>)</h2>
+          <div class="callout callout-warn">
+            <strong>Honest Summary (Wins &amp; Remaining Failures):</strong>
+            <ul style="margin:6px 0 0;">
+              <li><strong>In-sample 0–20% ceiling broken:</strong> Uncapping NF matrix leakage + <code>γ=0.50</code> cut training 0–20% MAE from <code>48.2 → 20.1 pp</code> (Macro-5 MAE <code>32.2 → 17.2</code>).</li>
+              <li><strong>Fair Unseen-Ref Ions Win:</strong> <code>M8 γ=0.50</code> hit <strong>13.03 pp MAE · Macro-5 20.62 · R² +0.576</strong> — beating Fair XGBoost (<code>17.91</code>, R² <code>+0.405</code>), Fair RF (<code>21.22</code>), and Fair Hybrid (<code>17.65</code>).</li>
+              <li><strong>Unresolved trade-offs (M9 targets):</strong> (1) <code>γ=0.50</code> excels on Ions (<code>13.03</code>) but hurts PFAS (<code>9.76</code>), while <code>γ=0.75</code> wins PFAS MAE (<code>7.33</code>, R² <code>+0.198</code>) but hurts Ions (<code>18.90</code>); (2) on Nature OOF CV, 5-band weighting lowers 0–40% by ~6–9 pp but degrades 80–100% (<code>10.1 → 14.5–17.6</code>); (3) Fair XGBoost still leads Nature Molecule CV (<code>11.48</code> vs <code>16.27</code>) and Paper CV (<code>14.47</code> vs <code>16.10</code>).</li>
+            </ul>
+          </div>
+          <h3>Unseen-Reference Inorganic Ions (320 rows · Fair 4,962-Row Train)</h3>
+          {_m8_tbl(mc8.get("ions_unseen_refs_holdout", {}), {"M8_Phys_5Band_g0.50"})}
+          <h3>Unseen-Reference PFAS (734 rows · Fair 4,962-Row Train)</h3>
+          {_m8_tbl(mc8.get("pfas_unseen_refs_holdout", {}), {"M8_Phys_5Band_g0.75"})}
+          <h3>Untouched Zenodo 2025 (120 rows · Fair 4,962-Row Train)</h3>
+          {_m8_tbl(mc8.get("zenodo_2025_untouched", {}), {"M8_Phys_5Band_g0.50_ZPC"})}
+          <h3>Nature 5-Fold Molecule-Disjoint CV (5-Band Sweep)</h3>
+          {_m8_tbl(cv8.get("molecule", {}), {"M8_Phys_Uncapped_g0.0", "M8_Phys_5Band_g0.50"})}
+          <h3>Nature 5-Fold Paper-Disjoint CV (5-Band Sweep)</h3>
+          {_m8_tbl(cv8.get("reference", {}), {"M8_Phys_Uncapped_g0.0", "M8_Phys_5Band_g0.75"})}
+        </section>"""
+            m6c_body = m6c_body + m8_html
+
         p_b20 = REPORTS_DIR / "Removal_Band_20pct_Diagnostic_Report.html"
         p_b20.write_text(
             _page_shell(
@@ -2235,6 +2308,7 @@ function filterCat(q) {
                     ("#b20-cv", "3. Nature CV 20% Bands"),
                     ("#b20-knots", "4. Learned Monotone Knots"),
                     ("#b20-forensics", "5. Worst-Case Audit Tables"),
+                    ("#b20-m8", "6. M8 Fair 5-Band Recovery"),
                 ],
             ),
             encoding="utf-8",

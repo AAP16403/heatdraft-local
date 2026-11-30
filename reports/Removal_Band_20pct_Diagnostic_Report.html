@@ -216,12 +216,13 @@
 <div class="layout">
   <nav class="sidebar">
     <h2>HeatDraft v2</h2>
-    <span class="sub">Generated 2026-11-29<br>Branch: <code>v2-revamp</code></span>
+    <span class="sub">Generated 2026-11-30<br>Branch: <code>v2-revamp</code></span>
     <a href="#b20-takeaways">1. Forensic Root Causes</a>
     <a href="#b20-mc">2. Multi-Corpus 20% Bands</a>
     <a href="#b20-cv">3. Nature CV 20% Bands</a>
     <a href="#b20-knots">4. Learned Monotone Knots</a>
     <a href="#b20-forensics">5. Worst-Case Audit Tables</a>
+    <a href="#b20-m8">6. M8 Fair 5-Band Recovery</a>
   </nav>
   <main>
     
@@ -964,7 +965,295 @@
             </details>
         </section>
         
-    <footer class="foot">HeatDraft v2 Report Suite · Generated 2026-11-29 directly from verified disk artifacts (<code>runs/*/metrics.json</code>, <code>datasets/open_corpus/CATALOG.md</code>) · Zero Additive Residual (<code>NO_ADDITIVE_RESIDUAL = True</code>)</footer>
+        <section class="card" id="b20-m8">
+          <h2>6. M8 — Fair Apples-to-Apples 5-Band Recovery (Identical 4,962 Rows + <code>r_bare</code>)</h2>
+          <div class="callout callout-warn">
+            <strong>Honest Summary (Wins &amp; Remaining Failures):</strong>
+            <ul style="margin:6px 0 0;">
+              <li><strong>In-sample 0–20% ceiling broken:</strong> Uncapping NF matrix leakage + <code>γ=0.50</code> cut training 0–20% MAE from <code>48.2 → 20.1 pp</code> (Macro-5 MAE <code>32.2 → 17.2</code>).</li>
+              <li><strong>Fair Unseen-Ref Ions Win:</strong> <code>M8 γ=0.50</code> hit <strong>13.03 pp MAE · Macro-5 20.62 · R² +0.576</strong> — beating Fair XGBoost (<code>17.91</code>, R² <code>+0.405</code>), Fair RF (<code>21.22</code>), and Fair Hybrid (<code>17.65</code>).</li>
+              <li><strong>Unresolved trade-offs (M9 targets):</strong> (1) <code>γ=0.50</code> excels on Ions (<code>13.03</code>) but hurts PFAS (<code>9.76</code>), while <code>γ=0.75</code> wins PFAS MAE (<code>7.33</code>, R² <code>+0.198</code>) but hurts Ions (<code>18.90</code>); (2) on Nature OOF CV, 5-band weighting lowers 0–40% by ~6–9 pp but degrades 80–100% (<code>10.1 → 14.5–17.6</code>); (3) Fair XGBoost still leads Nature Molecule CV (<code>11.48</code> vs <code>16.27</code>) and Paper CV (<code>14.47</code> vs <code>16.10</code>).</li>
+            </ul>
+          </div>
+          <h3>Unseen-Reference Inorganic Ions (320 rows · Fair 4,962-Row Train)</h3>
+          <table>
+                  <thead><tr><th>Model (100% Fair Same Split)</th><th>MAE</th><th>Macro-5 MAE</th><th>R²</th><th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th></tr></thead>
+                  <tbody><tr class="">
+                          <td><strong>Pure Physics (0 ML)</strong></td>
+                          <td><strong>23.10</strong></td>
+                          <td><strong>42.34</strong></td>
+                          <td><strong>-0.572</strong></td>
+                          <td><strong>80.3</strong><br><span class="muted">+80.3</span></td><td><strong>63.1</strong><br><span class="muted">+63.1</span></td><td><strong>36.8</strong><br><span class="muted">+36.8</span></td><td><strong>25.4</strong><br><span class="muted">+25.2</span></td><td><strong>6.1</strong><br><span class="muted">+5.2</span></td>
+                        </tr><tr class="">
+                          <td><strong>M8 Uncapped Physics (γ=0.0, unweighted)</strong></td>
+                          <td><strong>14.77</strong></td>
+                          <td><strong>24.44</strong></td>
+                          <td><strong>+0.419</strong></td>
+                          <td><strong>41.1</strong><br><span class="muted">+41.1</span></td><td><strong>32.9</strong><br><span class="muted">+31.4</span></td><td><strong>25.7</strong><br><span class="muted">+18.4</span></td><td><strong>16.5</strong><br><span class="muted">+12.3</span></td><td><strong>6.0</strong><br><span class="muted">+2.0</span></td>
+                        </tr><tr class="row-highlight">
+                          <td><strong>M8 5-Band Balanced Physics (γ=0.50)</strong></td>
+                          <td><strong>13.03</strong></td>
+                          <td><strong>20.62</strong></td>
+                          <td><strong>+0.576</strong></td>
+                          <td><strong>32.5</strong><br><span class="muted">+32.4</span></td><td><strong>27.9</strong><br><span class="muted">+26.8</span></td><td><strong>22.0</strong><br><span class="muted">+13.1</span></td><td><strong>14.5</strong><br><span class="muted">+9.2</span></td><td><strong>6.1</strong><br><span class="muted">+0.7</span></td>
+                        </tr><tr class="">
+                          <td><strong>M8 5-Band Physics (γ=0.50) + ZPC</strong></td>
+                          <td><strong>13.74</strong></td>
+                          <td><strong>23.12</strong></td>
+                          <td><strong>+0.492</strong></td>
+                          <td><strong>41.2</strong><br><span class="muted">+41.2</span></td><td><strong>33.1</strong><br><span class="muted">+33.1</span></td><td><strong>21.4</strong><br><span class="muted">+17.7</span></td><td><strong>14.5</strong><br><span class="muted">+10.6</span></td><td><strong>5.5</strong><br><span class="muted">+0.9</span></td>
+                        </tr><tr class="">
+                          <td><strong>M8 5-Band Strong Balance (γ=0.75)</strong></td>
+                          <td><strong>18.90</strong></td>
+                          <td><strong>30.72</strong></td>
+                          <td><strong>+0.073</strong></td>
+                          <td><strong>56.7</strong><br><span class="muted">+56.2</span></td><td><strong>43.1</strong><br><span class="muted">+38.8</span></td><td><strong>28.1</strong><br><span class="muted">+14.5</span></td><td><strong>16.5</strong><br><span class="muted">+11.1</span></td><td><strong>9.2</strong><br><span class="muted">-3.7</span></td>
+                        </tr><tr class="">
+                          <td><strong>Fair XGBoost (identical 4,962 rows + r_bare)</strong></td>
+                          <td><strong>17.91</strong></td>
+                          <td><strong>21.37</strong></td>
+                          <td><strong>+0.405</strong></td>
+                          <td><strong>36.5</strong><br><span class="muted">+36.5</span></td><td><strong>25.5</strong><br><span class="muted">+25.5</span></td><td><strong>14.3</strong><br><span class="muted">+11.9</span></td><td><strong>14.8</strong><br><span class="muted">-1.8</span></td><td><strong>15.7</strong><br><span class="muted">-15.5</span></td>
+                        </tr><tr class="">
+                          <td><strong>Fair XGBoost (5-Band weighted)</strong></td>
+                          <td><strong>21.79</strong></td>
+                          <td><strong>20.61</strong></td>
+                          <td><strong>+0.121</strong></td>
+                          <td><strong>28.7</strong><br><span class="muted">+28.7</span></td><td><strong>20.1</strong><br><span class="muted">+20.1</span></td><td><strong>13.2</strong><br><span class="muted">+7.5</span></td><td><strong>17.2</strong><br><span class="muted">-6.7</span></td><td><strong>23.9</strong><br><span class="muted">-23.8</span></td>
+                        </tr><tr class="">
+                          <td><strong>Fair Random Forest</strong></td>
+                          <td><strong>21.22</strong></td>
+                          <td><strong>21.22</strong></td>
+                          <td><strong>+0.128</strong></td>
+                          <td><strong>28.8</strong><br><span class="muted">+28.8</span></td><td><strong>24.9</strong><br><span class="muted">+24.9</span></td><td><strong>14.1</strong><br><span class="muted">+11.7</span></td><td><strong>15.8</strong><br><span class="muted">-3.4</span></td><td><strong>22.5</strong><br><span class="muted">-22.0</span></td>
+                        </tr><tr class="">
+                          <td><strong>Fair Black-Box MLP</strong></td>
+                          <td><strong>18.56</strong></td>
+                          <td><strong>22.32</strong></td>
+                          <td><strong>+0.344</strong></td>
+                          <td><strong>38.1</strong><br><span class="muted">+38.1</span></td><td><strong>25.1</strong><br><span class="muted">+24.5</span></td><td><strong>16.1</strong><br><span class="muted">+8.0</span></td><td><strong>16.5</strong><br><span class="muted">+1.7</span></td><td><strong>15.8</strong><br><span class="muted">-15.3</span></td>
+                        </tr><tr class="">
+                          <td><strong>Fair Unconstrained Hybrid (R_phys + f_ML)</strong></td>
+                          <td><strong>17.65</strong></td>
+                          <td><strong>22.70</strong></td>
+                          <td><strong>+0.381</strong></td>
+                          <td><strong>39.2</strong><br><span class="muted">+39.2</span></td><td><strong>27.8</strong><br><span class="muted">+27.8</span></td><td><strong>16.2</strong><br><span class="muted">+14.0</span></td><td><strong>16.8</strong><br><span class="muted">+4.8</span></td><td><strong>13.5</strong><br><span class="muted">-11.5</span></td>
+                        </tr></tbody>
+                </table>
+          <h3>Unseen-Reference PFAS (734 rows · Fair 4,962-Row Train)</h3>
+          <table>
+                  <thead><tr><th>Model (100% Fair Same Split)</th><th>MAE</th><th>Macro-5 MAE</th><th>R²</th><th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th></tr></thead>
+                  <tbody><tr class="">
+                          <td><strong>Pure Physics (0 ML)</strong></td>
+                          <td><strong>7.56</strong></td>
+                          <td><strong>31.81</strong></td>
+                          <td><strong>+0.005</strong></td>
+                          <td class="muted">—</td><td><strong>71.8</strong><br><span class="muted">+71.8</span></td><td><strong>34.6</strong><br><span class="muted">+34.0</span></td><td><strong>16.4</strong><br><span class="muted">+14.8</span></td><td><strong>4.4</strong><br><span class="muted">+0.1</span></td>
+                        </tr><tr class="">
+                          <td><strong>M8 Uncapped Physics (γ=0.0, unweighted)</strong></td>
+                          <td><strong>9.02</strong></td>
+                          <td><strong>29.72</strong></td>
+                          <td><strong>-0.343</strong></td>
+                          <td class="muted">—</td><td><strong>68.1</strong><br><span class="muted">+68.1</span></td><td><strong>31.1</strong><br><span class="muted">+31.1</span></td><td><strong>12.9</strong><br><span class="muted">+12.4</span></td><td><strong>6.8</strong><br><span class="muted">-5.2</span></td>
+                        </tr><tr class="">
+                          <td><strong>M8 5-Band Balanced Physics (γ=0.50)</strong></td>
+                          <td><strong>9.76</strong></td>
+                          <td><strong>27.63</strong></td>
+                          <td><strong>-0.384</strong></td>
+                          <td class="muted">—</td><td><strong>65.4</strong><br><span class="muted">+65.4</span></td><td><strong>26.2</strong><br><span class="muted">+25.0</span></td><td><strong>10.6</strong><br><span class="muted">+4.8</span></td><td><strong>8.2</strong><br><span class="muted">-6.9</span></td>
+                        </tr><tr class="">
+                          <td><strong>M8 5-Band Physics (γ=0.50) + ZPC</strong></td>
+                          <td><strong>8.86</strong></td>
+                          <td><strong>28.24</strong></td>
+                          <td><strong>-0.177</strong></td>
+                          <td class="muted">—</td><td><strong>66.1</strong><br><span class="muted">+66.1</span></td><td><strong>28.9</strong><br><span class="muted">+28.8</span></td><td><strong>11.0</strong><br><span class="muted">+8.6</span></td><td><strong>7.0</strong><br><span class="muted">-5.6</span></td>
+                        </tr><tr class="row-highlight">
+                          <td><strong>M8 5-Band Strong Balance (γ=0.75)</strong></td>
+                          <td><strong>7.33</strong></td>
+                          <td><strong>27.93</strong></td>
+                          <td><strong>+0.198</strong></td>
+                          <td class="muted">—</td><td><strong>68.9</strong><br><span class="muted">+68.9</span></td><td><strong>25.5</strong><br><span class="muted">+24.7</span></td><td><strong>12.1</strong><br><span class="muted">+9.5</span></td><td><strong>5.2</strong><br><span class="muted">-3.2</span></td>
+                        </tr><tr class="">
+                          <td><strong>Fair XGBoost (identical 4,962 rows + r_bare)</strong></td>
+                          <td><strong>9.31</strong></td>
+                          <td><strong>22.23</strong></td>
+                          <td><strong>+0.206</strong></td>
+                          <td class="muted">—</td><td><strong>51.0</strong><br><span class="muted">+51.0</span></td><td><strong>21.9</strong><br><span class="muted">+21.6</span></td><td><strong>7.7</strong><br><span class="muted">+2.2</span></td><td><strong>8.4</strong><br><span class="muted">-7.8</span></td>
+                        </tr><tr class="">
+                          <td><strong>Fair XGBoost (5-Band weighted)</strong></td>
+                          <td><strong>10.39</strong></td>
+                          <td><strong>21.71</strong></td>
+                          <td><strong>+0.021</strong></td>
+                          <td class="muted">—</td><td><strong>48.9</strong><br><span class="muted">+48.9</span></td><td><strong>19.3</strong><br><span class="muted">+17.9</span></td><td><strong>8.8</strong><br><span class="muted">-1.8</span></td><td><strong>9.8</strong><br><span class="muted">-9.4</span></td>
+                        </tr><tr class="">
+                          <td><strong>Fair Random Forest</strong></td>
+                          <td><strong>8.50</strong></td>
+                          <td><strong>23.92</strong></td>
+                          <td><strong>+0.267</strong></td>
+                          <td class="muted">—</td><td><strong>58.9</strong><br><span class="muted">+58.9</span></td><td><strong>20.1</strong><br><span class="muted">+19.3</span></td><td><strong>9.3</strong><br><span class="muted">+2.6</span></td><td><strong>7.4</strong><br><span class="muted">-6.7</span></td>
+                        </tr><tr class="">
+                          <td><strong>Fair Black-Box MLP</strong></td>
+                          <td><strong>10.59</strong></td>
+                          <td><strong>25.46</strong></td>
+                          <td><strong>-0.105</strong></td>
+                          <td class="muted">—</td><td><strong>61.0</strong><br><span class="muted">+61.0</span></td><td><strong>23.2</strong><br><span class="muted">+23.2</span></td><td><strong>8.0</strong><br><span class="muted">+4.7</span></td><td><strong>9.8</strong><br><span class="muted">-8.9</span></td>
+                        </tr><tr class="">
+                          <td><strong>Fair Unconstrained Hybrid (R_phys + f_ML)</strong></td>
+                          <td><strong>8.95</strong></td>
+                          <td><strong>25.21</strong></td>
+                          <td><strong>+0.185</strong></td>
+                          <td class="muted">—</td><td><strong>59.4</strong><br><span class="muted">+59.4</span></td><td><strong>24.9</strong><br><span class="muted">+24.3</span></td><td><strong>8.9</strong><br><span class="muted">+5.5</span></td><td><strong>7.6</strong><br><span class="muted">-6.4</span></td>
+                        </tr></tbody>
+                </table>
+          <h3>Untouched Zenodo 2025 (120 rows · Fair 4,962-Row Train)</h3>
+          <table>
+                  <thead><tr><th>Model (100% Fair Same Split)</th><th>MAE</th><th>Macro-5 MAE</th><th>R²</th><th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th></tr></thead>
+                  <tbody><tr class="">
+                          <td><strong>Pure Physics (0 ML)</strong></td>
+                          <td><strong>16.55</strong></td>
+                          <td><strong>43.80</strong></td>
+                          <td><strong>-0.326</strong></td>
+                          <td><strong>92.2</strong><br><span class="muted">+92.2</span></td><td><strong>64.3</strong><br><span class="muted">+64.3</span></td><td><strong>33.7</strong><br><span class="muted">+33.7</span></td><td><strong>22.8</strong><br><span class="muted">+22.8</span></td><td><strong>6.0</strong><br><span class="muted">+4.5</span></td>
+                        </tr><tr class="">
+                          <td><strong>M8 Uncapped Physics (γ=0.0, unweighted)</strong></td>
+                          <td><strong>18.60</strong></td>
+                          <td><strong>40.02</strong></td>
+                          <td><strong>-0.270</strong></td>
+                          <td><strong>70.1</strong><br><span class="muted">+70.1</span></td><td><strong>63.7</strong><br><span class="muted">+63.7</span></td><td><strong>32.1</strong><br><span class="muted">+22.3</span></td><td><strong>23.3</strong><br><span class="muted">+15.1</span></td><td><strong>10.8</strong><br><span class="muted">-0.9</span></td>
+                        </tr><tr class="">
+                          <td><strong>M8 5-Band Balanced Physics (γ=0.50)</strong></td>
+                          <td><strong>18.62</strong></td>
+                          <td><strong>41.15</strong></td>
+                          <td><strong>-0.287</strong></td>
+                          <td><strong>75.0</strong><br><span class="muted">+75.0</span></td><td><strong>64.2</strong><br><span class="muted">+64.2</span></td><td><strong>32.6</strong><br><span class="muted">+20.6</span></td><td><strong>23.5</strong><br><span class="muted">+11.1</span></td><td><strong>10.4</strong><br><span class="muted">-1.1</span></td>
+                        </tr><tr class="row-highlight">
+                          <td><strong>M8 5-Band Physics (γ=0.50) + ZPC</strong></td>
+                          <td><strong>17.09</strong></td>
+                          <td><strong>41.68</strong></td>
+                          <td><strong>-0.217</strong></td>
+                          <td><strong>84.5</strong><br><span class="muted">+84.5</span></td><td><strong>64.1</strong><br><span class="muted">+64.1</span></td><td><strong>31.1</strong><br><span class="muted">+27.3</span></td><td><strong>20.4</strong><br><span class="muted">+14.7</span></td><td><strong>8.4</strong><br><span class="muted">+0.8</span></td>
+                        </tr><tr class="">
+                          <td><strong>M8 5-Band Strong Balance (γ=0.75)</strong></td>
+                          <td><strong>17.91</strong></td>
+                          <td><strong>39.44</strong></td>
+                          <td><strong>-0.199</strong></td>
+                          <td><strong>71.0</strong><br><span class="muted">+71.0</span></td><td><strong>64.2</strong><br><span class="muted">+64.2</span></td><td><strong>31.2</strong><br><span class="muted">+23.1</span></td><td><strong>20.1</strong><br><span class="muted">+13.4</span></td><td><strong>10.6</strong><br><span class="muted">-2.0</span></td>
+                        </tr><tr class="">
+                          <td><strong>Fair XGBoost (identical 4,962 rows + r_bare)</strong></td>
+                          <td><strong>16.56</strong></td>
+                          <td><strong>39.66</strong></td>
+                          <td><strong>-0.159</strong></td>
+                          <td><strong>89.7</strong><br><span class="muted">+89.7</span></td><td><strong>59.7</strong><br><span class="muted">+59.7</span></td><td><strong>23.3</strong><br><span class="muted">+23.3</span></td><td><strong>16.1</strong><br><span class="muted">+14.3</span></td><td><strong>9.6</strong><br><span class="muted">-3.4</span></td>
+                        </tr><tr class="">
+                          <td><strong>Fair XGBoost (5-Band weighted)</strong></td>
+                          <td><strong>18.15</strong></td>
+                          <td><strong>38.49</strong></td>
+                          <td><strong>-0.202</strong></td>
+                          <td><strong>86.2</strong><br><span class="muted">+86.2</span></td><td><strong>58.8</strong><br><span class="muted">+58.8</span></td><td><strong>17.7</strong><br><span class="muted">+16.8</span></td><td><strong>16.7</strong><br><span class="muted">+10.9</span></td><td><strong>13.0</strong><br><span class="muted">-6.9</span></td>
+                        </tr><tr class="">
+                          <td><strong>Fair Random Forest</strong></td>
+                          <td><strong>20.15</strong></td>
+                          <td><strong>38.63</strong></td>
+                          <td><strong>-0.403</strong></td>
+                          <td><strong>81.6</strong><br><span class="muted">+81.6</span></td><td><strong>62.3</strong><br><span class="muted">+62.3</span></td><td><strong>19.0</strong><br><span class="muted">+18.1</span></td><td><strong>13.5</strong><br><span class="muted">+11.8</span></td><td><strong>16.8</strong><br><span class="muted">-12.3</span></td>
+                        </tr><tr class="">
+                          <td><strong>Fair Black-Box MLP</strong></td>
+                          <td><strong>20.94</strong></td>
+                          <td><strong>33.90</strong></td>
+                          <td><strong>-0.257</strong></td>
+                          <td><strong>74.0</strong><br><span class="muted">+74.0</span></td><td><strong>55.0</strong><br><span class="muted">+55.0</span></td><td><strong>7.0</strong><br><span class="muted">+2.7</span></td><td><strong>12.8</strong><br><span class="muted">+1.6</span></td><td><strong>20.8</strong><br><span class="muted">-19.0</span></td>
+                        </tr><tr class="">
+                          <td><strong>Fair Unconstrained Hybrid (R_phys + f_ML)</strong></td>
+                          <td><strong>15.81</strong></td>
+                          <td><strong>41.45</strong></td>
+                          <td><strong>-0.205</strong></td>
+                          <td><strong>91.9</strong><br><span class="muted">+91.9</span></td><td><strong>63.7</strong><br><span class="muted">+63.7</span></td><td><strong>26.3</strong><br><span class="muted">+26.3</span></td><td><strong>18.2</strong><br><span class="muted">+17.9</span></td><td><strong>7.2</strong><br><span class="muted">+1.4</span></td>
+                        </tr></tbody>
+                </table>
+          <h3>Nature 5-Fold Molecule-Disjoint CV (5-Band Sweep)</h3>
+          <table>
+                  <thead><tr><th>Model (100% Fair Same Split)</th><th>MAE</th><th>Macro-5 MAE</th><th>R²</th><th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th></tr></thead>
+                  <tbody><tr class="">
+                          <td><strong>Pure Physics (0 ML)</strong></td>
+                          <td><strong>17.07</strong></td>
+                          <td><strong>26.36</strong></td>
+                          <td><strong>+0.014</strong></td>
+                          <td><strong>36.7</strong><br><span class="muted">+34.2</span></td><td><strong>34.8</strong><br><span class="muted">+26.7</span></td><td><strong>26.9</strong><br><span class="muted">+12.4</span></td><td><strong>22.6</strong><br><span class="muted">+3.6</span></td><td><strong>10.8</strong><br><span class="muted">-5.3</span></td>
+                        </tr><tr class="row-highlight">
+                          <td><strong>M8 Uncapped Physics (γ=0.0, unweighted)</strong></td>
+                          <td><strong>16.27</strong></td>
+                          <td><strong>25.76</strong></td>
+                          <td><strong>+0.128</strong></td>
+                          <td><strong>39.5</strong><br><span class="muted">+36.6</span></td><td><strong>34.4</strong><br><span class="muted">+26.3</span></td><td><strong>24.5</strong><br><span class="muted">+6.5</span></td><td><strong>20.3</strong><br><span class="muted">+0.5</span></td><td><strong>10.1</strong><br><span class="muted">-5.7</span></td>
+                        </tr><tr class="row-highlight">
+                          <td><strong>M8 5-Band Balanced Physics (γ=0.50)</strong></td>
+                          <td><strong>18.58</strong></td>
+                          <td><strong>24.69</strong></td>
+                          <td><strong>-0.049</strong></td>
+                          <td><strong>33.3</strong><br><span class="muted">+29.8</span></td><td><strong>29.5</strong><br><span class="muted">+18.5</span></td><td><strong>23.8</strong><br><span class="muted">+1.6</span></td><td><strong>22.4</strong><br><span class="muted">-8.6</span></td><td><strong>14.5</strong><br><span class="muted">-11.2</span></td>
+                        </tr><tr class="">
+                          <td><strong>M8 5-Band Strong Balance (γ=0.75)</strong></td>
+                          <td><strong>20.77</strong></td>
+                          <td><strong>25.30</strong></td>
+                          <td><strong>-0.241</strong></td>
+                          <td><strong>30.7</strong><br><span class="muted">+27.5</span></td><td><strong>29.2</strong><br><span class="muted">+19.3</span></td><td><strong>24.4</strong><br><span class="muted">-1.5</span></td><td><strong>24.6</strong><br><span class="muted">-12.1</span></td><td><strong>17.6</strong><br><span class="muted">-14.9</span></td>
+                        </tr><tr class="">
+                          <td><strong>Fair XGBoost (identical 4,962 rows + r_bare)</strong></td>
+                          <td><strong>11.48</strong></td>
+                          <td><strong>17.00</strong></td>
+                          <td><strong>+0.615</strong></td>
+                          <td><strong>27.0</strong><br><span class="muted">+26.0</span></td><td><strong>21.5</strong><br><span class="muted">+19.5</span></td><td><strong>16.5</strong><br><span class="muted">+10.9</span></td><td><strong>11.9</strong><br><span class="muted">-2.6</span></td><td><strong>8.1</strong><br><span class="muted">-6.8</span></td>
+                        </tr><tr class="">
+                          <td><strong>Fair XGBoost (5-Band weighted)</strong></td>
+                          <td><strong>11.77</strong></td>
+                          <td><strong>15.60</strong></td>
+                          <td><strong>+0.623</strong></td>
+                          <td><strong>23.1</strong><br><span class="muted">+22.6</span></td><td><strong>19.2</strong><br><span class="muted">+17.5</span></td><td><strong>14.0</strong><br><span class="muted">+7.5</span></td><td><strong>12.3</strong><br><span class="muted">-5.3</span></td><td><strong>9.4</strong><br><span class="muted">-8.1</span></td>
+                        </tr></tbody>
+                </table>
+          <h3>Nature 5-Fold Paper-Disjoint CV (5-Band Sweep)</h3>
+          <table>
+                  <thead><tr><th>Model (100% Fair Same Split)</th><th>MAE</th><th>Macro-5 MAE</th><th>R²</th><th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th></tr></thead>
+                  <tbody><tr class="">
+                          <td><strong>Pure Physics (0 ML)</strong></td>
+                          <td><strong>17.07</strong></td>
+                          <td><strong>26.36</strong></td>
+                          <td><strong>+0.014</strong></td>
+                          <td><strong>36.7</strong><br><span class="muted">+34.2</span></td><td><strong>34.8</strong><br><span class="muted">+26.7</span></td><td><strong>26.9</strong><br><span class="muted">+12.4</span></td><td><strong>22.6</strong><br><span class="muted">+3.6</span></td><td><strong>10.8</strong><br><span class="muted">-5.3</span></td>
+                        </tr><tr class="row-highlight">
+                          <td><strong>M8 Uncapped Physics (γ=0.0, unweighted)</strong></td>
+                          <td><strong>16.10</strong></td>
+                          <td><strong>25.79</strong></td>
+                          <td><strong>+0.179</strong></td>
+                          <td><strong>39.7</strong><br><span class="muted">+37.9</span></td><td><strong>34.5</strong><br><span class="muted">+30.2</span></td><td><strong>25.6</strong><br><span class="muted">+7.9</span></td><td><strong>19.4</strong><br><span class="muted">+2.8</span></td><td><strong>9.9</strong><br><span class="muted">-6.2</span></td>
+                        </tr><tr class="">
+                          <td><strong>M8 5-Band Balanced Physics (γ=0.50)</strong></td>
+                          <td><strong>19.53</strong></td>
+                          <td><strong>25.80</strong></td>
+                          <td><strong>-0.111</strong></td>
+                          <td><strong>36.2</strong><br><span class="muted">+33.7</span></td><td><strong>30.6</strong><br><span class="muted">+23.6</span></td><td><strong>25.2</strong><br><span class="muted">+2.5</span></td><td><strong>21.6</strong><br><span class="muted">-3.5</span></td><td><strong>15.5</strong><br><span class="muted">-12.4</span></td>
+                        </tr><tr class="row-highlight">
+                          <td><strong>M8 5-Band Strong Balance (γ=0.75)</strong></td>
+                          <td><strong>19.47</strong></td>
+                          <td><strong>24.08</strong></td>
+                          <td><strong>-0.106</strong></td>
+                          <td><strong>30.8</strong><br><span class="muted">+28.7</span></td><td><strong>27.5</strong><br><span class="muted">+18.4</span></td><td><strong>24.5</strong><br><span class="muted">-0.2</span></td><td><strong>21.2</strong><br><span class="muted">-6.5</span></td><td><strong>16.5</strong><br><span class="muted">-13.8</span></td>
+                        </tr><tr class="">
+                          <td><strong>Fair XGBoost (identical 4,962 rows + r_bare)</strong></td>
+                          <td><strong>14.47</strong></td>
+                          <td><strong>21.06</strong></td>
+                          <td><strong>+0.420</strong></td>
+                          <td><strong>37.1</strong><br><span class="muted">+36.9</span></td><td><strong>26.3</strong><br><span class="muted">+24.2</span></td><td><strong>17.3</strong><br><span class="muted">+10.8</span></td><td><strong>14.1</strong><br><span class="muted">-1.1</span></td><td><strong>10.6</strong><br><span class="muted">-9.2</span></td>
+                        </tr><tr class="">
+                          <td><strong>Fair XGBoost (5-Band weighted)</strong></td>
+                          <td><strong>15.06</strong></td>
+                          <td><strong>19.97</strong></td>
+                          <td><strong>+0.410</strong></td>
+                          <td><strong>34.5</strong><br><span class="muted">+34.4</span></td><td><strong>23.4</strong><br><span class="muted">+21.6</span></td><td><strong>15.5</strong><br><span class="muted">+7.9</span></td><td><strong>14.3</strong><br><span class="muted">-3.8</span></td><td><strong>12.2</strong><br><span class="muted">-11.0</span></td>
+                        </tr></tbody>
+                </table>
+        </section>
+    <footer class="foot">HeatDraft v2 Report Suite · Generated 2026-11-30 directly from verified disk artifacts (<code>runs/*/metrics.json</code>, <code>datasets/open_corpus/CATALOG.md</code>) · Zero Additive Residual (<code>NO_ADDITIVE_RESIDUAL = True</code>)</footer>
   </main>
 </div>
 

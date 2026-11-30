@@ -27,6 +27,7 @@ BASELINE_NUM_COLS: tuple[str, ...] = (
     "molar_volume_cm3_mol",
     "d_bulk_25_m2_s",
     "r_stokes_25_m",
+    "r_min_proj_m",
     "asphericity",
     "log_kow",
     "pka1",
@@ -107,6 +108,7 @@ def fit_predict_xgboost(
     df_train: pd.DataFrame,
     df_eval_dict: dict[str, pd.DataFrame],
     seed: int = 42,
+    sample_weight: np.ndarray | None = None,
 ) -> dict[str, np.ndarray]:
     X_tr, med = extract_feature_matrix(df_train)
     y_tr = 100.0 * df_train["rejection_frac"].to_numpy(dtype=np.float32)
@@ -122,7 +124,7 @@ def fit_predict_xgboost(
         n_jobs=4,
         verbosity=0,
     )
-    model.fit(X_tr, y_tr)
+    model.fit(X_tr, y_tr, sample_weight=sample_weight)
     out: dict[str, np.ndarray] = {}
     for k, df_e in df_eval_dict.items():
         X_e, _ = extract_feature_matrix(df_e, medians=med)

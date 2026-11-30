@@ -1,136 +1,103 @@
-# HeatDraft
+# HeatDraft v2
 
-**Automated contaminant removal-rate prediction for nanofiltration and reverse-osmosis membranes.**
+**Sequential, condition-routed, differentiable first-principles NF/RO contaminant rejection simulator with strictly bounded ML empirical closures (`NO_ADDITIVE_RESIDUAL = True`).**
 
-A hybrid physics–machine-learning framework in which learning may act *only* through named,
-bounded, auditable physical parameters. Four complete architectures were built and three were
-abandoned; the failures are documented as carefully as the results.
-
-| | |
-|---|---|
-| **Internal holdout** | 369 molecule-disjoint rows · coupled V3 MAE **12.29 pp** · bias **−0.15** |
-| **External PFAS corpus** | 2,170 uncensored rows · hybrid MAE **10.58 pp** · 85.76% within ±20 pp |
-| **Promotion decision** | **FALSE** — architecture accepted, model not promoted to production |
+> **Current Status (Honest Assessment):** Architecture, unit-verified physics engine (`34/34` tests), open-access data curation (`20` sources, `227 MB`), gate-first zero-guessing engine, and fair ML benchmarks are complete on branch `v2-revamp`. **Not yet Q1 submission-ready:** the model beats fair apples-to-apples ML baselines on Unseen-Reference Inorganic Ions (`13.03` pp MAE, $R^2 = +0.576$ vs. Fair XGBoost `17.91`, $R^2 = +0.405$) and Unseen-Membrane LOMO MAE (`13.71` vs. XGBoost `14.62`), **but still trails XGBoost substantially on Molecule-Disjoint CV (`16.01` vs. `11.48`, $R^2 = +0.204$ vs. `+0.615`), Paper-Disjoint CV (`16.10` vs. `14.47`), and low-rejection `0–40%` bands (`28–33 pp` OOF).** Legacy v1 is preserved read-only under `legacy/` (git tag `v1-legacy-archive`).
 
 ---
 
-## Start here
+## Key Entry Points
 
-| Deliverable | Path |
-|---|---|
-| **Master technical report** (complete, 4,200+ lines) | [`docs/HeatDraft_Master_Technical_Report.md`](docs/HeatDraft_Master_Technical_Report.md) |
-| **Thesis presentation — plain-language story** (34 slides, problems → solutions, speaker notes) | `output/HeatDraft_Thesis_Story_Deck.pptx` · build: [`scripts/build_thesis_deck_v2.py`](scripts/build_thesis_deck_v2.py) |
-| Thesis presentation — technical (41 slides) | `output/HeatDraft_Thesis_Master_Deck.pptx` |
-| Deck build script (reproducible) | [`scripts/build_thesis_deck.py`](scripts/build_thesis_deck.py) |
-
-The master report is self-contained: every quantitative claim in it is traceable to a named
-artifact under `results/`, `models/` or `docs/`.
+| Artifact | Path | Purpose |
+|---|---|---|
+| **HTML Report Suite (8 linked reports)** | [`reports/index.html`](reports/index.html) | Interactive portal linking Master Report, M6/M7/M8 Benchmarks, 20%-Band Forensics, Equations & Gating, Open Corpus Catalog, and Roadmap |
+| **Equation Blueprint (SI, Stages 0–9)** | [`EQUATION_SEQUENCE.md`](EQUATION_SEQUENCE.md) | Complete specification of exact physical `[LAW]` equations, `[GATE]` conditions, and bounded `[EMP -> ML]` closures |
+| **Living Milestone Roadmap** | [`ROADMAP.md`](ROADMAP.md) | M0–M8 verified metrics, honest failure analysis, and M9 low-removal targets |
+| **Open-Access Data Catalog** | [`datasets/open_corpus/CATALOG.md`](datasets/open_corpus/CATALOG.md) | 20 downloaded open-access membrane sources (`145` tables, `227.2 MB`, `463,586` raw rows) |
 
 ---
 
-## Repository structure
+## Repository Structure (`v2-revamp`)
 
-```
-README.md               Entry point (this file)
-app/                    Web dashboard — HTML/CSS/JS plus embedded reference dataset
-archive/                Superseded experiments and disposable scratch
-  legacy_deck_build/      Previous deck toolchain (codex-pptx, codex-finalizer)
-  scratch/                Test documents and intermediate render helpers
-data/                   Nature paper.xlsx — the primary 1,501-row source workbook
-datasets/
-  external/               PFAS corpus (Tomsovic et al. 2026), PubChem SMILES cache
-  radjenovic_2008_watres.csv
-docs/                   Technical documentation
-  applications/           PhD application narrative and response documents
-  references/             External papers, equation handbooks, source PDFs
-models/                 Trained artifacts and calibrated parameter sets
-output/
-  assets/                 Generated deck charts (rebuilt by build_thesis_deck.py)
-  pdf/                    Rendered validation reports
-  *.pptx                  Presentation decks
-results/                Metrics JSON, per-row prediction CSVs, failure traces
-scripts/                Training, calibration, benchmarking, testing, tooling
-src/                    Runtime library
-tmp/                    Disposable browser/render cache — gitignored, safe to delete
-visualizations/         Diagnostic plots from the ML pipeline
+```text
+README.md                       This file (v2 entry point)
+EQUATION_SEQUENCE.md            Frozen SI physical laws, gates, and empirical closures (Stages 0-9)
+ROADMAP.md                      Living milestone log (M0-M8) and open bottlenecks
+pyproject.toml                  Package metadata & dependencies
+heatdraft/
+  constants.py                  Exact SI physical constants
+  engine.py                     Differentiable Stages 1-8 sequential physics engine (NO_ADDITIVE_RESIDUAL=True)
+  cli.py                        CLI for prediction, Stage 1-8 trace, and gate-first interval audit
+  data/                         SI schema, RDKit chemistry/SMILES repairs, membrane registry, open-corpus loaders
+  physics/                      Stages 1-8 SI equations (fluid_solute, speciation, membrane_state, hydrodynamics, transport)
+  routing/                      Condition-based physical regime router (R0 Abstain, R1-R7 passage mixing)
+  closures/                     LiteratureClosures, BoundedMLClosures (v2.0), ZoneSpecializedClosures (v2.1-v2.3), ZonePermeanceCalibrator & MonotoneBandRemovalCalibrator
+  gating/                       Strict academic gate-first executor (ACTIVE_EXACT / INTERVAL_BOUNDED / ABSTAIN; zero silent guessing)
+  eval/                         Metrics, cluster-bootstrap CIs, split conformal, zero-shot transfer, HTML report builder
+  training/                     M2-M8 training, fair ML baselines (XGBoost, RF, MLP, Unconstrained Hybrid), and ablation runners
+tests/                          34 automated unit, parity, invariance, gating, and monotonicity tests
+reports/                        8 interlinked HTML technical & diagnostic reports
+datasets/open_corpus/           20 open-access membrane repositories (raw files gitignored; CATALOG.md tracked)
+runs/                           Verified benchmark metrics JSONs and checkpoints (gitignored)
+legacy/                         Archived v1 codebase (also tagged v1-legacy-archive)
 ```
 
 ---
 
-## Documentation map
+## Verified Benchmark Scorecard (Honest, Apples-to-Apples)
 
-### Core technical documents (`docs/`)
+### 1. Multi-Corpus Untouched Holdouts (`M8`: ALL models trained on identical `4,962` rows — Unified TrOCs + 70% ref-split PFAS + 70% ref-split Ions + 644 ref-disjoint Single-Salt, all with `r_bare`)
 
-| Document | Scope |
-|---|---|
-| `HeatDraft_Master_Technical_Report.md` | Consolidated end-to-end report — **read this first** |
-| `HeatDraft_Next_Phase_Work_Plan.md` | Next-phase targets and task-by-task work procedure (file, code, test, pass/fail); verified starter code in `docs/next_phase_code/` |
-| `HeatDraft_Study_Guide.md` | Study guide: science and ML primers, line-by-line code walkthroughs, results, audit findings with runnable snippets, self-test Q&A |
-| `HeatDraft_Gap_Audit_and_Improvement_Roadmap.md` | Gap audit: equation coverage (119-entry handbook vs code), data availability, evidence/claims re-verification, and the roadmap for new equations, condition-based routing and gating |
-| `Equation_Error_Flow_and_Gated_Refinement.md` | The failure autopsy; gate taxonomy; required guards |
-| `Independent_Gated_Hybrid_Simulator.md` | V1 gated architecture, calibration, results, failures |
-| `Independent_Gated_Hybrid_V2_Parameter_Wiring.md` | V2 parameter routing, clash and consensus gates |
-| `Coupled_Physics_Hybrid_V3.md` | V3 coupled architecture and diagnostics |
-| `Engine_Equations_Calibrated.md` | Complete legacy equation sheet, in evaluation order |
-| `Membrane_Equations_Comprehensive_Flows.md` | Theory handbook: 12 equation chains, 4 hubs, 7 feedback loops |
-| `External_Dataset_Validation.md` | PFAS corpus validation |
-| `Hybrid_Rejection_Model.md` | Situation-aware residual hybrid |
-| `Missing_Parameter_Inference.md` | Parameter-resolution policies and inverse calibration |
-| `Empirical_Conditions.md` | Bounded empirical-condition subsystem |
-| `HeatDraft_Comprehensive_Report.md` | ML pipeline architecture (Parts 1–4 consolidated) |
-| `Part_{1,2,3,4}_Detailed.md` | Original ML pipeline write-ups (superseded) |
+| Holdout (Strict Unseen Papers / Study) | Model | MAE (pp) | Macro 5-Band MAE | $R^2$ | `0–20%` | `20–40%` | `40–60%` | `60–80%` | `80–100%` |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Unseen-Ref Ions** (`320` rows, 7 papers) | Pure Physics (0 ML) | `23.10` | `42.34` | `-0.572` | `80.3` | `63.1` | `36.8` | `25.4` | `6.1` |
+| | **M8 Physics 5-Band (`γ=0.50`)** | **`13.03`** | **`20.62`** | **`+0.576`** | `32.5` | `27.9` | `22.0` | **`14.5`** | **`6.1`** |
+| | Fair XGBoost | `17.91` | `21.37` | `+0.405` | `36.5` | `25.5` | `14.3` | `14.8` | `15.7` |
+| | Fair XGBoost (5-Band weighted) | `21.79` | `20.61` | `+0.121` | `28.7` | `20.1` | `13.2` | `17.2` | `23.9` |
+| | Fair Random Forest | `21.22` | `21.22` | `+0.128` | `28.8` | `24.9` | `14.1` | `15.8` | `22.5` |
+| | Fair Unconstrained Hybrid | `17.65` | `22.70` | `+0.381` | `39.2` | `27.8` | `16.2` | `16.8` | `13.5` |
+| **Unseen-Ref PFAS** (`734` rows, 18 papers) | Pure Physics (0 ML) | `7.56` | `31.81` | `+0.005` | — | `71.8` | `34.6` | `16.4` | **`4.4`** |
+| | M8 Physics 5-Band (`γ=0.50`) | `9.76` | `27.63` | `-0.384` | — | `65.4` | `26.2` | `10.6` | `8.3` |
+| | M8 Physics 5-Band (`γ=0.75`) | **`7.33`** | `27.93` | `+0.198` | — | `68.9` | `25.5` | `12.1` | `5.2` |
+| | Fair XGBoost | `9.31` | `22.23` | `+0.206` | — | `51.0` | `21.9` | **`7.7`** | `8.4` |
+| | Fair Random Forest | `8.50` | `23.92` | **`+0.267`** | — | `58.9` | `20.1` | `9.4` | `7.4` |
+| **Untouched Zenodo 2025** (`120` rows) | Pure Physics (0 ML) | `16.55` | `43.80` | `-0.326` | `92.2` | `64.3` | `33.7` | `22.8` | **`6.0`** |
+| | M6b/M7 Zone Physics (`+ZPS`) | `16.19` | `40.02` | `-0.148` | `81.1` | `63.7` | `27.3` | `19.5` | `8.1` |
+| | Fair XGBoost | `16.56` | `39.66` | `-0.159` | `89.7` | `59.7` | `23.3` | `16.1` | `9.6` |
+| | Fair Unconstrained Hybrid | **`15.81`** | `41.45` | `-0.205` | `91.9` | `63.7` | `26.3` | `18.2` | `7.2` |
 
-### Runtime source (`src/`)
+### 2. Nature `1,501`-Row Internal Cross-Validation (`M6` / `M6c` / `M8`)
 
-| File | Lines | Role |
-|---|---:|---|
-| `simulate_removal.py` | 1,898 | `OmniMembraneSimulator` — first-principles engine (RO/NF/MD/PRO/ED) |
-| `heatdraft_pipeline.py` | 1,247 | Data pipeline, RDKit/PubChem/XGBoost imputation, `TabularAttentionNet` |
-| `gated_hybrid_simulator.py` | 897 | `GatedTransportSimulator`, `IndependentGatedHybrid`, `CoupledPhysicsHybrid` |
-| `hybrid_rejection.py` | 419 | `HybridRejectionPredictor` — situation-aware residual hybrid |
-| `parameter_resolution.py` | 299 | Provenance and confidence machinery |
-| `server.py` | 232 | Flask inference API |
-| `inverse_calibration.py` | 194 | `BoundedInverseCalibrator` — the only target-aware component |
+| CV Protocol | Pure Physics | Best Bounded Physics (`v2.1–v2.3`) | Fair XGBoost | Fair Unconstrained Hybrid |
+|---|---:|---:|---:|---:|
+| **5-Fold Molecule-Disjoint** | `17.07` ($R^2=+0.014$) | `16.01` ($R^2=+0.204$, `M6c`) | **`11.48`** ($R^2=+0.615$) | `12.84` ($R^2=+0.434$) |
+| **18-Fold Unseen-Membrane LOMO** | `15.86` ($R^2=+0.018$) | `13.71` ($R^2=+0.292$, `M6`) / `14.29` ($R^2=+0.297$, `M7`) | `14.62` ($R^2=+0.429$) | **`13.06`** ($R^2=+0.383$) |
+| **5-Fold Paper-Disjoint** | `17.07` ($R^2=+0.014$) | `16.10` ($R^2=+0.179$, `M8`) / `16.34` ($R^2=+0.202$, `M7`) | `14.47` ($R^2=+0.420$) | **`13.59`** ($R^2=+0.404$) |
 
 ---
 
-## Reproducing the results
+## Known Open Bottlenecks (Stated Without Softening)
+
+1. **Low-removal (`0–40%`) accuracy vs. `80–100%` stability trade-off:** Uncapping NF matrix leakage and applying `γ=0.50` 5-band weighting broke the training-set ceiling (`0–20%` dropped from `48.2 → 20.1 pp` in-sample) and lifted Unseen-Ref Ions to `13.03` ($R^2 = +0.576$), but on Nature OOF CV, 5-band weighting traded `80–100%` accuracy (`10.1 → 14.5 pp`) for low-band gains (`39.5 → 33.3 pp`), hurting overall $R^2$.
+2. **Ions vs. PFAS sensitivity under shared wide-pore `#1A`:** Widening `#1A` to `±0.72` log caused `γ=0.50` to excel on Ions (`13.03`, $R^2=+0.576$) while hurting PFAS (`9.76`, $R^2=-0.384$), whereas `γ=0.75` flipped (`7.33` / `+0.198` on PFAS, `18.90` on Ions).
+3. **Organic feature expressiveness vs. XGBoost (`16.01` vs. `11.48` on Molecule CV):** Missing operating conditions in Nature (`0%` real $T, I, u, J_w$) plus coupon-level variability across labs still favor tree ensembles when membranes are shared between train and test.
+4. **Zenodo 2025 negative $R^2$ across all models (`-0.15` to `-0.40`):** Driven by 7 of 120 rows (`Malathion 0%`, `Carbofuran 0%`, `PFOS 35.5%` on dense seawater RO `SW30HR`), where all 10 models fail identically.
+
+---
+
+## Reproducing Everything
 
 ```powershell
-$env:PYTHONPATH='F:\heatdraft local\src;F:\heatdraft local\scripts'
+# Run full automated test suite (34/34 unit, parity, invariance, gating & monotonicity tests)
+python -X utf8 -m pytest -q
+
+# Rebuild all 8 interlinked HTML reports from verified disk artifacts
+python -X utf8 -m heatdraft.eval.build_html_report
+
+# Run M8 fair 5-band recovery + apples-to-apples ML baselines
+python -X utf8 -m heatdraft.training.run_m8_5band_recovery
+
+# Live CLI trace or strict gate-first interval audit on any Nature row
+python -X utf8 -m heatdraft.cli trace --row 0
+python -X utf8 -m heatdraft.cli gated --row 0
 ```
-
-| Task | Command |
-|---|---|
-| Data-quality audit | `python scripts\deep_data_quality_audit.py` |
-| Equation failure trace | `python scripts\trace_equation_failures.py` |
-| Physics calibration | `python scripts\calibrate.py` |
-| Residual hybrid training | `python scripts\train_hybrid_residual.py` |
-| Gated hybrid V1/V2 | `python scripts\train_independent_gated_hybrid.py` |
-| Coupled hybrid V3 | `python scripts\train_coupled_gated_hybrid.py` |
-| External PFAS benchmark | `python scripts\benchmark_pfas_external.py` |
-| Serve the application | `python src\server.py` → http://127.0.0.1:5000 |
-| Rebuild the thesis deck | `python scripts\build_thesis_deck.py` |
-
-**Environment:** Python 3.14 · RDKit, scikit-learn, XGBoost, PyTorch, Optuna, pandas, NumPy,
-SciPy, matplotlib, Flask, Flask-CORS, joblib, python-pptx.
-
----
-
-## What this project actually establishes
-
-**Accepted.** An architecture in which machine learning predicts bounded log-scale modifiers for
-13 *named* physical parameters, gated by domain, completeness, mechanism-clash and structure
-confidence, after which the complete equation graph is rerun. The runtime asserts
-`no_additive_residual = true`: there is no path from ML to the output that does not travel
-through a named physical mechanism.
-
-**Not established.** Statistical promotion. Coupled V3 records 12.29 MAE against the saved legacy
-hybrid's 10.55 internally, and 14.12 against 13.37 on the 16-row external check. Two hard
-promotion criteria fail, so the decision is **false** and is not revisited by re-weighting
-metrics until it passes.
-
-**Binding constraints for future work.** Membrane-specific state, zwitterionic and multi-site
-charge representation, molecular orientation, and the absence of membrane-disjoint validation.
-
-See §22 of the master report for all twenty-four recorded limitations, stated without softening.

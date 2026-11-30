@@ -129,7 +129,7 @@ def nf_dual_pathway_intrinsic_passage(
     Guarantees P_dual in [0, 1], reduces identically to P_pore when f_mat = 0 or B_mat -> 0.
     """
     p_mat = solution_diffusion_intrinsic_passage(J_w_m_s, B_matrix_m_s)
-    f_safe = torch.clamp(f_matrix_coupling, min=0.0, max=0.90)
+    f_safe = torch.clamp(f_matrix_coupling, min=0.0, max=0.98)
     return torch.clamp(1.0 - (1.0 - torch.clamp(P_pore, 0.0, 1.0)) * (1.0 - f_safe * p_mat), min=0.0, max=1.0)
 
 
