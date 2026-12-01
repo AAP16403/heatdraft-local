@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "heatdraft"
-version = "2.0.0-dev"
+version = "2.3.0"
 description = "Sequential, condition-routed NF/RO membrane physics with differentiable ML-tuned empirical closures."
 requires-python = ">=3.11"
 dependencies = [
@@ -14,7 +14,17 @@ dependencies = [
     "torch",
     "rdkit",
     "openpyxl",
+    "scikit-learn",
+    "xgboost",
 ]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+heatdraft = "heatdraft.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["heatdraft*"]

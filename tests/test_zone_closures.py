@@ -122,3 +122,34 @@ def test_monotone_20pct_band_calibrator_strict_monotonicity():
         assert len(vals) == 6
         assert all(0.0 <= v <= 100.0 for v in vals)
         assert all(vals[i] < vals[i + 1] for i in range(5)), f"Non-monotonic 20% bands for {zname}: {vals}"
+
+
+def test_p147_p148_zero_cross_zone_leakage_between_z2_z3_and_z4():
+    """Verify P-147 (Z3_CO cannot corrupt Z4_CI X_d) and P-148 (Z2_NF r_sol cannot drift Router lambda)."""
+    b = _sample_batch()
+    zc = ZoneSpecializedClosures(hidden_dim=12, abraham_dropout_p=0.0)
+    zc.eval()
+    eng = SequentialMembraneEngine(zc, RegimeRouter())
+    with torch.no_grad():
+        o_base = eng(b)
+
+    # P-148: Wildly perturb Z2_NF r_sol -> Stage 5 lambda & route_weights MUST stay bit-identical!
+    with torch.no_grad():
+        zc.z2_rsol_base.fill_(4.0)
+        o_z2 = eng(b)
+    assert torch.allclose(o_base.ledger["lambda"], o_z2.ledger["lambda"], atol=1e-7)
+    assert torch.allclose(o_base.route_weights, o_z2.route_weights, atol=1e-7)
+
+    # P-147: Wildly perturb Z3_CO charge -> Stage 3 baseline X_d & P_r6 PFAS MUST stay bit-identical!
+    with torch.no_grad():
+        zc.z2_rsol_base.fill_(0.0)
+        zc.z3_chg_base.fill_(5.0)
+        o_z3 = eng(b)
+    assert torch.allclose(o_base.ledger["X_d"], o_z3.ledger["X_d"], atol=1e-6)
+    assert torch.allclose(o_base.ledger["P_r6"], o_z3.ledger["P_r6"], atol=1e-6)
+    # P-162: Uncompacted r_p_eff_m invariant to pressure perturbation
+    b_hi_p = {k: v.clone() for k, v in b.items()}
+    b_hi_p["pressure_pa"] = b_hi_p["pressure_pa"] * 2.5
+    with torch.no_grad():
+        o_hi = eng(b_hi_p)
+    assert torch.allclose(o_z3.closures.r_p_eff_m, o_hi.closures.r_p_eff_m, atol=1e-12)

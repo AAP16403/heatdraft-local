@@ -222,9 +222,9 @@ window.MathJax = {
 <div class="layout">
   <nav class="sidebar">
     <h2>HeatDraft v2</h2>
-    <span class="sub">Generated 2026-11-30<br>Branch: <code>v2-revamp</code></span>
+    <span class="sub">Generated 2026-12-01<br>Branch: <code>v2-revamp</code></span>
     <a href="#eq-all">1. All 27 Equations (0–8)</a>
-    <a href="#closures">2. 6 ML Empirical Closures</a>
+    <a href="#closures">2. 9 ML Empirical Closures</a>
     <a href="#regimes">3. Regime Router (R0–R7)</a>
     <a href="#gates">4. Academic Gate Matrix</a>
   </nav>
@@ -287,7 +287,7 @@ window.MathJax = {
         <tr data-stage="Stage 1" data-kind="LAW">
           <td><strong>EQ-1.5</strong><br><span class="muted">Stage 1</span></td>
           <td><strong>Piecewise ASTM Temperature Correction Factor for Permeability (Handbook #51)</strong><br><span class="badge badge-law">EXACT LAW</span><br><code class="code-loc">heatdraft/physics/fluid_solute.py :: water_permeability_at_T</code></td>
-          <td class="math-cell">\[A(T) = A_{25}\exp\!\left[k_{\text{TCF}}\left(\frac{1}{298.15} - \frac{1}{T}\right)\right], \quad k_{\text{TCF}}=\begin{cases}2640 & T \ge 298.15\text{ K}\\ 3020 & T < 298.15\text{ K}\end{cases}\]</td>
+          <td class="math-cell">\[A(T) = A_{25}\exp\!\left[k_{\text{TCF}}\left(\frac{1}{298.15} - \frac{1}{T}\right)\right], \quad k_{\text{TCF}}=\begin{cases}2640 &amp; T \ge 298.15\text{ K}\\ 3020 &amp; T &lt; 298.15\text{ K}\end{cases}\]</td>
           <td>G1.1: Replaces dead legacy TCF code; switches activation slope cleanly at 25 °C.</td>
         </tr>
         <tr data-stage="Stage 1" data-kind="LAW">
@@ -311,7 +311,7 @@ window.MathJax = {
         <tr data-stage="Stage 2" data-kind="LAW">
           <td><strong>EQ-2.3</strong><br><span class="muted">Stage 2</span></td>
           <td><strong>pH-Dependent Distribution Coefficient logD(pH)</strong><br><span class="badge badge-law">EXACT LAW</span><br><code class="code-loc">heatdraft/physics/speciation.py :: log_d_at_ph</code></td>
-          <td class="math-cell">\[\log D(\text{pH}) = \begin{cases}\text{interp}(\log D_{5.5}, \log D_{7.4}) & \text{if both measured}\\ \log K_{ow} + \log_{10}(\alpha_{\text{neut}} + 10^{-3}(1-\alpha_{\text{neut}})) & \text{otherwise}\end{cases}\]</td>
+          <td class="math-cell">\[\log D(\text{pH}) = \begin{cases}\text{interp}(\log D_{5.5}, \log D_{7.4}) &amp; \text{if both measured}\\ \log K_{ow} + \log_{10}(\alpha_{\text{neut}} + 10^{-3}(1-\alpha_{\text{neut}})) &amp; \text{otherwise}\end{cases}\]</td>
           <td>Uses measured logD(5.5/7.4) when available; Henderson–Hasselbalch shift otherwise.</td>
         </tr>
         <tr data-stage="Stage 2" data-kind="LAW">
@@ -347,13 +347,13 @@ window.MathJax = {
         <tr data-stage="Stage 4" data-kind="LAW + EMP">
           <td><strong>EQ-4.1</strong><br><span class="muted">Stage 4</span></td>
           <td><strong>Condition-Selected Sherwood Mass Transfer k_mt (Handbook #6, #75, #119, N4, Closure #4)</strong><br><span class="badge badge-emp">LAW + EMP → ML</span><br><code class="code-loc">heatdraft/physics/hydrodynamics.py :: mass_transfer_coefficient; gating/conditions.py :: gate_sherwood_mass_transfer</code></td>
-          <td class="math-cell">\[Sh = \begin{cases}1.85(Re\,Sc\,d_h/L)^{1/3} & \text{flat laminar }(Re<2100)\\ 0.023\,Re^{0.8}Sc^{0.33} & \text{flat turbulent }(Re\ge 2100)\\ 0.065\,Re^{0.875}Sc^{0.25} & \text{spacer/spiral}\\ 0.23\,Re_{\text{rot}}^{0.567}Sc^{0.33} & \text{stirred dead-end}\end{cases}, \qquad k_{mt} = \gamma_k\frac{Sh\,D_\infty}{d_h}\]</td>
+          <td class="math-cell">\[Sh = \begin{cases}1.85(Re\,Sc\,d_h/L)^{1/3} &amp; \text{flat laminar }(Re&lt;2100)\\ 0.023\,Re^{0.8}Sc^{0.33} &amp; \text{flat turbulent }(Re\ge 2100)\\ 0.065\,Re^{0.875}Sc^{0.25} &amp; \text{spacer/spiral}\\ 0.23\,Re_{\text{rot}}^{0.567}Sc^{0.33} &amp; \text{stirred dead-end}\end{cases}, \qquad k_{mt} = \gamma_k\frac{Sh\,D_\infty}{d_h}\]</td>
           <td>G4.1: Routes strictly by cell geometry &amp; Re when u/rpm measured (quarantining u &gt; 2 m/s); INTERVAL_BOUNDED over [1.5e-5, 7.5e-5] m/s when unmeasured.</td>
         </tr>
         <tr data-stage="Stage 4" data-kind="LAW">
           <td><strong>EQ-4.2</strong><br><span class="muted">Stage 4</span></td>
           <td><strong>Van &#x27;t Hoff Background Osmotic Pressure &amp; Coupled Picard Flux Loop (Handbook #19, #26, #92, N1–N2)</strong><br><span class="badge badge-law">EXACT LAW</span><br><code class="code-loc">heatdraft/physics/hydrodynamics.py :: background_osmotic_pressure, coupled_water_flux</code></td>
-          <td class="math-cell">\[\pi_b = \phi_{\text{osm}}(2I)RT\;\;(I>5\text{ mM}), \qquad J_w = A(T)\Big[\Delta P - \sigma_{\text{salt}}\,\pi_b\exp\!\left(\frac{J_w}{k_{mt}}\right)\Big]\]</td>
+          <td class="math-cell">\[\pi_b = \phi_{\text{osm}}(2I)RT\;\;(I&gt;5\text{ mM}), \qquad J_w = A(T)\Big[\Delta P - \sigma_{\text{salt}}\,\pi_b\exp\!\left(\frac{J_w}{k_{mt}}\right)\Big]\]</td>
           <td>G4.2/G4.3: Uses directly measured flux J_w when available; otherwise solves damped Picard iteration (8 steps, fully differentiable). Osmotic term active iff I &gt; 5 mM measured.</td>
         </tr>
         <tr data-stage="Stage 5" data-kind="GATE">
@@ -383,7 +383,7 @@ window.MathJax = {
         <tr data-stage="Stage 6C" data-kind="LAW">
           <td><strong>EQ-6C.1</strong><br><span class="muted">Stage 6C</span></td>
           <td><strong>Two-Interface Donnan Transport Factor (Handbook #12, #34, N12)</strong><br><span class="badge badge-law">EXACT LAW</span><br><code class="code-loc">heatdraft/physics/transport.py :: donnan_partition, two_interface_donnan_transport_factor</code></td>
-          <td class="math-cell">\[\ln\Phi_D = -\bar{z}\,\operatorname{asinh}\!\left(\frac{X_d}{2I}\right), \qquad \Phi_{D,\text{eff}} = \begin{cases}\exp(\ln\Phi_D) & \bar{z}X_d > 0\text{ (co-ion exclusion)}\\ 1 + 0.6\tanh(\tfrac{1}{2}\ln\Phi_D) & \bar{z}X_d < 0\text{ (two-interface counter-ion)}\end{cases}\]</td>
+          <td class="math-cell">\[\ln\Phi_D = -\bar{z}\,\operatorname{asinh}\!\left(\frac{X_d}{2I}\right), \qquad \Phi_{D,\text{eff}} = \begin{cases}\exp(\ln\Phi_D) &amp; \bar{z}X_d &gt; 0\text{ (co-ion exclusion)}\\ 1 + 0.6\tanh(\tfrac{1}{2}\ln\Phi_D) &amp; \bar{z}X_d &lt; 0\text{ (two-interface counter-ion)}\end{cases}\]</td>
           <td>G6.3: Active iff |z_bar| &gt;= 0.10, f_zw &lt;= 0.5, and xi &gt; 0.10. Accounts for permeate-side Donnan barrier preventing 20x cation flux blowup.</td>
         </tr>
         <tr data-stage="Stage 6C" data-kind="LAW">
@@ -400,8 +400,8 @@ window.MathJax = {
         </tr>
         <tr data-stage="Stage 6D" data-kind="LAW + EMP">
           <td><strong>EQ-6D</strong><br><span class="muted">Stage 6D</span></td>
-          <td><strong>Parallel Membrane Defect-Floor Leakage (Closure #5C)</strong><br><span class="badge badge-emp">LAW + EMP → ML</span><br><code class="code-loc">heatdraft/engine.py :: HeatDraftEngine.forward; closures/ml_closures.py</code></td>
-          <td class="math-cell">\[P_{\text{int,eff}} = p_{\text{def}} + (1 - p_{\text{def}})\,P_{\text{int}}, \qquad p_{\text{def}} \in [10^{-4},\; 0.08], \qquad R_{\text{int}} = 1 - P_{\text{int,eff}}\]</td>
+          <td><strong>Parallel Membrane Defect-Floor Leakage (Closure #5C)</strong><br><span class="badge badge-emp">LAW + EMP → ML</span><br><code class="code-loc">heatdraft/engine.py :: SequentialMembraneEngine.forward; closures/ml_closures.py</code></td>
+          <td class="math-cell">\[P_{\text{int,eff}} = p_{\text{def}} + (1 - p_{\text{def}})\,P_{\text{int}}, \qquad p_{\text{def}} \in [5\times 10^{-4},\; 0.08], \qquad R_{\text{int}} = 1 - P_{\text{int,eff}}\]</td>
           <td>Membrane-only parallel pinhole leakage preventing unphysical 100.00% ceilings on real commercial modules.</td>
         </tr>
         <tr data-stage="Stage 7" data-kind="LAW">
@@ -419,7 +419,7 @@ window.MathJax = {
       </table>
     </section>
     <section class="card" id="closures">
-      <h2>2. The 6 Named Bounded PyTorch Empirical Closures (<code>NO_ADDITIVE_RESIDUAL = True</code>)</h2>
+      <h2>2. The 9 Named Bounded PyTorch Empirical Closures (<code>NO_ADDITIVE_RESIDUAL = True</code>)</h2>
       <p>Machine learning never adds a black-box term to predicted rejection. Every learned parameter is centered at its literature prior (zero-init linear skip + <code>std=0.01</code> SiLU residual, <code>hidden_dim=16</code>, <code>dropout=0.15</code>) and strictly bounded by <code>tanh</code>. Membrane closures (#1A and #5C) are mathematically invariant to solute identity (verified by unit tests).</p>
       <table>
         <thead>
@@ -427,59 +427,66 @@ window.MathJax = {
         </thead>
         <tbody><tr>
           <td><strong>#1A</strong></td>
-          <td><strong>Membrane Pore Geometry (r_p, σ*)</strong></td>
-          <td><span class="badge badge-pass">STRICTLY membrane + ΔP only (zero solute inputs)</span></td>
-          <td>membrane class, log(MWCO), log(A_25), contact angle, log(ΔP)</td>
-          <td><code>r_p_scale ∈ exp(±0.45) [0.64×, 1.57×]; σ* ∈ [0.10, 0.45]</code></td>
+          <td><strong>Uncompacted Membrane Pore Geometry (r_p, σ*)</strong></td>
+          <td><span class="badge badge-pass">STRICTLY membrane-only (zero solute &amp; zero ΔP inputs; Stage 3 handles monotonic compaction)</span></td>
+          <td>log(r_p), log(MWCO), log(A_25), contact angle (masked), roughness (masked), mem_class(3), mem_mat(6) [14 dims]</td>
+          <td><code>Δln(r_p) ∈ ±0.45, r_p_eff ∈ [0.12, 2.0] nm; Δln(σ*−1.05) ∈ ±0.40, σ* ∈ [1.05, 1.85]</code></td>
           <td>EQ-3.1, EQ-3.2, EQ-6B.1, EQ-6B.2</td>
         </tr><tr>
           <td><strong>#1B</strong></td>
-          <td><strong>Solute Hydration Entry Radius (r_eff)</strong></td>
-          <td><span class="badge badge-pass">Solute + T only (zero membrane inputs)</span></td>
-          <td>log(MW), log(r_s), TPSA, HBD, HBA, |z̄|, z_rms, logD(pH), asphericity</td>
-          <td><code>r_eff_scale ∈ exp(±0.55) [0.58×, 1.73×]</code></td>
+          <td><strong>Solute Hydration Entry Radius (r_solute_scale)</strong></td>
+          <td><span class="badge badge-pass">STRICTLY solute-only (zero membrane inputs)</span></td>
+          <td>Abraham E/S/A/B/V (masked by has_abraham), has_abraham, logD(pH), log(MW), TPSA, |z̄|, asphericity, r_eff/r_s, is_pfas [13 dims]</td>
+          <td><code>r_solute_scale ∈ exp(±0.55) [0.58×, 1.73×]</code></td>
           <td>EQ-1.4, EQ-6B.1</td>
         </tr><tr>
           <td><strong>#2</strong></td>
-          <td><strong>Membrane Amphoteric Charge (X_d scale, pK_COOH)</strong></td>
-          <td><span class="badge badge-pass">Membrane + chemistry (pH, IEP, I, ζ)</span></td>
-          <td>membrane class, pH − IEP, ζ, log(I), contact angle, Ca²⁺</td>
-          <td><code>charge_scale ∈ exp(±0.80); pK_COOH ∈ [3.2, 5.2]</code></td>
+          <td><strong>Membrane Amphoteric Charge (charge_scale, pK_COOH)</strong></td>
+          <td><span class="badge badge-pass">Membrane + aqueous chemistry (zero solute inputs)</span></td>
+          <td>ζ (masked), δ_m charge (masked), pH − IEP, log(I) (masked), contact angle (masked), mem_class(3), mem_mat(6) [14 dims]</td>
+          <td><code>charge_scale ∈ exp(±1.60); pK_COOH ∈ [3.0, 5.4]</code></td>
           <td>EQ-3.3, EQ-6C.1</td>
         </tr><tr>
           <td><strong>#3</strong></td>
           <td><strong>Confined Pore Dielectric &amp; Image Force (ε*, α_im)</strong></td>
-          <td><span class="badge badge-pass">Membrane + pore scale + solute charge</span></td>
-          <td>membrane class, r_p, contact angle, z_rms, log(I)</td>
-          <td><code>ε* ∈ [6, 60]; α_im ∈ [0.05, 1.50]</code></td>
+          <td><span class="badge badge-pass">Confinement + polymer + solute polarity / PFAS headgroup</span></td>
+          <td>log(r_p), contact angle (masked), TPSA, is_pfas, pfas_headgroup(6), mem_mat(6) [16 dims]</td>
+          <td><code>ε* ∈ [6.0, 60.0] (global ML) / [6.0, 78.0] (zone v2.3); α_im ∈ 0.50·exp(±0.70)</code></td>
           <td>EQ-3.4, EQ-6C.2</td>
         </tr><tr>
           <td><strong>#4</strong></td>
           <td><strong>Sherwood Mass Transfer Correction (γ_k)</strong></td>
-          <td><span class="badge badge-pass">Hydrodynamics + diffusivity (u, d_h, Re, Sc)</span></td>
-          <td>log(Re), log(Sc), log(J_w), cell geometry, membrane class</td>
-          <td><code>γ_k ∈ exp(±0.60) [0.55×, 1.82×]</code></td>
+          <td><span class="badge badge-pass">Hydrodynamics + diffusivity (ΔP, A_25, D_T, cell type, mem class)</span></td>
+          <td>log(ΔP), log(A_25), log(D_T), cell_type(4), mem_class(3) [10 dims]</td>
+          <td><code>γ_k ∈ exp(±1.00) [0.37×, 2.72×]</code></td>
           <td>EQ-4.1, EQ-4.2, EQ-7</td>
         </tr><tr>
-          <td><strong>#5A / #5B</strong></td>
-          <td><strong>LSER Partitioning (K_m, Φ_aff) &amp; Free-Volume Diffusivity (D_m)</strong></td>
-          <td><span class="badge badge-pass">Solute + membrane polymer affinity</span></td>
-          <td>Abraham E/S/A/B/V (with availability flag), logD(pH), TPSA, HBD, HBA, V_b, contact angle, membrane class</td>
-          <td><code>Δlog10(K_m) ∈ ±1.20; Δln(D_m) ∈ ±1.40; Φ_aff ∈ exp(±1.20)</code></td>
+          <td><strong>#5A</strong></td>
+          <td><strong>LSER Partitioning (log10 K_m) &amp; Decoupled Pore Affinity (Φ_aff)</strong></td>
+          <td><span class="badge badge-pass">Solute + membrane polymer affinity (separate RO K_m &amp; NF Φ_aff heads)</span></td>
+          <td>Abraham E/S/A/B/V (masked), has_abraham, logD(pH), TPSA, contact angle (masked), mem_class(3), mem_mat(6) [18 dims]</td>
+          <td><code>Δlog10(K_m) ∈ ±2.0, log10(K_m) ∈ [−4.0, 4.5]; Δln(Φ_aff) ∈ ±1.80, Φ_aff ∈ [0.08, 10.0]</code></td>
           <td>EQ-6A, EQ-6B.1, EQ-6C.3</td>
+        </tr><tr>
+          <td><strong>#5B</strong></td>
+          <td><strong>Free-Volume Intra-Membrane Diffusivity (D_m / D_∞)</strong></td>
+          <td><span class="badge badge-pass">Solute molar volume &amp; shape + membrane polymer</span></td>
+          <td>V_b^(2/3), log(MW), asphericity, r_eff/r_s, log(r_p), mem_class(3), mem_mat(6) [14 dims]</td>
+          <td><code>Δln(D_m) ∈ ±2.50, D_m/D_∞ ∈ [10⁻⁷, 0.20]</code></td>
+          <td>EQ-6A</td>
         </tr><tr>
           <td><strong>#5C</strong></td>
           <td><strong>Membrane Parallel Defect Floor (p_def)</strong></td>
-          <td><span class="badge badge-pass">STRICTLY membrane + ΔP only (zero solute inputs)</span></td>
-          <td>membrane class, log(MWCO), log(A_25), contact angle, log(ΔP)</td>
-          <td><code>p_def ∈ [10⁻⁴, 0.08]</code></td>
+          <td><span class="badge badge-pass">STRICTLY membrane-only (zero solute &amp; zero ΔP inputs)</span></td>
+          <td>log(r_p), log(A_25), roughness (masked), contact angle (masked), mem_class(3), mem_mat(6) [13 dims]</td>
+          <td><code>Δln(p_def) ∈ ±1.40, p_def ∈ [5×10⁻⁴, 0.08] (zone v2.3: [5×10⁻⁴, 0.045])</code></td>
           <td>EQ-6D</td>
         </tr><tr>
           <td><strong>#6</strong></td>
           <td><strong>Hydrophobic Langmuir Sorption (K_L, q_max)</strong></td>
           <td><span class="badge badge-pass">Hydrophobic neutral solute + polymer contact angle</span></td>
-          <td>logD(pH), TPSA, contact angle, membrane class</td>
-          <td><code>K_L scale ∈ exp(±1.0); q_max scale ∈ exp(±1.0)</code></td>
+          <td>logD(pH), logKow, contact angle (masked), mem_mat(6) [9 dims]</td>
+          <td><code>Δlog10(K_L) ∈ ±1.50, log10(K_L) ∈ [−3.5, 4.5]; q_max ∈ 0.02·exp(±1.50) mol/kg</code></td>
           <td>EQ-8</td>
         </tr></tbody>
       </table>
@@ -494,43 +501,43 @@ window.MathJax = {
         <tbody><tr>
           <td><strong>R0</strong></td>
           <td><strong>ABSTAIN (Out-of-Domain / Invalid)</strong></td>
-          <td>Invalid SMILES, |MW_smi−MW_rep| &gt; max(20, 0.1 MW), pH ∉ [0,14], T ∉ [273,373] K, or missing driving force</td>
+          <td>Invalid SMILES, Tier T3, pH ∉ [0,14], T ∉ [273.15,373.15] K, P ≤ 0 or &gt; 150 bar, or non-finite inputs</td>
           <td>Refuses prediction cleanly; never extrapolates garbage</td>
         </tr><tr>
           <td><strong>R1</strong></td>
           <td><strong>Dense RO Solution–Diffusion</strong></td>
-          <td>Dense RO (MWCO &lt; 150 Da), neutral (|z̄| &lt; 0.10), λ &lt; 1.05</td>
+          <td>Dense RO (MWCO &lt; 150 Da), neutral (|z̄| &lt; 0.10), λ &lt; 0.80 (hard eligibility mask)</td>
           <td>EQ-6A: LSER K_m + Free-Volume D_m → B/(J_w + B)</td>
         </tr><tr>
           <td><strong>R2</strong></td>
           <td><strong>NF Hindered Neutral Pore Flow</strong></td>
-          <td>NF/UF (MWCO ≥ 150 Da), neutral (|z̄| &lt; 0.10) or screened (ξ ≤ 0.10), λ &lt; 1.20</td>
-          <td>EQ-6B: Ferry Φ_s + Dechadilok–Deen (K_c, K_d) + 11-pt PSD + SKK</td>
+          <td>NF/UF (or large neutral on RO), neutral (|z̄| &lt; 0.10) or screened (ξ ≤ 0.10), λ &lt; 1.20</td>
+          <td>EQ-6B: Ferry Φ_s + Dechadilok–Deen (K_c, K_d) + r⁴-weighted 11-pt PSD + SKK</td>
         </tr><tr>
           <td><strong>R3</strong></td>
           <td><strong>Charged DSPM-DE / Hindered ENP</strong></td>
-          <td>Charged (|z̄| ≥ 0.10), non-zwitterion, electrostatic coupling ξ &gt; 0.10, λ &lt; 1.20</td>
-          <td>EQ-6C: Steric + Two-Interface Donnan + Born + Image + Hindered ENP + PSD</td>
+          <td>Charged (|z̄| ≥ 0.10), non-zwitterion, electrostatic coupling ξ &gt; 0.10</td>
+          <td>EQ-6C: Steric + Two-Interface Donnan + per-node Born(r_i) + Image + Hindered ENP + PSD</td>
         </tr><tr>
           <td><strong>R5</strong></td>
           <td><strong>Zwitterion Steric + Born Exclusion</strong></td>
-          <td>Zwitterion fraction f_zw &gt; 0.50 (|z̄| ≈ 0 but z_rms &gt; 0)</td>
+          <td>Zwitterion fraction f_zw &gt; 0.50 (|z̄| ≈ 0 but z_rms = √2 &gt; 0)</td>
           <td>EQ-6B + EQ-6C.2: Steric hindrance + Born dielectric exclusion (z_rms²), no Donnan</td>
         </tr><tr>
           <td><strong>R6</strong></td>
           <td><strong>PFAS Coupled Transport + Micellisation</strong></td>
-          <td>Perfluorinated chain n_CF2 ≥ 3</td>
-          <td>EQ-1.6 + EQ-6C: Micellisation (c_f &gt; 0.1 CMC) + Ca²⁺ bridging + ENP + PSD</td>
+          <td>Perfluorinated chain is_pfas == True (OECD n_CF2 ≥ 1)</td>
+          <td>EQ-1.6 + EQ-6C: Continuous pre-micellar onset + Ca²⁺ bridging + ENP + PSD</td>
         </tr><tr>
           <td><strong>R7</strong></td>
           <td><strong>Steric Upper-Bound Size Exclusion</strong></td>
-          <td>Large solute exceeding pore cutoff (λ ≥ 1.05 RO or λ ≥ 1.20 NF)</td>
-          <td>PSD upper tail + membrane defect floor (EQ-6D)</td>
+          <td>Neutral non-PFAS large solute exceeding pore cutoff (λ ≥ 1.20)</td>
+          <td>PSD upper tail + parallel membrane defect floor (EQ-6D)</td>
         </tr></tbody>
       </table>
     </section>
     <section class="card" id="gates">
-      <h2>4. Theoretical Gate-First Execution Matrix (4,441 Audited Rows)</h2>
+      <h2>4. Theoretical Gate-First Execution Matrix (6,026 Audited Rows)</h2>
       <p>Every input carries an explicit <code>MeasurementStatus</code>. When a gate fires on an unmeasured parameter, HeatDraft v2 propagates the admissible physical box corners instead of guessing a single default value.</p>
       <table>
         <thead>
@@ -558,7 +565,7 @@ window.MathJax = {
       </table>
     </section>
     
-    <footer class="foot">HeatDraft v2 Report Suite · Generated 2026-11-30 directly from verified disk artifacts (<code>runs/*/metrics.json</code>, <code>datasets/open_corpus/CATALOG.md</code>) · Zero Additive Residual (<code>NO_ADDITIVE_RESIDUAL = True</code>)</footer>
+    <footer class="foot">HeatDraft v2 Report Suite · Generated 2026-12-01 directly from verified disk artifacts (<code>runs/*/metrics.json</code>, <code>datasets/open_corpus/CATALOG.md</code>) · Zero Additive Residual (<code>NO_ADDITIVE_RESIDUAL = True</code>)</footer>
   </main>
 </div>
 <script>

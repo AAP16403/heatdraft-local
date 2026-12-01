@@ -18,7 +18,11 @@ from heatdraft.gating.contracts import (
     PhysicalState,
     Quantity,
 )
-from heatdraft.gating.executor import GatedRunResult, GatedSequentialSimulator
+from heatdraft.gating.executor import (
+    GatedRunResult,
+    GatedSequentialSimulator,
+    physical_state_from_canonical_row,
+)
 
 __all__ = [
     "GateDecision",
@@ -28,4 +32,5 @@ __all__ = [
     "Quantity",
     "GatedRunResult",
     "GatedSequentialSimulator",
+    "physical_state_from_canonical_row",
 ]

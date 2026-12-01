@@ -26,6 +26,7 @@ from heatdraft.engine import SequentialMembraneEngine, dataframe_to_batch
 from heatdraft.eval.metrics import (
     compute_metrics,
     constant_baseline_oof,
+    cv_group_labels,
     make_cv_splits,
 )
 from heatdraft.routing.router import ACTIVE_ROUTES
@@ -39,17 +40,34 @@ def _calibrate_global_scalars(
     closures = LiteratureClosures(trainable_global_scalars=True)
     engine = SequentialMembraneEngine(closures=closures).to(train_batch["ph"].device)
     opt = torch.optim.Adam(closures.parameters(), lr=lr)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(epochs, 1), eta_min=lr * 0.05)
+
     y_true = train_batch["rejection_frac"]
+    base_valid = torch.isfinite(y_true)
+    if "is_tier_t3" in train_batch:
+        base_valid = base_valid & (~train_batch["is_tier_t3"])
+    if "identity_valid" in train_batch:
+        base_valid = base_valid & train_batch["identity_valid"]
+
+    if not bool(torch.any(base_valid).item()):
+        engine.eval()
+        return engine
 
     for _ in range(epochs):
+        engine.train()
         opt.zero_grad()
         out = engine(train_batch)
-        # Smooth L1 (Huber) loss on rejection fraction + tiny L2 prior anchor around 0
-        loss_data = torch.nn.functional.smooth_l1_loss(out.rejection_frac, y_true, beta=0.05)
+        mask = base_valid & (~out.abstain)
+        if not bool(torch.any(mask).item()):
+            break
+        # Smooth L1 (Huber) loss on valid non-abstained rows + tiny L2 prior anchor around 0
+        loss_data = torch.nn.functional.smooth_l1_loss(out.rejection_frac[mask], y_true[mask], beta=0.05)
         reg = 1e-3 * sum((p ** 2).sum() for p in closures.parameters())
         loss = loss_data + reg
         loss.backward()
+        torch.nn.utils.clip_grad_norm_(closures.parameters(), max_norm=2.0)
         opt.step()
+        sched.step()
     engine.eval()
     return engine
 
@@ -59,7 +77,7 @@ def run_m2_baseline(device: str | None = None) -> dict:
     df = load_nature_dataset(validate=True)
     full_batch = dataframe_to_batch(df, device=dev)
     y_all_pct = (df["rejection_frac"].to_numpy(dtype=np.float64)) * 100.0
-    groups_all = df["inchikey"].to_numpy()
+    groups_all = cv_group_labels(df, "inchikey")
 
     # 1. Untuned textbook pure physics (0 fitted parameters)
     untuned_engine = SequentialMembraneEngine(closures=LiteratureClosures(trainable_global_scalars=False)).to(dev)
@@ -139,10 +157,16 @@ def _print_summary(report: dict) -> None:
             m = res[name]
             b0 = m["bands"]["0-20%"]["bias"]
             m80 = m["bands"]["80-100%"]["mae"]
-            ci = f"[{m['mae_ci95'][0]:.1f}, {m['mae_ci95'][1]:.1f}]"
+            ci_lo, ci_hi = m["mae_ci95"]
+            ci = f"[{ci_lo:.1f}, {ci_hi:.1f}]" if (ci_lo is not None and ci_hi is not None) else "[None, None]"
+            b0_s = f"{b0:+9.2f}" if b0 is not None else f"{'N/A':>9s}"
+            m80_s = f"{m80:10.2f}" if m80 is not None else f"{'N/A':>10s}"
+            r2_s = f"{m['r2']:7.3f}" if m["r2"] is not None else f"{'N/A':>7s}"
+            mae_s = f"{m['mae']:6.2f}" if m["mae"] is not None else f"{'N/A':>6s}"
+            bias_s = f"{m['bias']:+6.2f}" if m["bias"] is not None else f"{'N/A':>6s}"
             print(
-                f"{name:28s} | {m['mae']:6.2f} | {ci:>13s} | {m['bias']:+6.2f} | "
-                f"{m['r2']:7.3f} | {b0:+9.2f} | {m80:10.2f}"
+                f"{name:28s} | {mae_s} | {ci:>13s} | {bias_s} | "
+                f"{r2_s} | {b0_s} | {m80_s}"
             )
 
 
@@ -152,5 +176,5 @@ if __name__ == "__main__":
     _print_summary(rep)
     out_dir = Path(__file__).resolve().parents[2] / "runs" / "m2_pure_physics"
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "metrics.json").write_text(json.dumps(rep, indent=2), encoding="utf-8")
+    (out_dir / "metrics.json").write_text(json.dumps(rep, indent=2, allow_nan=False), encoding="utf-8")
     print(f"\nSaved to {out_dir / 'metrics.json'} in {time.time() - t0:.1f}s")

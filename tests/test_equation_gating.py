@@ -1,8 +1,6 @@
 """Theoretical Equation Gating Tests — proving zero silent guessing and exact conditional branching."""
 
-import pytest
-
-from heatdraft.constants import BAR_TO_PA, LMH_PER_BAR_TO_SI, LMH_TO_M_S, NM_TO_M
+from heatdraft.constants import BAR_TO_PA, LMH_PER_BAR_TO_SI, NM_TO_M
 from heatdraft.gating import (
     GatedSequentialSimulator,
     GateStatus,

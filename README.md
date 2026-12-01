@@ -2,7 +2,7 @@
 
 **Sequential, condition-routed, differentiable first-principles NF/RO contaminant rejection simulator with strictly bounded ML empirical closures (`NO_ADDITIVE_RESIDUAL = True`).**
 
-> **Current Status (Honest Assessment):** Architecture, unit-verified physics engine (`34/34` tests), open-access data curation (`20` sources, `227 MB`), gate-first zero-guessing engine, and fair ML benchmarks are complete on branch `v2-revamp`. **Not yet Q1 submission-ready:** the model beats fair apples-to-apples ML baselines on Unseen-Reference Inorganic Ions (`13.03` pp MAE, $R^2 = +0.576$ vs. Fair XGBoost `17.91`, $R^2 = +0.405$) and Unseen-Membrane LOMO MAE (`13.71` vs. XGBoost `14.62`), **but still trails XGBoost substantially on Molecule-Disjoint CV (`16.01` vs. `11.48`, $R^2 = +0.204$ vs. `+0.615`), Paper-Disjoint CV (`16.10` vs. `14.47`), and low-rejection `0–40%` bands (`28–33 pp` OOF).** Legacy v1 is preserved read-only under `legacy/` (git tag `v1-legacy-archive`).
+> **Current Status (Brutally Honest Assessment — Updated 2026-12-01):** **All 4 Pre-M9 Code Remediation Waves (data, chemistry, speciation, registry, physics engine, router, closures, calibrators, academic gating, conformal, metrics, fair ML baselines, training scripts, CLI, packaging, HTML builder, and `129/129` pytest tests with `0` warnings) are now fixed and verified in code** (see [`PROBLEMS_AUDIT.md`](PROBLEMS_AUDIT.md)). **Two items remain before any Q1 claims:** (1) **re-running M2–M8** on the repaired codebase to replace pre-audit contaminated `runs/**/metrics*.json` & `*.pt` disk artifacts (the historical scorecard below is pre-remediation!), and (2) addressing the fundamental membrane-science gaps (`P-001`–`P-012`, M9 targets). Legacy v1 is preserved read-only under `legacy/` (git tag `v1-legacy-archive`).
 
 ---
 
@@ -10,10 +10,11 @@
 
 | Artifact | Path | Purpose |
 |---|---|---|
-| **HTML Report Suite (8 linked reports)** | [`reports/index.html`](reports/index.html) | Interactive portal linking Master Report, M6/M7/M8 Benchmarks, 20%-Band Forensics, Equations & Gating, Open Corpus Catalog, and Roadmap |
-| **Equation Blueprint (SI, Stages 0–9)** | [`EQUATION_SEQUENCE.md`](EQUATION_SEQUENCE.md) | Complete specification of exact physical `[LAW]` equations, `[GATE]` conditions, and bounded `[EMP -> ML]` closures |
-| **Living Milestone Roadmap** | [`ROADMAP.md`](ROADMAP.md) | M0–M8 verified metrics, honest failure analysis, and M9 low-removal targets |
-| **Open-Access Data Catalog** | [`datasets/open_corpus/CATALOG.md`](datasets/open_corpus/CATALOG.md) | 20 downloaded open-access membrane sources (`145` tables, `227.2 MB`, `463,586` raw rows) |
+| **Exhaustive Problem Audit (`294` issues)** | [`PROBLEMS_AUDIT.md`](PROBLEMS_AUDIT.md) | Complete line-cited register of all `43` Critical, `96` High, `88` Medium, `41` Low, and `26` Minute issues across all 11 dimensions + 4-Wave Fix Plan |
+| **HTML Report Suite (8 linked reports)** | [`reports/index.html`](reports/index.html) | Interactive portal linking Master Report, M6/M7/M8 Benchmarks, 20%-Band Forensics, Equations & Gating, Open Corpus Catalog, and Roadmap *(contains stale specs noted in `PROBLEMS_AUDIT.md` §10)* |
+| **Equation Blueprint (SI, Stages 0–9)** | [`EQUATION_SEQUENCE.md`](EQUATION_SEQUENCE.md) | Specification of physical `[LAW]` equations, `[GATE]` conditions, and bounded `[EMP -> ML]` closures *(with audit sync notice)* |
+| **Living Milestone Roadmap** | [`ROADMAP.md`](ROADMAP.md) | M0–M8 log, Pre-M9 Integrity Fix Waves 1–4, and M9 modeling targets |
+| **Open-Access Data Catalog** | [`datasets/open_corpus/CATALOG.md`](datasets/open_corpus/CATALOG.md) | `21` downloaded open-access directories (`183` cataloged tables, `227.2 MB`; only `3` currently ingested) |
 
 ---
 
@@ -21,8 +22,9 @@
 
 ```text
 README.md                       This file (v2 entry point)
+PROBLEMS_AUDIT.md               Exhaustive 294-issue forensic audit across all 11 dimensions + fix waves
 EQUATION_SEQUENCE.md            Frozen SI physical laws, gates, and empirical closures (Stages 0-9)
-ROADMAP.md                      Living milestone log (M0-M8) and open bottlenecks
+ROADMAP.md                      Living milestone log (M0-M8), Pre-M9 Integrity Waves, and M9 targets
 pyproject.toml                  Package metadata & dependencies
 heatdraft/
   constants.py                  Exact SI physical constants
@@ -35,7 +37,7 @@ heatdraft/
   gating/                       Strict academic gate-first executor (ACTIVE_EXACT / INTERVAL_BOUNDED / ABSTAIN; zero silent guessing)
   eval/                         Metrics, cluster-bootstrap CIs, split conformal, zero-shot transfer, HTML report builder
   training/                     M2-M8 training, fair ML baselines (XGBoost, RF, MLP, Unconstrained Hybrid), and ablation runners
-tests/                          34 automated unit, parity, invariance, gating, and monotonicity tests
+tests/                          129 automated unit, parity, invariance, gating, conformal, CLI, and report tests
 reports/                        8 interlinked HTML technical & diagnostic reports
 datasets/open_corpus/           20 open-access membrane repositories (raw files gitignored; CATALOG.md tracked)
 runs/                           Verified benchmark metrics JSONs and checkpoints (gitignored)
@@ -44,9 +46,11 @@ legacy/                         Archived v1 codebase (also tagged v1-legacy-arch
 
 ---
 
-## Verified Benchmark Scorecard (Honest, Apples-to-Apples)
+## Historical M6–M8 Scorecard *(Pre-Audit — Contaminated by Known Bugs in [`PROBLEMS_AUDIT.md`](PROBLEMS_AUDIT.md))*
 
-### 1. Multi-Corpus Untouched Holdouts (`M8`: ALL models trained on identical `4,962` rows — Unified TrOCs + 70% ref-split PFAS + 70% ref-split Ions + 644 ref-disjoint Single-Salt, all with `r_bare`)
+> **Warning:** The M6–M8 numbers below are preserved verbatim from disk JSONs for historical traceability only. The 2026-11-30 forensic audit proved they are affected by: `137/1,501` Nature + `20/120` Zenodo speciation charge errors, `2×` halved ChemAxon projection radii on `3,661` rows, `93` sub-atomic (`0.055–0.098 nm`) TrOC Stokes radii, `+98.8 pp` corrupted `NO3-` labels, `3–115×` inflated divalent cations, `127` dropped registry rows (`30%` of Zenodo `Desal-5 DK`, `79` `DL` ions), `r_hyd/r_bare` shrinking `Mg²⁺` by `-29%`, `133`/`49` PFAS rows inside "zero-PFAS" training sets, unfair `ml_baselines.py` handicaps, in-sample `ZPS`/`ZPC` fitting, and invalid conformal splits. **All numbers must be re-run cleanly after Wave 1–3 fixes.**
+
+### 1. Multi-Corpus Holdouts (`M8`: `4,962` rows — see `PROBLEMS_AUDIT.md` `P-175` for baseline asymmetries & `P-149` for in-sample `ZPS` on Zenodo row)
 
 | Holdout (Strict Unseen Papers / Study) | Model | MAE (pp) | Macro 5-Band MAE | $R^2$ | `0–20%` | `20–40%` | `40–60%` | `60–80%` | `80–100%` |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -76,12 +80,12 @@ legacy/                         Archived v1 codebase (also tagged v1-legacy-arch
 
 ---
 
-## Known Open Bottlenecks (Stated Without Softening)
+## Known Open Bottlenecks (Stated Without Softening — Full Register in [`PROBLEMS_AUDIT.md`](PROBLEMS_AUDIT.md))
 
-1. **Low-removal (`0–40%`) accuracy vs. `80–100%` stability trade-off:** Uncapping NF matrix leakage and applying `γ=0.50` 5-band weighting broke the training-set ceiling (`0–20%` dropped from `48.2 → 20.1 pp` in-sample) and lifted Unseen-Ref Ions to `13.03` ($R^2 = +0.576$), but on Nature OOF CV, 5-band weighting traded `80–100%` accuracy (`10.1 → 14.5 pp`) for low-band gains (`39.5 → 33.3 pp`), hurting overall $R^2$.
-2. **Ions vs. PFAS sensitivity under shared wide-pore `#1A`:** Widening `#1A` to `±0.72` log caused `γ=0.50` to excel on Ions (`13.03`, $R^2=+0.576$) while hurting PFAS (`9.76`, $R^2=-0.384$), whereas `γ=0.75` flipped (`7.33` / `+0.198` on PFAS, `18.90` on Ions).
-3. **Organic feature expressiveness vs. XGBoost (`16.01` vs. `11.48` on Molecule CV):** Missing operating conditions in Nature (`0%` real $T, I, u, J_w$) plus coupon-level variability across labs still favor tree ensembles when membranes are shared between train and test.
-4. **Zenodo 2025 negative $R^2$ across all models (`-0.15` to `-0.40`):** Driven by 7 of 120 rows (`Malathion 0%`, `Carbofuran 0%`, `PFOS 35.5%` on dense seawater RO `SW30HR`), where all 10 models fail identically.
+1. **Critical Data, Speciation & Registry Corruptions (`P-013`, `P-070`, `P-082`, `P-093`, `P-109`–`P-114`):** `9.1%` of Nature rows and `16.7%` of Zenodo rows get wrong ionic charges (inverting weak bases to `-1` and sulfonamides to `-2`); `3,661` TrOC rows have `2×` halved projection radii; `93` small organics have sub-atomic `0.055–0.098 nm` Stokes radii; `NO3-`/`ClO4-` anion labels are corrupted up to `+98.8 pp`; `283` divalent cation concentrations are inflated `3–115×`; `127` rows (`30%` of Zenodo `Desal-5 DK` + `79` `DL` ions) miss the membrane registry; Zenodo feed concentration is `10⁶×` too low.
+2. **Evaluation, Leakage & Calibration Invalidities (`P-136`, `P-149`, `P-171`–`P-175`, `P-236`):** M4/M6 "zero-PFAS" training sets actually contain `133`/`49` PFAS rows; ES&T "unseen molecules" leaks `74` rows on 14-char InChIKey; duplicate membranes (`TFC-SR2`/`SR2`, `Desal51HL`/`HL`, `BW30`/`BW400`/`BW440`) leak across LOMO CV; M6b conformal is `100%` in-sample and `conformal.py` has a `+1` order-statistic bug; `ml_baselines.py` withholds 10 physics columns & skips T3 filtering.
+3. **Physics Engine, Router & Dual-Simulator Gaps (`P-001`–`P-009`, `P-014`, `P-041`–`P-043`, `P-147`–`P-148`):** `846` measured cross-flow velocities are completely ignored; router softmax leaks up to `27.5%` weight into inactive routes; `Z3_CO` & `Z2_NF` closures leak across zones; `SequentialMembraneEngine` bypasses Stage 0 bounds and diverges up to `17.95 pp` from `GatedSequentialSimulator` (which has 3 reproduced crashes); single-ion ENP cannot model coupled multicomponent salt transport or negative rejection; no Stern adsorption, pore swelling, DOC fouling, or module recovery model exists.
+4. **Low-Removal (`0–40%`) Accuracy, Ions↔PFAS Instability & Reproducibility (`P-009`, `P-250`–`P-257`, `P-284`–`P-288`):** Wide `#1A` pore bounds create an Ions↔PFAS `γ` instability; `cli.py` crashes on missing checkpoints and cannot load v2.2/v2.3 checkpoints; `5/9` `runs/**/metrics.json` files contain invalid JSON `NaN`s; `pyproject.toml` omits `scikit-learn`/`xgboost`; `cli.py`, `metrics.py`, and `open_loaders.py` have `0%` test coverage.
 
 ---
 

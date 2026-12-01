@@ -17,7 +17,15 @@ Downloaded 2026-07-28.
 - Archive SHA-256:
   `18F94DFDE8C8657E63C220A2B9D9622B30CAB84C2510BCFCE71E558034AFB264`
 
-This is the source used by `benchmark_pfas_external.py`.
+This is the source used by `heatdraft.data.loaders.load_pfas_external_dataset`.
+
+## Nature paper.xlsx (Primary Internal Organic TrOC Corpus)
+
+- Local path: `data/Nature paper.xlsx`
+- Size: `615,207` bytes (`1,501` rows)
+- Workbook SHA-256:
+  `26366F0ADF578018C3794B77F14F06C3CF2B36BB2B1F41A740444133856DA749`
+- Loader: `heatdraft.data.loaders.load_nature_dataset` (with verified SMILES repair & SI harmonization provenance).
 
 ## NF-10K
 

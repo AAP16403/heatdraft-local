@@ -15,9 +15,18 @@ and serves as the physical anchor that Stage 3 empirical closures refine.
 
 from __future__ import annotations
 
+import math
+import re
 from dataclasses import dataclass
 
 from heatdraft.constants import LMH_PER_BAR_TO_SI, NM_TO_M
+
+_RE_RO = re.compile(r"\bRO\b|REVERSE\s+OSMOSIS")
+_RE_NF = re.compile(r"\bNF\b|NANO\s*FILTRATION")
+_RE_PA_WORD = re.compile(r"\b(?:pa|tfc)\b")
+_RE_PS_WORD = re.compile(r"\b(?:spes|pes|psu|psf|ps)\b")
+_RE_CA_WORD = re.compile(r"\b(?:ca|cta)\b")
+_RE_RC_WORD = re.compile(r"\brc\b|regenerated\s+cellul")
 
 
 @dataclass(frozen=True)
@@ -53,16 +62,15 @@ class MembraneSpec:
 _SPECS: tuple[MembraneSpec, ...] = (
     # --- Loose / semi-aromatic PIP-PA NF (cited PWP from es3c08523 & IEP from es2c08384) ---
     MembraneSpec("NF270", "loose-NF", "pip_pa", 15.2, 330.0, 0.42, 1.30, 3.0, 40.0, "es3c08523 PWP=15.2, rp=0.42; es2c08384 IEP=3.0"),
-    MembraneSpec("NF200", "loose-NF", "pip_pa", 5.0, 200.0, 0.35, 1.28, 3.4, 50.0, "es3c08523 PWP=5.0, MWCO=200; Boussu"),
-    MembraneSpec("NF70", "loose-NF", "mpd_pa", 11.0, 180.0, 0.36, 1.30, 3.5, 80.0, "es3c08523 PWP=11.0; es2c08384 IEP=3.5"),
+    MembraneSpec("NF200", "tight-NF", "pip_pa", 5.0, 200.0, 0.35, 1.28, 3.4, 50.0, "es3c08523 PWP=5.0, MWCO=200; Boussu"),
+    MembraneSpec("NF70", "tight-NF", "mpd_pa", 11.0, 180.0, 0.36, 1.30, 3.5, 80.0, "es3c08523 PWP=11.0; es2c08384 IEP=3.5"),
     MembraneSpec("NF", "loose-NF", "pip_pa", 7.54, 305.0, 0.43, 1.30, 2.8, 50.0, "es3c08523 PWP=7.54, rp=0.43; es2c08384 IEP=2.8"),
     MembraneSpec("NTR7450", "loose-NF", "spes", 9.75, 310.0, 0.48, 1.35, 2.0, 60.0, "es3c08523 PWP=9.75; Nitto Denko sPES"),
-    MembraneSpec("TFC-SR2", "loose-NF", "pip_pa", 7.5, 460.0, 0.50, 1.35, 3.2, 45.0, "es3c08523 SR2 PWP=7.5, rp=0.52"),
-    MembraneSpec("SR2", "loose-NF", "pip_pa", 7.5, 460.0, 0.52, 1.35, 3.2, 45.0, "es3c08523 PWP=7.5, rp=0.52"),
+    MembraneSpec("TFC-SR2", "loose-NF", "pip_pa", 7.5, 460.0, 0.52, 1.35, 3.2, 45.0, "es3c08523 SR2 PWP=7.5, rp=0.52"),
     MembraneSpec("Desal5DL", "tight-NF", "pip_pa", 6.5, 260.0, 0.39, 1.28, 3.9, 55.0, "es2c08384 DL IEP=3.9; GE/Suez"),
     MembraneSpec("DK", "tight-NF", "pip_pa", 5.5, 250.0, 0.38, 1.28, 3.5, 55.0, "es2c08384 DK IEP=3.5; GE/Suez"),
-    MembraneSpec("Desal51HL", "tight-NF", "pip_pa", 9.5, 190.0, 0.39, 1.28, 2.3, 50.0, "es2c08384 Desal51HL IEP=2.3; GE/Suez"),
-    MembraneSpec("HL", "tight-NF", "pip_pa", 9.5, 190.0, 0.39, 1.28, 4.0, 50.0, "es2c08384 HL IEP=4.0; GE/Suez"),
+    MembraneSpec("DuracidNF", "tight-NF", "pip_pa", 2.2, 155.0, 0.34, 1.25, 2.0, 60.0, "GE/Suez Duracid acid-resistant NF (es2c08384 MWCO=155, IEP~2.0)"),
+    MembraneSpec("HL", "tight-NF", "pip_pa", 9.5, 190.0, 0.39, 1.28, 3.5, 50.0, "GE/Suez Desal-51 HL (es2c08384 IEP 2.3-4.0, unified canonical)"),
     MembraneSpec("UTC60", "tight-NF", "pip_pa", 9.5, 150.0, 0.37, 1.28, 3.6, 55.0, "Toray UTC-60 (NF)"),
     MembraneSpec("UTC20", "tight-NF", "pip_pa", 10.0, 180.0, 0.38, 1.28, 3.5, 50.0, "Toray UTC-20"),
     MembraneSpec("ESNA", "tight-NF", "mpd_pa", 6.5, 250.0, 0.36, 1.26, 3.1, 90.0, "es2c08384 ESNA IEP=3.1; Hydranautics"),
@@ -71,32 +79,32 @@ _SPECS: tuple[MembraneSpec, ...] = (
     MembraneSpec("SR3", "tight-NF", "pip_pa", 2.1, 165.0, 0.38, 1.26, 3.3, 55.0, "es3c08523 PWP=2.1, rp=0.38"),
     MembraneSpec("VNF1", "tight-NF", "pip_pa", 10.37, 250.0, 0.44, 1.28, 5.0, 50.0, "es3c08523 PWP=10.37; es2c08384 IEP=5.0"),
     MembraneSpec("VNF2", "tight-NF", "mpd_pa", 5.5, 150.0, 0.34, 1.25, 3.8, 90.0, "Vontron VNF2"),
-    MembraneSpec("Crosslined_RC", "loose-NF", "rc", 8.0, 300.0, 0.45, 1.35, 3.5, 60.0, "Crosslinked regenerated cellulose"),
+    MembraneSpec("Crosslinked_RC", "loose-NF", "rc", 8.0, 300.0, 0.45, 1.35, 3.5, 60.0, "Crosslinked regenerated cellulose"),
     MembraneSpec("PIP", "tight-NF", "pip_pa", 9.0, 250.0, 0.39, 1.28, 3.3, 50.0, "Piperazine PA NF"),
     MembraneSpec("PIP-TMC-AMIB", "loose-NF", "pip_pa", 12.0, 445.0, 0.48, 1.35, 3.3, 45.0, "PIP-TMC-AMIB loose NF"),
 
     # --- Tight aromatic MPD-PA NF ---
     MembraneSpec("NF90", "tight-NF", "mpd_pa", 8.48, 180.0, 0.34, 1.24, 4.1, 150.0, "es3c08523 PWP=8.48, rp=0.34; es2c08384 IEP=4.1"),
-    MembraneSpec("TS80", "tight-NF", "mpd_pa", 4.5, 200.0, 0.40, 1.25, 3.9, 130.0, "es3c08523 PWP=4.5, rp=0.42"),
+    MembraneSpec("TS80", "tight-NF", "mpd_pa", 4.5, 200.0, 0.42, 1.25, 3.9, 130.0, "es3c08523 PWP=4.5, rp=0.42"),
     MembraneSpec("NE90", "tight-NF", "mpd_pa", 9.04, 220.0, 0.38, 1.25, 3.0, 130.0, "es3c08523 PWP=9.04; es2c08384 IEP=3.0"),
     MembraneSpec("NE70", "loose-NF", "pip_pa", 9.0, 350.0, 0.42, 1.30, 3.4, 55.0, "Toray/CSM NE70"),
     MembraneSpec("TS40", "loose-NF", "pip_pa", 8.5, 300.0, 0.40, 1.30, 3.3, 55.0, "TriSep TS40"),
 
     # --- Brackish / Low-Pressure / Seawater RO ---
-    MembraneSpec("XLE", "RO", "mpd_pa", 5.5, 96.0, 0.29, 1.20, 3.2, 160.0, "es2c08384 XLE IEP=3.2; FilmTec"),
-    MembraneSpec("XLE440", "RO", "mpd_pa", 5.5, 150.0, 0.29, 1.20, 3.2, 160.0, "Dow/DuPont FilmTec XLE-440"),
+    MembraneSpec("XLE", "RO", "mpd_pa", 5.5, 100.0, 0.29, 1.20, 3.2, 160.0, "es2c08384 XLE IEP=3.2; FilmTec (unified w/ XLE-440)"),
     MembraneSpec("LE440", "RO", "mpd_pa", 4.8, 100.0, 0.28, 1.20, 3.5, 170.0, "Dow/DuPont FilmTec LE-440"),
-    MembraneSpec("BW30", "RO", "mpd_pa", 3.2, 100.0, 0.27, 1.18, 5.0, 180.0, "es2c08384 BW30 IEP=5.0; FilmTec"),
-    MembraneSpec("BW400", "RO", "mpd_pa", 3.2, 100.0, 0.27, 1.18, 5.0, 180.0, "Dow/DuPont FilmTec BW30-400"),
-    MembraneSpec("BW440", "RO", "mpd_pa", 3.2, 100.0, 0.27, 1.18, 5.0, 180.0, "Dow/DuPont FilmTec BW30-440"),
+    MembraneSpec("BW30", "RO", "mpd_pa", 3.2, 100.0, 0.27, 1.18, 5.0, 180.0, "es2c08384 BW30 IEP=5.0; FilmTec (unified w/ BW30-400/440)"),
+    MembraneSpec("SW30", "RO", "mpd_pa", 1.2, 100.0, 0.24, 1.15, 3.5, 230.0, "Dow/DuPont FilmTec SW30 standard seawater RO"),
     MembraneSpec("SW30XLE", "RO", "mpd_pa", 1.4, 100.0, 0.24, 1.15, 3.0, 220.0, "es2c08384 SW30XLE IEP=3.0; FilmTec"),
     MembraneSpec("SW30HR", "RO", "mpd_pa", 1.1, 100.0, 0.23, 1.15, 4.0, 240.0, "es2c08384 SW30HR IEP=4.0; FilmTec"),
     MembraneSpec("SWC1", "RO", "mpd_pa", 1.6, 100.0, 0.25, 1.16, 3.1, 210.0, "es2c08384 SWC1 IEP=3.1; Hydranautics"),
     MembraneSpec("ESPA1", "RO", "mpd_pa", 3.10, 200.0, 0.30, 1.22, 3.0, 150.0, "es3c08523 PWP=3.10; es2c08384 IEP=3.0"),
     MembraneSpec("ESPA2", "RO", "mpd_pa", 4.5, 150.0, 0.29, 1.20, 3.0, 160.0, "Hydranautics ESPA2"),
     MembraneSpec("ESPA3", "RO", "mpd_pa", 6.0, 100.0, 0.30, 1.22, 3.0, 150.0, "Hydranautics ESPA3"),
+    MembraneSpec("CPA2", "RO", "mpd_pa", 2.7, 100.0, 0.27, 1.18, 4.0, 185.0, "Hydranautics CPA2 brackish RO"),
     MembraneSpec("CPA3", "RO", "mpd_pa", 3.0, 100.0, 0.27, 1.18, 4.1, 180.0, "Hydranautics CPA3"),
     MembraneSpec("LFC1", "RO", "mpd_pa", 3.5, 100.0, 0.28, 1.18, 3.1, 180.0, "es2c08384 LFC1 IEP=3.1; Hydranautics"),
+    MembraneSpec("LFC3", "RO", "mpd_pa", 3.1, 100.0, 0.27, 1.18, 3.8, 190.0, "Hydranautics LFC3 low-fouling coated RO"),
     MembraneSpec("UTC70", "RO", "mpd_pa", 3.0, 65.0, 0.26, 1.18, 3.2, 180.0, "es2c08384 UTC70 IEP=3.2; Toray"),
     MembraneSpec("X20", "RO", "mpd_pa", 2.5, 200.0, 0.28, 1.20, 4.0, 170.0, "es3c08523 X20 PWP=2.5"),
     MembraneSpec("ES20", "RO", "mpd_pa", 4.5, 150.0, 0.29, 1.20, 2.7, 160.0, "es2c08384 ES20 IEP=2.7; Nitto Denko"),
@@ -107,59 +115,96 @@ _SPECS: tuple[MembraneSpec, ...] = (
 )
 
 
-def _norm_key(name: str) -> str:
-    return "".join(ch for ch in str(name).upper() if ch.isalnum())
+def _norm_key(name: str | None) -> str:
+    if name is None or (isinstance(name, float) and not math.isfinite(name)):
+        return ""
+    s = str(name).strip()
+    if s.lower() in {"", "nan", "none"}:
+        return ""
+    return "".join(ch for ch in s.upper() if ch.isalnum())
 
 
 REGISTRY_BY_KEY: dict[str, MembraneSpec] = {_norm_key(s.canonical_name): s for s in _SPECS}
 
-# Explicit aliases for common naming variations across Nature & PFAS datasets
+# Explicit aliases for common naming variations across Nature, ES&T, Zenodo & PFAS datasets
 _ALIASES: dict[str, str] = {
     "NF270400": "NF270",
     "FILMTECNF270": "NF270",
     "FILMTECNF90": "NF90",
     "NF90400": "NF90",
-    "BW30400": "BW400",
-    "BW30440": "BW440",
-    "DESALHL": "DESAL51HL",
+    "BW400": "BW30",
+    "BW440": "BW30",
+    "BW30400": "BW30",
+    "BW30440": "BW30",
+    "XLE440": "XLE",
+    "DESAL51HL": "HL",
+    "DESALHL": "HL",
     "DESALDL": "DESAL5DL",
+    "DL": "DESAL5DL",
     "DESALDK": "DK",
+    "DESAL5DK": "DK",
+    "ESPA": "ESPA1",
+    "DURACID": "DURACIDNF",
     "UTC70UB": "UTC70",
     "UTC60A": "UTC60",
     "ESNA1LF": "ESNA",
     "ESNA1LF2": "ESNA",
-    "TFCSR2": "TFCSR2",
-    "SW30": "SW30XLE",
-    "LFC3": "LFC1",
-    "CPA2": "CPA3",
+    "SR2": "TFCSR2",
+    "CROSSLINEDRC": "CROSSLINKEDRC",
 }
 
 
+def _valid_pos(x: float | None) -> bool:
+    return x is not None and isinstance(x, (int, float)) and math.isfinite(float(x)) and float(x) > 0.0
+
+
 def classify_membrane_class(mem_type: str | None, mwco_da: float | None, a_pwp_lmh_bar: float | None) -> str:
-    """Consistent physical classification into RO / tight-NF / loose-NF."""
+    """Consistent physical classification into RO / tight-NF / loose-NF (P-084, P-086)."""
     t = str(mem_type or "").strip().upper()
-    if "RO" in t and "NF" not in t:
+    is_ro_lbl = bool(_RE_RO.search(t))
+    is_nf_lbl = bool(_RE_NF.search(t))
+
+    if is_ro_lbl and not is_nf_lbl:
         return "RO"
-    if mwco_da is not None and mwco_da == mwco_da:
-        return "tight-NF" if mwco_da < 300.0 else "loose-NF"
-    if a_pwp_lmh_bar is not None and a_pwp_lmh_bar == a_pwp_lmh_bar:
-        if a_pwp_lmh_bar < 4.5 and "NF" not in t:
+
+    has_mwco = _valid_pos(mwco_da)
+    has_pwp = _valid_pos(a_pwp_lmh_bar)
+
+    if not is_nf_lbl and has_mwco and float(mwco_da) <= 150.0:  # type: ignore[arg-type]
+        if (not has_pwp) or float(a_pwp_lmh_bar) < 6.5:  # type: ignore[arg-type]
             return "RO"
-        return "tight-NF" if a_pwp_lmh_bar < 8.0 else "loose-NF"
+
+    if has_mwco:
+        return "tight-NF" if float(mwco_da) < 300.0 else "loose-NF"  # type: ignore[arg-type]
+
+    if has_pwp:
+        pwp_v = float(a_pwp_lmh_bar)  # type: ignore[arg-type]
+        if pwp_v < 4.5 and not is_nf_lbl:
+            return "RO"
+        return "tight-NF" if pwp_v < 8.0 else "loose-NF"
+
     return "tight-NF"
 
 
 def infer_material(material_str: str | None, mem_class: str) -> str:
-    s = str(material_str or "").lower()
-    if "pip" in s or "semi" in s:
+    """Infer polymer active-layer class without substring collisions (P-085)."""
+    s = str(material_str or "").strip().lower()
+    if not s or s in {"nan", "none", "unknown"}:
+        return "unknown"
+    # Regenerated cellulose MUST precede general cellulose ("ca")
+    if _RE_RC_WORD.search(s):
+        return "rc"
+    if "pip" in s or "semi-aromatic" in s or "semi aromatic" in s:
         return "pip_pa"
-    if "mpd" in s or "aromatic" in s or "pa" in s or "polyamide" in s:
+    if "mpd" in s or "polyamide" in s or _RE_PA_WORD.search(s):
         return "mpd_pa" if mem_class in ("RO", "tight-NF") else "pip_pa"
-    if "pes" in s or "sulfon" in s or "ps" in s:
-        return "spes"
-    if "ca" in s or "cellul" in s:
+    if "cellulose acetate" in s or "triacetate" in s or _RE_CA_WORD.search(s):
         return "ca"
-    return "mpd_pa" if mem_class == "RO" else "pip_pa"
+    if "sulfonated" in s or "polyethersulfone" in s or "polysulfone" in s or _RE_PS_WORD.search(s):
+        return "spes"
+    if "aromatic" in s:
+        return "mpd_pa" if mem_class in ("RO", "tight-NF") else "pip_pa"
+    return "unknown"
 
 
 def lookup_membrane(
@@ -193,23 +238,28 @@ def lookup_membrane(
             11.0, 350.0, 0.43, 1.32, 3.2 if mat == "pip_pa" else 2.5, 50.0
         )
 
-    pwp = (
-        float(fallback_pwp_lmh_bar)
-        if fallback_pwp_lmh_bar is not None and fallback_pwp_lmh_bar == fallback_pwp_lmh_bar and fallback_pwp_lmh_bar > 0
-        else a_default
-    )
-    mwco = (
-        float(fallback_mwco_da)
-        if fallback_mwco_da is not None and fallback_mwco_da == fallback_mwco_da and fallback_mwco_da > 0
-        else mwco_default
-    )
+    pwp = float(fallback_pwp_lmh_bar) if _valid_pos(fallback_pwp_lmh_bar) else a_default  # type: ignore[arg-type]
+    mwco = float(fallback_mwco_da) if _valid_pos(fallback_mwco_da) else mwco_default  # type: ignore[arg-type]
+
+    # Couple unseen-membrane pore radius smoothly to provided MWCO (Stokes ~ MW^(1/3), P-090)
+    if _valid_pos(fallback_mwco_da):
+        rp_est = max(0.24, min(0.75, 0.38 * ((mwco / 250.0) ** (1.0 / 3.0))))
+        if mclass == "RO":
+            rp_est = min(rp_est, 0.31)
+    else:
+        rp_est = rp_default
+
+    clean_name = "" if (name is None or (isinstance(name, float) and not math.isfinite(name))) else str(name).strip()
+    if not clean_name or clean_name.lower() in {"nan", "none"}:
+        clean_name = "UNKNOWN"
+
     spec = MembraneSpec(
-        canonical_name=str(name).strip(),
+        canonical_name=clean_name,
         membrane_class=mclass,
         material=mat,
         a_pwp_lmh_bar=pwp,
         mwco_da=mwco,
-        rp_nm=rp_default,
+        rp_nm=rp_est,
         sigma_star=sig_default,
         iep=iep_default,
         delta_m_nm=dm_default,

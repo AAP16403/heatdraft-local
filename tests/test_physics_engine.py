@@ -10,13 +10,11 @@ import torch
 from heatdraft.closures.empirical import LiteratureClosures
 from heatdraft.data.loaders import load_nature_dataset
 from heatdraft.engine import SequentialMembraneEngine, dataframe_to_batch
-from heatdraft.physics.fluid_solute import water_permeability_at_T, water_viscosity
-from heatdraft.physics.hydrodynamics import coupled_water_flux
 from heatdraft.physics.membrane_state import (
     amphoteric_site_charge,
     bowen_pore_dielectric,
 )
-from heatdraft.physics.speciation import debye_length_m, multiprotic_speciation
+from heatdraft.physics.speciation import multiprotic_speciation
 from heatdraft.physics.transport import (
     born_dielectric_partition,
     dechadilok_deen,

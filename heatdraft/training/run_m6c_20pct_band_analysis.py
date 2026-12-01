@@ -25,6 +25,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import torch
+from sklearn.model_selection import GroupShuffleSplit
 
 from heatdraft.closures.empirical import LiteratureClosures
 from heatdraft.closures.zone_calibrator import (
@@ -33,7 +34,6 @@ from heatdraft.closures.zone_calibrator import (
     fit_monotone_band_calibrator,
     fit_zone_calibrator,
 )
-from heatdraft.closures.zone_closures import ZoneSpecializedClosures
 from heatdraft.data.loaders import load_nature_dataset, load_pfas_external_dataset
 from heatdraft.data.open_loaders import (
     load_est_inorg_ions_dataset,
@@ -42,7 +42,7 @@ from heatdraft.data.open_loaders import (
 )
 from heatdraft.engine import ZONE_NAMES, SequentialMembraneEngine, dataframe_to_batch
 from heatdraft.eval.evaluate_new_datasets import _ions_to_canonical_frame
-from heatdraft.eval.metrics import compute_metrics, make_cv_splits
+from heatdraft.eval.metrics import compute_metrics, cv_group_labels, make_cv_splits
 from heatdraft.routing.router import RegimeRouter
 from heatdraft.training.ml_baselines import (
     fit_predict_blackbox_mlp,
@@ -104,7 +104,10 @@ def _forensic_struggle_audit(
 
     out: dict[str, Any] = {}
     for label, lo, hi in REMOVAL_BANDS_20PCT:
-        idx = np.flatnonzero(valid & (y_true_pct >= lo) & (y_true_pct < hi))
+        if lo <= 0.0:
+            idx = np.flatnonzero(valid & (y_true_pct < hi))
+        else:
+            idx = np.flatnonzero(valid & (y_true_pct >= lo) & (y_true_pct < hi))
         if len(idx) == 0:
             out[label] = {"n": 0, "zone_breakdown": {}, "top_worst_cases": []}
             continue
@@ -158,18 +161,21 @@ def _print_band_line(name: str, pack: dict[str, Any]) -> None:
     parts = []
     for lbl, _, _ in REMOVAL_BANDS_20PCT:
         v = b[lbl]
-        if v["n"] == 0:
+        if v["n"] == 0 or v["mae"] is None or v["bias"] is None:
             parts.append(f"{lbl}:—")
         else:
             parts.append(f"{lbl}:{v['mae']:4.1f}({v['bias']:+5.1f})")
-    print(f"  {name:24s} | MAE={pack['mae']:5.2f} R2={pack['r2']:+6.3f} | " + " | ".join(parts), flush=True)
+    mae_s = f"{pack['mae']:5.2f}" if pack.get("mae") is not None else "  N/A"
+    r2_s = f"{pack['r2']:+6.3f}" if pack.get("r2") is not None else "   N/A"
+    print(f"  {name:24s} | MAE={mae_s} R2={r2_s} | " + " | ".join(parts), flush=True)
 
 
 def main() -> None:
     t0 = time.time()
+    M6_DIR.mkdir(parents=True, exist_ok=True)
     df_nat = load_nature_dataset(validate=True)
     df_trocs = load_unified_troc_corpus()
-    df_pfas = load_pfas_external_dataset()
+    df_pfas = load_pfas_external_dataset(uncensored_only=True, verify_sha256=True, validate=True)
     df_ions = _ions_to_canonical_frame(load_est_inorg_ions_dataset())
     df_zen = load_zenodo_2025_dataset()
 
@@ -177,29 +183,42 @@ def main() -> None:
     report: dict[str, Any] = {}
 
     # ==========================================================================
-    # PART 1: Multi-Corpus Holdouts (Exact Suite C split — ZERO holdout leakage!)
+    # PART 1: Multi-Corpus Holdouts (strict ref-disjoint fit / OOF-cal -> holdouts)
     # ==========================================================================
     print("\n================ M6c PART 1: Multi-Corpus Holdouts — 5 Equal 20% Bands ================", flush=True)
     pfas_tr, pfas_hold = _ref_disjoint_split(df_pfas, holdout_frac=0.30, seed=42)
     ions_tr, ions_hold = _ref_disjoint_split(df_ions, holdout_frac=0.30, seed=42)
     df_train_full = pd.concat([df_trocs, pfas_tr, ions_tr], ignore_index=True)
 
-    ckpt = torch.load(M6_DIR / "zone_model_v22.pt", map_location="cpu", weights_only=False)
-    eng_v22 = SequentialMembraneEngine(
-        ZoneSpecializedClosures(hidden_dim=16, dropout=0.15, abraham_dropout_p=0.50, enable_dual_pathway_nf=True),
-        RegimeRouter(learnable_sharpness=False),
+    # Strict ref-disjoint fit / OOF-cal split so calibrators NEVER fit in-sample (fixes P-149, P-176)
+    trocs_fit, trocs_cal = _ref_disjoint_split(df_trocs, holdout_frac=0.18, seed=43)
+    pfas_fit, pfas_cal = _ref_disjoint_split(pfas_tr, holdout_frac=0.18, seed=43)
+    ions_fit, ions_cal = _ref_disjoint_split(ions_tr, holdout_frac=0.18, seed=43)
+    df_fit = pd.concat([trocs_fit, pfas_fit, ions_fit], ignore_index=True)
+    df_cal_oof = pd.concat([trocs_cal, pfas_cal, ions_cal], ignore_index=True)
+
+    eng_v22 = train_zone_specialized_engine(
+        df_fit,
+        staged=True,
+        enable_dual_pathway_nf=True,
+        abraham_dropout_p=0.50,
+        use_gate_weights=True,
+        use_zone_balance=True,
+        epochs_p1=85,
+        epochs_p2=55,
+        epochs_p3=25,
+        seed=42,
     )
-    eng_v22.load_state_dict(ckpt["state_dict"])
     eng_v22.eval()
 
-    b_tr_full = dataframe_to_batch(df_train_full, "cpu")
-    cal_zps = fit_zone_calibrator(eng_v22, b_tr_full, mode="scalar_zps")
-    cal_zpc = fit_zone_calibrator(eng_v22, b_tr_full, mode="conditioned_zpc")
-    cal_b5_glob = fit_monotone_band_calibrator(eng_v22, b_tr_full, per_zone=False, reg_weight=3.0e-3)
-    cal_b5_zone = fit_monotone_band_calibrator(eng_v22, b_tr_full, per_zone=True, reg_weight=4.0e-3)
+    b_cal_oof = dataframe_to_batch(df_cal_oof, "cpu")
+    cal_zps = fit_zone_calibrator(eng_v22, b_cal_oof, mode="scalar_zps")
+    cal_zpc = fit_zone_calibrator(eng_v22, b_cal_oof, mode="conditioned_zpc")
+    cal_b5_glob = fit_monotone_band_calibrator(eng_v22, b_cal_oof, per_zone=False, reg_weight=3.0e-3)
+    cal_b5_zone = fit_monotone_band_calibrator(eng_v22, b_cal_oof, per_zone=True, reg_weight=4.0e-3)
 
-    print("Global 20%-Band Monotone Knots [0,20,40,60,80,100]%:", cal_b5_glob.export_knot_table(), flush=True)
-    print("Zone x 20%-Band Monotone Knots [0,20,40,60,80,100]%:", json.dumps(cal_b5_zone.export_knot_table()), flush=True)
+    print("Global 20%-Band Monotone Knots [0,20,40,60,80,100]% (OOF):", cal_b5_glob.export_knot_table(), flush=True)
+    print("Zone x 20%-Band Monotone Knots [0,20,40,60,80,100]% (OOF):", json.dumps(cal_b5_zone.export_knot_table()), flush=True)
 
     holdouts = {
         "ions_unseen_refs_holdout": ions_hold,
@@ -215,25 +234,27 @@ def main() -> None:
         "global_20pct_knots": cal_b5_glob.export_knot_table(),
         "zone_20pct_knots": cal_b5_zone.export_knot_table(),
         "holdouts": {},
+        "forensic_audit_raw_physics": {},
         "forensic_audit": {},
     }
     for hkey, df_h in holdouts.items():
         yt = 100.0 * df_h["rejection_frac"].to_numpy(dtype=np.float64)
-        gp = df_h["inchikey"].to_numpy()
+        gp = cv_group_labels(df_h, "inchikey")
         p_pure, abst, zn, _ = _predict(eng_pure, None, df_h)
-        p_raw, _, zn_v, extra_v = _predict(eng_v22, None, df_h)
+        p_raw, _, _, extra_v = _predict(eng_v22, None, df_h)
         p_zps, _, _, _ = _predict(eng_v22, cal_zps, df_h)
         p_zpc, _, _, _ = _predict(eng_v22, cal_zpc, df_h)
         p_b5g, _, _, _ = _predict(eng_v22, cal_b5_glob, df_h)
         p_b5z, _, _, _ = _predict(eng_v22, cal_b5_zone, df_h)
 
+        # Uniform pure-physics zone_id `zn` across all models (P-184)
         hpack = {
             "Pure_Physics": _eval_pack_20pct(yt, p_pure, gp, zn, abst),
-            "Zone_v22_Raw": _eval_pack_20pct(yt, p_raw, gp, zn_v, abst),
-            "Zone_v22_plus_ZPS": _eval_pack_20pct(yt, p_zps, gp, zn_v, abst),
-            "Zone_v22_plus_ZPC": _eval_pack_20pct(yt, p_zpc, gp, zn_v, abst),
-            "Zone_v22_20pct_Global": _eval_pack_20pct(yt, p_b5g, gp, zn_v, abst),
-            "Zone_v22_20pct_PerZone": _eval_pack_20pct(yt, p_b5z, gp, zn_v, abst),
+            "Zone_v22_Raw": _eval_pack_20pct(yt, p_raw, gp, zn, abst),
+            "Zone_v22_plus_ZPS": _eval_pack_20pct(yt, p_zps, gp, zn, abst),
+            "Zone_v22_plus_ZPC": _eval_pack_20pct(yt, p_zpc, gp, zn, abst),
+            "Zone_v22_20pct_Global": _eval_pack_20pct(yt, p_b5g, gp, zn, abst),
+            "Zone_v22_20pct_PerZone": _eval_pack_20pct(yt, p_b5z, gp, zn, abst),
             "XGBoost": _eval_pack_20pct(yt, xgb_p[hkey], gp, zn, abst),
             "Random_Forest": _eval_pack_20pct(yt, rf_p[hkey], gp, zn, abst),
             "BlackBox_MLP": _eval_pack_20pct(yt, mlp_p[hkey], gp, zn, abst),
@@ -244,7 +265,9 @@ def main() -> None:
             _print_band_line(mk, mv)
 
         mc_out["holdouts"][hkey] = hpack
-        mc_out["forensic_audit"][hkey] = _forensic_struggle_audit(df_h, yt, p_b5z, zn_v, extra_v, abst)
+        # Audit BOTH raw physics predictions and calibrated spline predictions (P-206)
+        mc_out["forensic_audit_raw_physics"][hkey] = _forensic_struggle_audit(df_h, yt, p_raw, zn, extra_v, abst)
+        mc_out["forensic_audit"][hkey] = _forensic_struggle_audit(df_h, yt, p_b5z, zn, extra_v, abst)
     report["multicorpus_holdouts"] = mc_out
 
     # ==========================================================================
@@ -252,15 +275,22 @@ def main() -> None:
     # ==========================================================================
     print("\n================ M6c PART 2: Nature Internal CV — 5 Equal 20% Bands ================", flush=True)
     y_all = 100.0 * df_nat["rejection_frac"].to_numpy(dtype=np.float64)
-    grp_all = df_nat["inchikey"].to_numpy()
+    grp_all = cv_group_labels(df_nat, "inchikey")
     p_pure_all, _, zn_pure_all, _ = _predict(eng_pure, None, df_nat)
 
     cv_out: dict[str, Any] = {}
+    cv_forensics_raw: dict[str, Any] = {}
     cv_forensics: dict[str, Any] = {}
+    proto_group_col = {
+        "molecule": "inchikey",
+        "membrane_lomo": "membrane_name",
+        "reference": "reference",
+    }
 
     for proto in ("molecule", "membrane_lomo", "reference"):
         splits = make_cv_splits(df_nat, proto)
-        use_staged = proto == "membrane_lomo"
+        # Uniform protocol-agnostic training mode (no post-hoc protocol cherry-picking, P-177!)
+        use_staged = True
         ep_scale = 0.65 if proto == "membrane_lomo" else 0.85
 
         oof_idx, oof_z = [], []
@@ -279,8 +309,15 @@ def main() -> None:
             df_tr = df_nat.iloc[tr_idx].reset_index(drop=True)
             df_te = df_nat.iloc[te_idx].reset_index(drop=True)
 
+            # Group-disjoint inner split so calibrators fit strictly on OOF predictions (P-149)
+            g_inner = cv_group_labels(df_tr, proto_group_col[proto])
+            gss = GroupShuffleSplit(n_splits=1, test_size=0.18, random_state=42 + fi)
+            sub_fit, sub_cal = next(gss.split(np.arange(len(df_tr)), groups=g_inner))
+            df_sub_fit = df_tr.iloc[sub_fit].reset_index(drop=True)
+            df_sub_cal = df_tr.iloc[sub_cal].reset_index(drop=True)
+
             eng = train_zone_specialized_engine(
-                df_tr,
+                df_sub_fit,
                 staged=use_staged,
                 enable_dual_pathway_nf=True,
                 abraham_dropout_p=0.50,
@@ -289,12 +326,12 @@ def main() -> None:
                 epochs_p3=int(14 * ep_scale),
                 seed=42 + fi,
             )
-            b_tr = dataframe_to_batch(df_tr, "cpu")
-            c_zps = fit_zone_calibrator(eng, b_tr, mode="scalar_zps", reg_weight=2.0e-3)
-            c_b5g = fit_monotone_band_calibrator(eng, b_tr, per_zone=False, reg_weight=4.0e-3)
-            c_b5z = fit_monotone_band_calibrator(eng, b_tr, per_zone=True, reg_weight=6.0e-3)
+            b_cal = dataframe_to_batch(df_sub_cal, "cpu")
+            c_zps = fit_zone_calibrator(eng, b_cal, mode="scalar_zps", reg_weight=2.0e-3)
+            c_b5g = fit_monotone_band_calibrator(eng, b_cal, per_zone=False, reg_weight=4.0e-3)
+            c_b5z = fit_monotone_band_calibrator(eng, b_cal, per_zone=True, reg_weight=6.0e-3)
 
-            pr, _, zn, ex = _predict(eng, None, df_te)
+            pr, _, _, ex = _predict(eng, None, df_te)
             pz, _, _, _ = _predict(eng, c_zps, df_te)
             p5g, _, _, _ = _predict(eng, c_b5g, df_te)
             p5z, _, _, _ = _predict(eng, c_b5z, df_te)
@@ -304,7 +341,7 @@ def main() -> None:
             phyb = fit_predict_unconstrained_residual_hybrid(df_tr, ev, seed=42 + fi)["te"]
 
             oof_idx.append(te_idx)
-            oof_z.append(zn)
+            oof_z.append(zn_pure_all[te_idx])
             oof_m["Pure_Physics"].append(p_pure_all[te_idx])
             oof_m["Zone_Physics_Raw"].append(pr)
             oof_m["Zone_plus_ZPS"].append(pz)
@@ -327,26 +364,28 @@ def main() -> None:
             _print_band_line(mk, mv)
 
         cv_out[proto] = ppack
+        df_cat = df_nat.iloc[idx_cat].reset_index(drop=True)
+        cv_forensics_raw[proto] = _forensic_struggle_audit(
+            df_cat, yt_cat, np.concatenate(oof_m["Zone_Physics_Raw"]), zn_cat, ex_cat
+        )
         cv_forensics[proto] = _forensic_struggle_audit(
-            df_nat.iloc[idx_cat].reset_index(drop=True),
-            yt_cat,
-            np.concatenate(oof_m["Zone_20pct_PerZone"]),
-            zn_cat,
-            ex_cat,
+            df_cat, yt_cat, np.concatenate(oof_m["Zone_20pct_PerZone"]), zn_cat, ex_cat
         )
 
     report["nature_cv"] = cv_out
+    report["nature_cv_forensics_raw_physics"] = cv_forensics_raw
     report["nature_cv_forensics"] = cv_forensics
 
     # ==========================================================================
     # PART 3: Monotonicity Verification After 20%-Band Calibration
     # ==========================================================================
     nf_rows = df_nat[(df_nat["membrane_name"] == "NF270") & (df_nat["reported_charge"] < 0)]
-    template = nf_rows.iloc[0].copy()
+    template = nf_rows.iloc[0].copy() if len(nf_rows) else df_nat.iloc[0].copy()
     ph_grid = [2.0, 3.0, 3.6, 4.5, 5.5, 7.0, 8.5, 10.0]
     df_ph = pd.DataFrame([template.to_dict() for _ in ph_grid])
     df_ph["ph"] = ph_grid
     df_ph["ionic_strength_mol_m3"] = 10.0
+    df_ph["zeta_mV"] = float("nan")  # Allow amphoteric IEP physics across pH < IEP (P-192)
     i_grid = [1.0, 5.0, 10.0, 25.0, 50.0, 100.0, 200.0]
     df_is = pd.DataFrame([template.to_dict() for _ in i_grid])
     df_is["ph"] = 7.0
@@ -358,10 +397,12 @@ def main() -> None:
     report["monotonicity_20pct"] = {
         "ph_sweep": [round(float(x), 2) for x in ph_b5z],
         "is_sweep": [round(float(x), 2) for x in is_b5z],
+        "ph_interior_monotone_above_iep": bool(np.all(np.diff(ph_b5z[2:]) >= -0.5)),
+        "is_interior_monotone_nonincreasing": bool(np.all(np.diff(is_b5z) <= 0.5)),
     }
 
     report["elapsed_sec"] = round(time.time() - t0, 1)
-    OUT_JSON.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    OUT_JSON.write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
     print(f"\nDONE in {report['elapsed_sec']}s! Saved {OUT_JSON}", flush=True)
 
 

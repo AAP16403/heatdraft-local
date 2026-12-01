@@ -44,5 +44,21 @@ node_modules/
 heatdraft-next-phase/
 .pytest_cache/
 runs/
+output/
 datasets/open_corpus/*
 !datasets/open_corpus/CATALOG.md
+
+# Personal application materials & build artifacts
+docs/applications/
+*.egg-info/
+build/
+dist/
+
+# Paper build intermediates (keep markdown/tex sources tracked)
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.toc
+paper/*.synctex.gz

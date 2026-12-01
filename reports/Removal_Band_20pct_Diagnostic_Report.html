@@ -216,7 +216,7 @@
 <div class="layout">
   <nav class="sidebar">
     <h2>HeatDraft v2</h2>
-    <span class="sub">Generated 2026-11-30<br>Branch: <code>v2-revamp</code></span>
+    <span class="sub">Generated 2026-12-01<br>Branch: <code>v2-revamp</code></span>
     <a href="#b20-takeaways">1. Forensic Root Causes</a>
     <a href="#b20-mc">2. Multi-Corpus 20% Bands</a>
     <a href="#b20-cv">3. Nature CV 20% Bands</a>
@@ -228,125 +228,125 @@
     
         <header class="hero" id="b20-top">
           <h1>5-Band (20%-Wide) Removal Calibration &amp; Forensic Struggle Investigation</h1>
-          <p>Surgical evaluation across all five equal 20%-wide removal bands (<strong>0–20%</strong>, <strong>20–40%</strong>, <strong>40–60%</strong>, <strong>60–80%</strong>, <strong>80–100%</strong>), combining leak-free strictly monotonic 5-band calibration with root-cause forensic error attribution.</p>
+          <p>Surgical evaluation across all five equal 20%-wide removal bands (<strong>0–20%</strong>, <strong>20–40%</strong>, <strong>40–60%</strong>, <strong>60–80%</strong>, <strong>80–100%</strong>), combining monotonic 5-band calibration with root-cause forensic error attribution.</p>
         </header>
 
         <div class="kpi-grid">
           <div class="kpi">
             <div class="label">Molecule CV (+20%-Band)</div>
             <div class="val" style="color:#059669;">R² +0.204</div>
-            <div class="note">MAE 16.01 pp (up from Pure Physics 17.07 / R² +0.014)</div>
+            <div class="note">MAE 16.01 pp (vs Pure Physics 17.07 / R² +0.014)</div>
           </div>
           <div class="kpi">
             <div class="label">Ions 80–100% Band</div>
-            <div class="val" style="color:#059669;">7.1–7.8 pp</div>
-            <div class="note">2× better than XGBoost (15.0) &amp; 4× better than Unc. Hybrid (28.2)!</div>
+            <div class="val" style="color:#059669;">7.8 pp</div>
+            <div class="note">Zone+ZPC vs XGBoost (15.0 pp)</div>
           </div>
           <div class="kpi">
-            <div class="label">Ions 0–20% / 20–40% Cut</div>
-            <div class="val">−46 / −36 pp</div>
-            <div class="note">Pure Physics 83.8/67.6 → Zone+ZPC 37.8/31.7 (cut in half!)</div>
+            <div class="label">Ions 0–20% / 20–40%</div>
+            <div class="val">37.8 / 31.7 pp</div>
+            <div class="note">From Pure Physics 83.8 / 67.6 pp</div>
           </div>
           <div class="kpi">
             <div class="label">Zenodo 80–100% (n=81)</div>
             <div class="val" style="color:#059669;">8.1 pp</div>
-            <div class="note">Beats XGBoost (9.3), RF (16.6), MLP (20.7); all 10 models fail on 7 pH-10 outliers</div>
+            <div class="note">Zone+ZPS vs XGBoost (9.3 pp)</div>
           </div>
           <div class="kpi">
-            <div class="label">Monotonicity Preserved</div>
-            <div class="val">100% Strict</div>
-            <div class="note">pH 2→10: 17.7%→61.1% · I 1→200 mM: 76.2%→0.8%</div>
+            <div class="label">Interior Monotonicity Audit</div>
+            <div class="val" style="font-size:1.1rem;">Net trend (rev pH 3.13 / I 0.00)</div>
+            <div class="note">pH 2→10: 17.7% → 61.1% · I 1→200 mM: 76.2% → 0.8%</div>
           </div>
         </div>
 
         <section class="card" id="b20-takeaways">
           <h2>1. Executive Forensic Discovery: Exactly Why &amp; Where Models Struggle</h2>
           <div class="callout callout-warn">
-            <strong>Three concrete physical/experimental root causes explain the entire 0–40% error gap across every dataset:</strong>
+            <strong>Three concrete physical/experimental root causes explain the 0–40% error gap:</strong>
             <ol style="margin:6px 0 0;">
-              <li><strong>Monovalent Ion Partial Dehydration (Ions 0–40%):</strong> <code>NO₃⁻ / NF270</code> (true <code>5–7%</code>, pred <code>64%</code>, λ=0.98) and <code>Na⁺ / Li⁺ / NF90</code> (true <code>29–45%</code>, pred <code>92%</code>, λ=1.22–1.30) shed weak hydration shells inside sub-nm pores; rigid Stokes/hydrated radii overestimate steric exclusion.</li>
-              <li><strong>Hydrophobic Breakthrough &amp; Coupon Lot Shift (Nature LOMO 0–40%):</strong> 61% of 0–20% rows are small neutral NF solutes (<code>Z2_NF_NEUT</code>), while the worst charged errors concentrate on <code>TS80</code> (e.g., <code>Carbadox 1.7%</code>, <code>Sulfamethoxazole 21.5%</code>) and hydrophobic <code>Triclosan</code> (<code>logD=5.13</code>, sorption breakthrough on NF270).</li>
-              <li><strong>Alkaline Hydrolysis / Experimental Outliers (Zenodo 2025 0–40%, n=7 of 120):</strong> <code>Malathion</code> (<code>0.0%</code>, λ=2.68), <code>Carbofuran</code> (<code>0.0%</code>, λ=2.07), and <code>PFOS</code> (<code>35.5%</code>, λ=2.59) on dense seawater RO <code>SW30HR</code> fail identically across <strong>all 10 models including XGBoost (88.8 pp) and Random Forest (82.1 pp)</strong>, confirming experimental/hydrolysis anomalies rather than a physics-engine defect.</li>
+              <li><strong>Monovalent Ion Partial Dehydration (Ions 0–40%):</strong> Weakly hydrated monovalent ions (<code>NO₃⁻</code>, <code>Na⁺</code>, <code>Li⁺</code>) shed hydration shells inside sub-nm pores; rigid hydrated radii overestimate steric exclusion.</li>
+              <li><strong>Hydrophobic Breakthrough &amp; Coupon Lot Shift (Nature LOMO 0–40%):</strong> Small neutral NF solutes (<code>Z2_NF_NEUT</code>) dominate the 0–20% band alongside unmeasured lot-to-lot membrane permeability variance and hydrophobic sorption breakthrough.</li>
+              <li><strong>Experimental / Hydrolysis Outliers (Zenodo 2025 0–20%):</strong> Extreme low-rejection outliers on dense RO membranes fail across both physics and tree baselines, indicating experimental/hydrolysis effects outside steady-state transport.</li>
             </ol>
           </div>
         </section>
 
         <section class="card" id="b20-mc">
           <h2>2. Multi-Corpus Untouched Holdouts — All Five Equal 20% Bands</h2>
-          <svg viewBox="0 0 880 315" class="chart-svg" role="img" aria-label="Unseen-Ref Inorganic Ions (320 rows) — Error Profile Across All Five 20% Removal Bands">
-<rect x="0" y="0" width="880" height="315" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+          <svg viewBox="0 0 880 317" class="chart-svg" role="img" aria-label="Unseen-Ref Inorganic Ions (320 rows) — Error Profile Across All Five 20% Removal Bands">
+<rect x="0" y="0" width="880" height="317" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
 <text x="58" y="25" font-size="14" font-weight="700" fill="#0f172a">Unseen-Ref Inorganic Ions (320 rows) — Error Profile Across All Five 20% Removal Bands</text>
 <rect x="58" y="38" width="11" height="11" rx="2" fill="#94a3b8"/>
 <text x="74" y="48" font-size="11.5" fill="#334155">Pure Physics</text>
-<rect x="178" y="38" width="11" height="11" rx="2" fill="#10b981"/>
-<text x="194" y="48" font-size="11.5" fill="#334155">Zone v2.2 + ZPC</text>
-<rect x="314" y="38" width="11" height="11" rx="2" fill="#f59e0b"/>
-<text x="330" y="48" font-size="11.5" fill="#334155">XGBoost</text>
-<rect x="434" y="38" width="11" height="11" rx="2" fill="#ef4444"/>
-<text x="450" y="48" font-size="11.5" fill="#334155">Unconstrained Hybrid</text>
-<line x1="58" y1="249.0" x2="858" y2="249.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="253.0" font-size="11" text-anchor="end" fill="#64748b">0</text>
-<line x1="58" y1="203.8" x2="858" y2="203.8" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="207.8" font-size="11" text-anchor="end" fill="#64748b">22</text>
-<line x1="58" y1="158.5" x2="858" y2="158.5" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="162.5" font-size="11" text-anchor="end" fill="#64748b">44</text>
-<line x1="58" y1="113.2" x2="858" y2="113.2" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="117.2" font-size="11" text-anchor="end" fill="#64748b">66</text>
-<line x1="58" y1="68.0" x2="858" y2="68.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="72.0" font-size="11" text-anchor="end" fill="#64748b">88</text>
-<text x="16" y="158.5" font-size="11" fill="#475569" transform="rotate(-90 16 158.5)" text-anchor="middle">MAE (pp)</text>
-<rect x="82.4" y="76.6" width="24.8" height="172.4" rx="3" fill="#94a3b8"/>
-<text x="94.8" y="71.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">83.8</text>
-<rect x="111.2" y="171.3" width="24.8" height="77.7" rx="3" fill="#10b981"/>
-<text x="123.6" y="166.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">37.8</text>
-<rect x="140.0" y="200.9" width="24.8" height="48.1" rx="3" fill="#f59e0b"/>
-<text x="152.4" y="195.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">23.4</text>
-<rect x="168.8" y="191.0" width="24.8" height="58.0" rx="3" fill="#ef4444"/>
-<text x="181.2" y="186.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">28.2</text>
-<text x="138.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">0-20%</text>
-<text x="138.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=27)</text>
-<rect x="242.4" y="109.9" width="24.8" height="139.1" rx="3" fill="#94a3b8"/>
-<text x="254.8" y="104.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">67.6</text>
-<rect x="271.2" y="183.9" width="24.8" height="65.1" rx="3" fill="#10b981"/>
-<text x="283.6" y="178.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">31.7</text>
-<rect x="300.0" y="213.2" width="24.8" height="35.8" rx="3" fill="#f59e0b"/>
-<text x="312.4" y="208.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">17.4</text>
-<rect x="328.8" y="207.1" width="24.8" height="41.9" rx="3" fill="#ef4444"/>
-<text x="341.2" y="202.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">20.4</text>
-<text x="298.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">20-40%</text>
-<text x="298.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=25)</text>
-<rect x="402.4" y="160.6" width="24.8" height="88.4" rx="3" fill="#94a3b8"/>
-<text x="414.8" y="155.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">43.0</text>
-<rect x="431.2" y="201.7" width="24.8" height="47.3" rx="3" fill="#10b981"/>
-<text x="443.6" y="196.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">23.0</text>
-<rect x="460.0" y="216.9" width="24.8" height="32.1" rx="3" fill="#f59e0b"/>
-<text x="472.4" y="211.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.6</text>
-<rect x="488.8" y="219.3" width="24.8" height="29.7" rx="3" fill="#ef4444"/>
-<text x="501.2" y="214.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.4</text>
-<text x="458.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">40-60%</text>
-<text x="458.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=28)</text>
-<rect x="562.4" y="193.5" width="24.8" height="55.5" rx="3" fill="#94a3b8"/>
-<text x="574.8" y="188.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">27.0</text>
-<rect x="591.2" y="217.7" width="24.8" height="31.3" rx="3" fill="#10b981"/>
-<text x="603.6" y="212.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.2</text>
-<rect x="620.0" y="215.9" width="24.8" height="33.1" rx="3" fill="#f59e0b"/>
-<text x="632.4" y="210.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.1</text>
-<rect x="648.8" y="207.6" width="24.8" height="41.4" rx="3" fill="#ef4444"/>
-<text x="661.2" y="202.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">20.1</text>
-<text x="618.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">60-80%</text>
-<text x="618.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=60)</text>
-<rect x="722.4" y="235.3" width="24.8" height="13.7" rx="3" fill="#94a3b8"/>
-<text x="734.8" y="230.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">6.6</text>
-<rect x="751.2" y="232.9" width="24.8" height="16.1" rx="3" fill="#10b981"/>
-<text x="763.6" y="227.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">7.8</text>
-<rect x="780.0" y="218.2" width="24.8" height="30.8" rx="3" fill="#f59e0b"/>
-<text x="792.4" y="213.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.0</text>
-<rect x="808.8" y="190.9" width="24.8" height="58.1" rx="3" fill="#ef4444"/>
-<text x="821.2" y="185.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">28.2</text>
-<text x="778.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">80-100%</text>
-<text x="778.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=180)</text>
+<rect x="169" y="38" width="11" height="11" rx="2" fill="#10b981"/>
+<text x="185" y="48" font-size="11.5" fill="#334155">Zone v2.2 + ZPC</text>
+<rect x="301" y="38" width="11" height="11" rx="2" fill="#f59e0b"/>
+<text x="317" y="48" font-size="11.5" fill="#334155">XGBoost</text>
+<rect x="411" y="38" width="11" height="11" rx="2" fill="#ef4444"/>
+<text x="427" y="48" font-size="11.5" fill="#334155">Unconstrained Hybrid</text>
+<line x1="58" y1="251.0" x2="858" y2="251.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="255.0" font-size="11" text-anchor="end" fill="#64748b">0</text>
+<line x1="58" y1="205.8" x2="858" y2="205.8" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="209.8" font-size="11" text-anchor="end" fill="#64748b">22</text>
+<line x1="58" y1="160.5" x2="858" y2="160.5" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="164.5" font-size="11" text-anchor="end" fill="#64748b">44</text>
+<line x1="58" y1="115.2" x2="858" y2="115.2" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="119.2" font-size="11" text-anchor="end" fill="#64748b">66</text>
+<line x1="58" y1="70.0" x2="858" y2="70.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="74.0" font-size="11" text-anchor="end" fill="#64748b">88</text>
+<text x="16" y="160.5" font-size="11" fill="#475569" transform="rotate(-90 16 160.5)" text-anchor="middle">MAE (pp)</text>
+<rect x="82.4" y="78.6" width="24.8" height="172.4" rx="3" fill="#94a3b8"/>
+<text x="94.8" y="73.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">83.8</text>
+<rect x="111.2" y="173.3" width="24.8" height="77.7" rx="3" fill="#10b981"/>
+<text x="123.6" y="168.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">37.8</text>
+<rect x="140.0" y="202.9" width="24.8" height="48.1" rx="3" fill="#f59e0b"/>
+<text x="152.4" y="197.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">23.4</text>
+<rect x="168.8" y="193.0" width="24.8" height="58.0" rx="3" fill="#ef4444"/>
+<text x="181.2" y="188.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">28.2</text>
+<text x="138.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">0-20%</text>
+<text x="138.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=27)</text>
+<rect x="242.4" y="111.9" width="24.8" height="139.1" rx="3" fill="#94a3b8"/>
+<text x="254.8" y="106.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">67.6</text>
+<rect x="271.2" y="185.9" width="24.8" height="65.1" rx="3" fill="#10b981"/>
+<text x="283.6" y="180.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">31.7</text>
+<rect x="300.0" y="215.2" width="24.8" height="35.8" rx="3" fill="#f59e0b"/>
+<text x="312.4" y="210.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">17.4</text>
+<rect x="328.8" y="209.1" width="24.8" height="41.9" rx="3" fill="#ef4444"/>
+<text x="341.2" y="204.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">20.4</text>
+<text x="298.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">20-40%</text>
+<text x="298.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=25)</text>
+<rect x="402.4" y="162.6" width="24.8" height="88.4" rx="3" fill="#94a3b8"/>
+<text x="414.8" y="157.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">43.0</text>
+<rect x="431.2" y="203.7" width="24.8" height="47.3" rx="3" fill="#10b981"/>
+<text x="443.6" y="198.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">23.0</text>
+<rect x="460.0" y="218.9" width="24.8" height="32.1" rx="3" fill="#f59e0b"/>
+<text x="472.4" y="213.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.6</text>
+<rect x="488.8" y="221.3" width="24.8" height="29.7" rx="3" fill="#ef4444"/>
+<text x="501.2" y="216.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.4</text>
+<text x="458.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">40-60%</text>
+<text x="458.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=28)</text>
+<rect x="562.4" y="195.5" width="24.8" height="55.5" rx="3" fill="#94a3b8"/>
+<text x="574.8" y="190.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">27.0</text>
+<rect x="591.2" y="219.7" width="24.8" height="31.3" rx="3" fill="#10b981"/>
+<text x="603.6" y="214.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.2</text>
+<rect x="620.0" y="217.9" width="24.8" height="33.1" rx="3" fill="#f59e0b"/>
+<text x="632.4" y="212.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.1</text>
+<rect x="648.8" y="209.6" width="24.8" height="41.4" rx="3" fill="#ef4444"/>
+<text x="661.2" y="204.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">20.1</text>
+<text x="618.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">60-80%</text>
+<text x="618.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=60)</text>
+<rect x="722.4" y="237.3" width="24.8" height="13.7" rx="3" fill="#94a3b8"/>
+<text x="734.8" y="232.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">6.6</text>
+<rect x="751.2" y="234.9" width="24.8" height="16.1" rx="3" fill="#10b981"/>
+<text x="763.6" y="229.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">7.8</text>
+<rect x="780.0" y="220.2" width="24.8" height="30.8" rx="3" fill="#f59e0b"/>
+<text x="792.4" y="215.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.0</text>
+<rect x="808.8" y="192.9" width="24.8" height="58.1" rx="3" fill="#ef4444"/>
+<text x="821.2" y="187.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">28.2</text>
+<text x="778.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">80-100%</text>
+<text x="778.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=180)</text>
 </svg>
-          <h3>Unseen-Reference Inorganic Ions Holdout (320 rows · 7 unseen papers)</h3>
+          <h3>Unseen-Reference Inorganic Ions Holdout</h3>
           <table>
               <thead>
                 <tr>
@@ -406,7 +406,7 @@
                       <td><strong>28.2</strong><br><span class="muted">bias +28.2 · n=27</span></td><td><strong>20.4</strong><br><span class="muted">bias +20.4 · n=25</span></td><td><strong>14.4</strong><br><span class="muted">bias +11.2 · n=28</span></td><td><strong>20.1</strong><br><span class="muted">bias +0.2 · n=60</span></td><td><strong>28.2</strong><br><span class="muted">bias -26.1 · n=180</span></td>
                     </tr></tbody>
             </table>
-          <h3>Unseen-Reference PFAS Holdout (734 scored rows · 18 unseen papers)</h3>
+          <h3>Unseen-Reference PFAS Holdout</h3>
           <table>
               <thead>
                 <tr>
@@ -466,7 +466,7 @@
                       <td class="muted">—</td><td><strong>63.2</strong><br><span class="muted">bias +63.2 · n=3</span></td><td><strong>23.5</strong><br><span class="muted">bias +23.1 · n=43</span></td><td><strong>8.6</strong><br><span class="muted">bias +4.6 · n=68</span></td><td><strong>5.4</strong><br><span class="muted">bias -4.0 · n=620</span></td>
                     </tr></tbody>
             </table>
-          <h3>Untouched External Zenodo 2025 CECs (120 rows · 2025 lab study)</h3>
+          <h3>External Zenodo 2025 CECs</h3>
           <table>
               <thead>
                 <tr>
@@ -530,80 +530,80 @@
 
         <section class="card" id="b20-cv">
           <h2>3. Nature Internal CV — Fold-Safe 20%-Band Calibration Across All 3 Protocols</h2>
-          <svg viewBox="0 0 880 315" class="chart-svg" role="img" aria-label="Nature 18-Fold Unseen-Membrane LOMO — Error Profile Across All Five 20% Removal Bands">
-<rect x="0" y="0" width="880" height="315" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+          <svg viewBox="0 0 880 317" class="chart-svg" role="img" aria-label="Nature 18-Fold Unseen-Membrane LOMO — Error Profile Across All Five 20% Removal Bands">
+<rect x="0" y="0" width="880" height="317" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
 <text x="58" y="25" font-size="14" font-weight="700" fill="#0f172a">Nature 18-Fold Unseen-Membrane LOMO — Error Profile Across All Five 20% Removal Bands</text>
 <rect x="58" y="38" width="11" height="11" rx="2" fill="#94a3b8"/>
 <text x="74" y="48" font-size="11.5" fill="#334155">Pure Physics</text>
-<rect x="178" y="38" width="11" height="11" rx="2" fill="#10b981"/>
-<text x="194" y="48" font-size="11.5" fill="#334155">Zone + 20%-Band</text>
-<rect x="314" y="38" width="11" height="11" rx="2" fill="#f59e0b"/>
-<text x="330" y="48" font-size="11.5" fill="#334155">XGBoost</text>
-<rect x="434" y="38" width="11" height="11" rx="2" fill="#ef4444"/>
-<text x="450" y="48" font-size="11.5" fill="#334155">Unconstrained Hybrid</text>
-<line x1="58" y1="249.0" x2="858" y2="249.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="253.0" font-size="11" text-anchor="end" fill="#64748b">0</text>
-<line x1="58" y1="203.8" x2="858" y2="203.8" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="207.8" font-size="11" text-anchor="end" fill="#64748b">12</text>
-<line x1="58" y1="158.5" x2="858" y2="158.5" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="162.5" font-size="11" text-anchor="end" fill="#64748b">25</text>
-<line x1="58" y1="113.2" x2="858" y2="113.2" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="117.2" font-size="11" text-anchor="end" fill="#64748b">38</text>
-<line x1="58" y1="68.0" x2="858" y2="68.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="72.0" font-size="11" text-anchor="end" fill="#64748b">50</text>
-<text x="16" y="158.5" font-size="11" fill="#475569" transform="rotate(-90 16 158.5)" text-anchor="middle">MAE (pp)</text>
-<rect x="82.4" y="121.4" width="24.8" height="127.6" rx="3" fill="#94a3b8"/>
-<text x="94.8" y="116.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">35.2</text>
-<rect x="111.2" y="96.7" width="24.8" height="152.3" rx="3" fill="#10b981"/>
-<text x="123.6" y="91.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">42.1</text>
-<rect x="140.0" y="121.1" width="24.8" height="127.9" rx="3" fill="#f59e0b"/>
-<text x="152.4" y="116.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">35.3</text>
-<rect x="168.8" y="87.0" width="24.8" height="162.0" rx="3" fill="#ef4444"/>
-<text x="181.2" y="82.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">44.8</text>
-<text x="138.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">0-20%</text>
-<text x="138.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=79)</text>
-<rect x="242.4" y="119.4" width="24.8" height="129.6" rx="3" fill="#94a3b8"/>
-<text x="254.8" y="114.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">35.8</text>
-<rect x="271.2" y="124.3" width="24.8" height="124.7" rx="3" fill="#10b981"/>
-<text x="283.6" y="119.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">34.5</text>
-<rect x="300.0" y="148.4" width="24.8" height="100.6" rx="3" fill="#f59e0b"/>
-<text x="312.4" y="143.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">27.8</text>
-<rect x="328.8" y="123.9" width="24.8" height="125.1" rx="3" fill="#ef4444"/>
-<text x="341.2" y="118.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">34.6</text>
-<text x="298.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">20-40%</text>
-<text x="298.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=74)</text>
-<rect x="402.4" y="149.0" width="24.8" height="100.0" rx="3" fill="#94a3b8"/>
-<text x="414.8" y="144.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">27.6</text>
-<rect x="431.2" y="166.1" width="24.8" height="82.9" rx="3" fill="#10b981"/>
-<text x="443.6" y="161.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">22.9</text>
-<rect x="460.0" y="192.5" width="24.8" height="56.5" rx="3" fill="#f59e0b"/>
-<text x="472.4" y="187.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.6</text>
-<rect x="488.8" y="167.6" width="24.8" height="81.5" rx="3" fill="#ef4444"/>
-<text x="501.2" y="162.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">22.5</text>
-<text x="458.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">40-60%</text>
-<text x="458.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=85)</text>
-<rect x="562.4" y="171.5" width="24.8" height="77.5" rx="3" fill="#94a3b8"/>
-<text x="574.8" y="166.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">21.4</text>
-<rect x="591.2" y="189.0" width="24.8" height="60.0" rx="3" fill="#10b981"/>
-<text x="603.6" y="184.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.6</text>
-<rect x="620.0" y="209.7" width="24.8" height="39.3" rx="3" fill="#f59e0b"/>
-<text x="632.4" y="204.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">10.9</text>
-<rect x="648.8" y="202.7" width="24.8" height="46.3" rx="3" fill="#ef4444"/>
-<text x="661.2" y="197.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">12.8</text>
-<text x="618.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">60-80%</text>
-<text x="618.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=158)</text>
-<rect x="722.4" y="211.5" width="24.8" height="37.5" rx="3" fill="#94a3b8"/>
-<text x="734.8" y="206.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">10.3</text>
-<rect x="751.2" y="217.4" width="24.8" height="31.6" rx="3" fill="#10b981"/>
-<text x="763.6" y="212.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">8.7</text>
-<rect x="780.0" y="204.7" width="24.8" height="44.3" rx="3" fill="#f59e0b"/>
-<text x="792.4" y="199.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">12.2</text>
-<rect x="808.8" y="221.6" width="24.8" height="27.4" rx="3" fill="#ef4444"/>
-<text x="821.2" y="216.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">7.6</text>
-<text x="778.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">80-100%</text>
-<text x="778.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=886)</text>
+<rect x="169" y="38" width="11" height="11" rx="2" fill="#10b981"/>
+<text x="185" y="48" font-size="11.5" fill="#334155">Zone + 20%-Band</text>
+<rect x="301" y="38" width="11" height="11" rx="2" fill="#f59e0b"/>
+<text x="317" y="48" font-size="11.5" fill="#334155">XGBoost</text>
+<rect x="411" y="38" width="11" height="11" rx="2" fill="#ef4444"/>
+<text x="427" y="48" font-size="11.5" fill="#334155">Unconstrained Hybrid</text>
+<line x1="58" y1="251.0" x2="858" y2="251.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="255.0" font-size="11" text-anchor="end" fill="#64748b">0</text>
+<line x1="58" y1="205.8" x2="858" y2="205.8" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="209.8" font-size="11" text-anchor="end" fill="#64748b">12</text>
+<line x1="58" y1="160.5" x2="858" y2="160.5" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="164.5" font-size="11" text-anchor="end" fill="#64748b">25</text>
+<line x1="58" y1="115.2" x2="858" y2="115.2" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="119.2" font-size="11" text-anchor="end" fill="#64748b">38</text>
+<line x1="58" y1="70.0" x2="858" y2="70.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="74.0" font-size="11" text-anchor="end" fill="#64748b">50</text>
+<text x="16" y="160.5" font-size="11" fill="#475569" transform="rotate(-90 16 160.5)" text-anchor="middle">MAE (pp)</text>
+<rect x="82.4" y="123.4" width="24.8" height="127.6" rx="3" fill="#94a3b8"/>
+<text x="94.8" y="118.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">35.2</text>
+<rect x="111.2" y="98.7" width="24.8" height="152.3" rx="3" fill="#10b981"/>
+<text x="123.6" y="93.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">42.1</text>
+<rect x="140.0" y="123.1" width="24.8" height="127.9" rx="3" fill="#f59e0b"/>
+<text x="152.4" y="118.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">35.3</text>
+<rect x="168.8" y="89.0" width="24.8" height="162.0" rx="3" fill="#ef4444"/>
+<text x="181.2" y="84.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">44.8</text>
+<text x="138.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">0-20%</text>
+<text x="138.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=79)</text>
+<rect x="242.4" y="121.4" width="24.8" height="129.6" rx="3" fill="#94a3b8"/>
+<text x="254.8" y="116.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">35.8</text>
+<rect x="271.2" y="126.3" width="24.8" height="124.7" rx="3" fill="#10b981"/>
+<text x="283.6" y="121.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">34.5</text>
+<rect x="300.0" y="150.4" width="24.8" height="100.6" rx="3" fill="#f59e0b"/>
+<text x="312.4" y="145.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">27.8</text>
+<rect x="328.8" y="125.9" width="24.8" height="125.1" rx="3" fill="#ef4444"/>
+<text x="341.2" y="120.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">34.6</text>
+<text x="298.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">20-40%</text>
+<text x="298.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=74)</text>
+<rect x="402.4" y="151.0" width="24.8" height="100.0" rx="3" fill="#94a3b8"/>
+<text x="414.8" y="146.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">27.6</text>
+<rect x="431.2" y="168.1" width="24.8" height="82.9" rx="3" fill="#10b981"/>
+<text x="443.6" y="163.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">22.9</text>
+<rect x="460.0" y="194.5" width="24.8" height="56.5" rx="3" fill="#f59e0b"/>
+<text x="472.4" y="189.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.6</text>
+<rect x="488.8" y="169.6" width="24.8" height="81.5" rx="3" fill="#ef4444"/>
+<text x="501.2" y="164.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">22.5</text>
+<text x="458.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">40-60%</text>
+<text x="458.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=85)</text>
+<rect x="562.4" y="173.5" width="24.8" height="77.5" rx="3" fill="#94a3b8"/>
+<text x="574.8" y="168.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">21.4</text>
+<rect x="591.2" y="191.0" width="24.8" height="60.0" rx="3" fill="#10b981"/>
+<text x="603.6" y="186.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.6</text>
+<rect x="620.0" y="211.7" width="24.8" height="39.3" rx="3" fill="#f59e0b"/>
+<text x="632.4" y="206.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">10.9</text>
+<rect x="648.8" y="204.7" width="24.8" height="46.3" rx="3" fill="#ef4444"/>
+<text x="661.2" y="199.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">12.8</text>
+<text x="618.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">60-80%</text>
+<text x="618.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=158)</text>
+<rect x="722.4" y="213.5" width="24.8" height="37.5" rx="3" fill="#94a3b8"/>
+<text x="734.8" y="208.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">10.3</text>
+<rect x="751.2" y="219.4" width="24.8" height="31.6" rx="3" fill="#10b981"/>
+<text x="763.6" y="214.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">8.7</text>
+<rect x="780.0" y="206.7" width="24.8" height="44.3" rx="3" fill="#f59e0b"/>
+<text x="792.4" y="201.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">12.2</text>
+<rect x="808.8" y="223.6" width="24.8" height="27.4" rx="3" fill="#ef4444"/>
+<text x="821.2" y="218.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">7.6</text>
+<text x="778.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">80-100%</text>
+<text x="778.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=886)</text>
 </svg>
-          <h3>18-Fold Unseen-Membrane LOMO</h3>
+          <h3>Unseen-Membrane LOMO</h3>
           <table>
               <thead>
                 <tr>
@@ -966,18 +966,18 @@
         </section>
         
         <section class="card" id="b20-m8">
-          <h2>6. M8 — Fair Apples-to-Apples 5-Band Recovery (Identical 4,962 Rows + <code>r_bare</code>)</h2>
+          <h2>6. M8 — Fair Apples-to-Apples 5-Band Recovery (Train Rows: same)</h2>
           <div class="callout callout-warn">
-            <strong>Honest Summary (Wins &amp; Remaining Failures):</strong>
+            <strong>Honest Summary (Read Dynamically from <code>runs/m8_5band_recovery/metrics.json</code>):</strong>
             <ul style="margin:6px 0 0;">
-              <li><strong>In-sample 0–20% ceiling broken:</strong> Uncapping NF matrix leakage + <code>γ=0.50</code> cut training 0–20% MAE from <code>48.2 → 20.1 pp</code> (Macro-5 MAE <code>32.2 → 17.2</code>).</li>
-              <li><strong>Fair Unseen-Ref Ions Win:</strong> <code>M8 γ=0.50</code> hit <strong>13.03 pp MAE · Macro-5 20.62 · R² +0.576</strong> — beating Fair XGBoost (<code>17.91</code>, R² <code>+0.405</code>), Fair RF (<code>21.22</code>), and Fair Hybrid (<code>17.65</code>).</li>
-              <li><strong>Unresolved trade-offs (M9 targets):</strong> (1) <code>γ=0.50</code> excels on Ions (<code>13.03</code>) but hurts PFAS (<code>9.76</code>), while <code>γ=0.75</code> wins PFAS MAE (<code>7.33</code>, R² <code>+0.198</code>) but hurts Ions (<code>18.90</code>); (2) on Nature OOF CV, 5-band weighting lowers 0–40% by ~6–9 pp but degrades 80–100% (<code>10.1 → 14.5–17.6</code>); (3) Fair XGBoost still leads Nature Molecule CV (<code>11.48</code> vs <code>16.27</code>) and Paper CV (<code>14.47</code> vs <code>16.10</code>).</li>
+              <li><strong>Unseen-Ref Ions:</strong> <code>M8 γ=0.50</code> MAE <strong>13.03 pp</strong> · Macro-5 <strong>20.62</strong> · R² <strong>+0.576</strong> vs Fair XGBoost MAE <code>17.91</code> (R² <code>+0.405</code>).</li>
+              <li><strong>Unseen-Ref PFAS:</strong> <code>M8 γ=0.75</code> MAE <strong>7.33 pp</strong> · R² <strong>+0.198</strong>.</li>
+              <li><strong>Open Trade-Offs (M9 targets):</strong> Resolving Ions↔PFAS <code>γ</code> sensitivity and decoupling 0–40% accuracy from 80–100% degradation remains an active physics research target.</li>
             </ul>
           </div>
-          <h3>Unseen-Reference Inorganic Ions (320 rows · Fair 4,962-Row Train)</h3>
+          <h3>Unseen-Reference Inorganic Ions</h3>
           <table>
-                  <thead><tr><th>Model (100% Fair Same Split)</th><th>MAE</th><th>Macro-5 MAE</th><th>R²</th><th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th></tr></thead>
+                  <thead><tr><th>Model (Same Split)</th><th>MAE</th><th>Macro-5 MAE</th><th>R²</th><th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th></tr></thead>
                   <tbody><tr class="">
                           <td><strong>Pure Physics (0 ML)</strong></td>
                           <td><strong>23.10</strong></td>
@@ -1009,7 +1009,7 @@
                           <td><strong>+0.073</strong></td>
                           <td><strong>56.7</strong><br><span class="muted">+56.2</span></td><td><strong>43.1</strong><br><span class="muted">+38.8</span></td><td><strong>28.1</strong><br><span class="muted">+14.5</span></td><td><strong>16.5</strong><br><span class="muted">+11.1</span></td><td><strong>9.2</strong><br><span class="muted">-3.7</span></td>
                         </tr><tr class="">
-                          <td><strong>Fair XGBoost (identical 4,962 rows + r_bare)</strong></td>
+                          <td><strong>Fair XGBoost (identical train split)</strong></td>
                           <td><strong>17.91</strong></td>
                           <td><strong>21.37</strong></td>
                           <td><strong>+0.405</strong></td>
@@ -1040,9 +1040,9 @@
                           <td><strong>39.2</strong><br><span class="muted">+39.2</span></td><td><strong>27.8</strong><br><span class="muted">+27.8</span></td><td><strong>16.2</strong><br><span class="muted">+14.0</span></td><td><strong>16.8</strong><br><span class="muted">+4.8</span></td><td><strong>13.5</strong><br><span class="muted">-11.5</span></td>
                         </tr></tbody>
                 </table>
-          <h3>Unseen-Reference PFAS (734 rows · Fair 4,962-Row Train)</h3>
+          <h3>Unseen-Reference PFAS</h3>
           <table>
-                  <thead><tr><th>Model (100% Fair Same Split)</th><th>MAE</th><th>Macro-5 MAE</th><th>R²</th><th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th></tr></thead>
+                  <thead><tr><th>Model (Same Split)</th><th>MAE</th><th>Macro-5 MAE</th><th>R²</th><th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th></tr></thead>
                   <tbody><tr class="">
                           <td><strong>Pure Physics (0 ML)</strong></td>
                           <td><strong>7.56</strong></td>
@@ -1074,7 +1074,7 @@
                           <td><strong>+0.198</strong></td>
                           <td class="muted">—</td><td><strong>68.9</strong><br><span class="muted">+68.9</span></td><td><strong>25.5</strong><br><span class="muted">+24.7</span></td><td><strong>12.1</strong><br><span class="muted">+9.5</span></td><td><strong>5.2</strong><br><span class="muted">-3.2</span></td>
                         </tr><tr class="">
-                          <td><strong>Fair XGBoost (identical 4,962 rows + r_bare)</strong></td>
+                          <td><strong>Fair XGBoost (identical train split)</strong></td>
                           <td><strong>9.31</strong></td>
                           <td><strong>22.23</strong></td>
                           <td><strong>+0.206</strong></td>
@@ -1105,9 +1105,9 @@
                           <td class="muted">—</td><td><strong>59.4</strong><br><span class="muted">+59.4</span></td><td><strong>24.9</strong><br><span class="muted">+24.3</span></td><td><strong>8.9</strong><br><span class="muted">+5.5</span></td><td><strong>7.6</strong><br><span class="muted">-6.4</span></td>
                         </tr></tbody>
                 </table>
-          <h3>Untouched Zenodo 2025 (120 rows · Fair 4,962-Row Train)</h3>
+          <h3>External Zenodo 2025</h3>
           <table>
-                  <thead><tr><th>Model (100% Fair Same Split)</th><th>MAE</th><th>Macro-5 MAE</th><th>R²</th><th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th></tr></thead>
+                  <thead><tr><th>Model (Same Split)</th><th>MAE</th><th>Macro-5 MAE</th><th>R²</th><th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th></tr></thead>
                   <tbody><tr class="">
                           <td><strong>Pure Physics (0 ML)</strong></td>
                           <td><strong>16.55</strong></td>
@@ -1139,7 +1139,7 @@
                           <td><strong>-0.199</strong></td>
                           <td><strong>71.0</strong><br><span class="muted">+71.0</span></td><td><strong>64.2</strong><br><span class="muted">+64.2</span></td><td><strong>31.2</strong><br><span class="muted">+23.1</span></td><td><strong>20.1</strong><br><span class="muted">+13.4</span></td><td><strong>10.6</strong><br><span class="muted">-2.0</span></td>
                         </tr><tr class="">
-                          <td><strong>Fair XGBoost (identical 4,962 rows + r_bare)</strong></td>
+                          <td><strong>Fair XGBoost (identical train split)</strong></td>
                           <td><strong>16.56</strong></td>
                           <td><strong>39.66</strong></td>
                           <td><strong>-0.159</strong></td>
@@ -1172,7 +1172,7 @@
                 </table>
           <h3>Nature 5-Fold Molecule-Disjoint CV (5-Band Sweep)</h3>
           <table>
-                  <thead><tr><th>Model (100% Fair Same Split)</th><th>MAE</th><th>Macro-5 MAE</th><th>R²</th><th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th></tr></thead>
+                  <thead><tr><th>Model (Same Split)</th><th>MAE</th><th>Macro-5 MAE</th><th>R²</th><th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th></tr></thead>
                   <tbody><tr class="">
                           <td><strong>Pure Physics (0 ML)</strong></td>
                           <td><strong>17.07</strong></td>
@@ -1198,7 +1198,7 @@
                           <td><strong>-0.241</strong></td>
                           <td><strong>30.7</strong><br><span class="muted">+27.5</span></td><td><strong>29.2</strong><br><span class="muted">+19.3</span></td><td><strong>24.4</strong><br><span class="muted">-1.5</span></td><td><strong>24.6</strong><br><span class="muted">-12.1</span></td><td><strong>17.6</strong><br><span class="muted">-14.9</span></td>
                         </tr><tr class="">
-                          <td><strong>Fair XGBoost (identical 4,962 rows + r_bare)</strong></td>
+                          <td><strong>Fair XGBoost (identical train split)</strong></td>
                           <td><strong>11.48</strong></td>
                           <td><strong>17.00</strong></td>
                           <td><strong>+0.615</strong></td>
@@ -1213,7 +1213,7 @@
                 </table>
           <h3>Nature 5-Fold Paper-Disjoint CV (5-Band Sweep)</h3>
           <table>
-                  <thead><tr><th>Model (100% Fair Same Split)</th><th>MAE</th><th>Macro-5 MAE</th><th>R²</th><th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th></tr></thead>
+                  <thead><tr><th>Model (Same Split)</th><th>MAE</th><th>Macro-5 MAE</th><th>R²</th><th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th></tr></thead>
                   <tbody><tr class="">
                           <td><strong>Pure Physics (0 ML)</strong></td>
                           <td><strong>17.07</strong></td>
@@ -1239,7 +1239,7 @@
                           <td><strong>-0.106</strong></td>
                           <td><strong>30.8</strong><br><span class="muted">+28.7</span></td><td><strong>27.5</strong><br><span class="muted">+18.4</span></td><td><strong>24.5</strong><br><span class="muted">-0.2</span></td><td><strong>21.2</strong><br><span class="muted">-6.5</span></td><td><strong>16.5</strong><br><span class="muted">-13.8</span></td>
                         </tr><tr class="">
-                          <td><strong>Fair XGBoost (identical 4,962 rows + r_bare)</strong></td>
+                          <td><strong>Fair XGBoost (identical train split)</strong></td>
                           <td><strong>14.47</strong></td>
                           <td><strong>21.06</strong></td>
                           <td><strong>+0.420</strong></td>
@@ -1253,7 +1253,7 @@
                         </tr></tbody>
                 </table>
         </section>
-    <footer class="foot">HeatDraft v2 Report Suite · Generated 2026-11-30 directly from verified disk artifacts (<code>runs/*/metrics.json</code>, <code>datasets/open_corpus/CATALOG.md</code>) · Zero Additive Residual (<code>NO_ADDITIVE_RESIDUAL = True</code>)</footer>
+    <footer class="foot">HeatDraft v2 Report Suite · Generated 2026-12-01 directly from verified disk artifacts (<code>runs/*/metrics.json</code>, <code>datasets/open_corpus/CATALOG.md</code>) · Zero Additive Residual (<code>NO_ADDITIVE_RESIDUAL = True</code>)</footer>
   </main>
 </div>
 

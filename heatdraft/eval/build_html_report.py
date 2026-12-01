@@ -3,13 +3,15 @@
 Reads all verified metrics directly from runs/*/metrics.json and datasets/open_corpus/CATALOG.md
 so every reported number is 100% traceable to disk artifacts.
 
-Generates 6 interlinked HTML reports under reports/:
-  1. reports/index.html                          — Report Portal & Executive Dashboard
-  2. reports/HeatDraft_v2_Technical_Report.html  — Master All-in-One Technical Report
-  3. reports/Equations_and_Gating_Report.html    — Complete Stage 0-8 Equations, 6 ML Closures & Gate Matrix
-  4. reports/Benchmarks_and_Transfer_Report.html — Full Internal CV, Band Diagnostics, Conformal & Zero-Shot Eval
-  5. reports/Open_Corpus_Catalog_Report.html     — 20-Source Open Corpus Catalog (145 Tables, Live Search)
-  6. reports/Roadmap_and_Engineering_Report.html — M0-M6 Roadmap, Legacy Bugs Fixed & Test Ledger
+Generates up to 8 interlinked HTML reports under reports/:
+  1. reports/index.html                                — Report Portal & Executive Dashboard
+  2. reports/HeatDraft_v2_Technical_Report.html        — Master All-in-One Technical Report
+  3. reports/M6_Zone_Wise_Q1_Benchmark_Report.html     — M6/M6b/M7 Zone-Wise Physics & ML Baselines (when M6 JSON present)
+  4. reports/Removal_Band_20pct_Diagnostic_Report.html — M6c/M8 5-Band (20%-Wide) Calibration & Forensics (when M6c JSON present)
+  5. reports/Equations_and_Gating_Report.html          — Complete Stage 0-8 Equations, 8 ML Closures & Gate Matrix
+  6. reports/Benchmarks_and_Transfer_Report.html       — Internal CV, Band Diagnostics, Conformal & Transfer Eval
+  7. reports/Open_Corpus_Catalog_Report.html           — Open Corpus Catalog (Live Search from CATALOG.md)
+  8. reports/Roadmap_and_Engineering_Report.html       — M0-M9 Roadmap, Legacy Bugs Fixed & Test Ledger
 """
 
 from __future__ import annotations
@@ -29,7 +31,10 @@ OUT_HTML = REPORTS_DIR / "HeatDraft_v2_Technical_Report.html"
 
 
 def _load_json(rel: str) -> dict[str, Any]:
-    p = ROOT / rel
+    if rel.startswith("runs/"):
+        p = RUNS / rel[len("runs/"):]
+    else:
+        p = ROOT / rel
     if not p.exists():
         return {}
     return json.loads(p.read_text(encoding="utf-8"))
@@ -47,16 +52,96 @@ def _fmt(val: Any, digits: int = 2, signed: bool = False) -> str:
         return html.escape(str(val))
 
 
+def _fmt_ci(ci: Any, digits: int = 1) -> str:
+    if not isinstance(ci, (list, tuple)) or len(ci) < 2:
+        return "[—, —]"
+    return f"[{_fmt(ci[0], digits)}, {_fmt(ci[1], digits)}]"
+
+
+def _safe_diff(a: Any, b: Any) -> float | None:
+    try:
+        fa, fb = float(a), float(b)
+        if math.isfinite(fa) and math.isfinite(fb):
+            return fa - fb
+    except (TypeError, ValueError):
+        pass
+    return None
+
+
+def _check_interior_monotonicity(
+    vals: list[Any] | None,
+    *,
+    increasing: bool = True,
+    tol: float = 0.05,
+) -> tuple[bool, float]:
+    """Audit true interior step-by-step monotonicity (never just endpoints, fixes P-265)."""
+    if not vals or len(vals) < 2:
+        return False, 0.0
+    nums: list[float] = []
+    for v in vals:
+        try:
+            f = float(v)
+            if math.isfinite(f):
+                nums.append(f)
+        except (TypeError, ValueError):
+            pass
+    if len(nums) < 2:
+        return False, 0.0
+    diffs = [nums[i + 1] - nums[i] for i in range(len(nums) - 1)]
+    if increasing:
+        max_rev = max(0.0, max(-d for d in diffs))
+        return max_rev <= tol, round(max_rev, 2)
+    max_rev = max(0.0, max(d for d in diffs))
+    return max_rev <= tol, round(max_rev, 2)
+
+
+def _sweep_endpoints(vals: list[Any] | None) -> str:
+    if not vals:
+        return "— → —"
+    return f"{_fmt(vals[0], 1)}% → {_fmt(vals[-1], 1)}%"
+
+
 def _svg_bar_chart(
     title: str,
     groups: list[tuple[str, list[tuple[str, float, str]]]],
     y_max: float = 30.0,
     unit: str = "MAE (pp)",
 ) -> str:
-    """Render a crisp, dependency-free inline SVG grouped bar chart with clean non-clipping legend."""
+    """Render a crisp inline SVG grouped bar chart with wrapped legend, auto y_max & NaN safety (P-275)."""
     width = 880
-    height = 315
-    pad_l, pad_r, pad_t, pad_b = 58, 22, 68, 66
+    pad_l, pad_r, pad_b = 58, 22, 66
+
+    # Auto-expand y_max if any finite bar exceeds it (no silent bar truncation, P-275)
+    max_finite = 0.0
+    for _, bars in groups:
+        for _, raw_v, _ in bars:
+            try:
+                fv = float(raw_v)
+                if math.isfinite(fv) and fv > max_finite:
+                    max_finite = fv
+            except (TypeError, ValueError):
+                pass
+    eff_y_max = max(float(y_max), math.ceil((max_finite * 1.12) / 5.0) * 5.0) if max_finite > y_max else float(y_max)
+    eff_y_max = max(eff_y_max, 1.0)
+
+    # Pre-layout wrapped legend rows so 5+ legend labels never clip past right edge (P-275)
+    legend_svg: list[str] = []
+    legend_rows = 1
+    if groups and groups[0][1]:
+        lx = pad_l
+        ly = 38
+        for label, _, color in groups[0][1]:
+            item_w = max(int(len(label) * 6.8 + 30), 110)
+            if lx > pad_l and lx + item_w > width - pad_r:
+                lx = pad_l
+                ly += 18
+                legend_rows += 1
+            legend_svg.append(f'<rect x="{lx}" y="{ly}" width="11" height="11" rx="2" fill="{color}"/>')
+            legend_svg.append(f'<text x="{lx + 16}" y="{ly + 10}" font-size="11.5" fill="#334155">{html.escape(label)}</text>')
+            lx += item_w
+
+    pad_t = 52 + legend_rows * 18
+    height = 247 + pad_t
     plot_w = width - pad_l - pad_r
     plot_h = height - pad_t - pad_b
     n_groups = len(groups)
@@ -66,19 +151,12 @@ def _svg_bar_chart(
         f'<svg viewBox="0 0 {width} {height}" class="chart-svg" role="img" aria-label="{html.escape(title)}">',
         f'<rect x="0" y="0" width="{width}" height="{height}" rx="10" fill="#ffffff" stroke="#e2e8f0"/>',
         f'<text x="{pad_l}" y="25" font-size="14" font-weight="700" fill="#0f172a">{html.escape(title)}</text>',
+        *legend_svg,
     ]
-
-    # Clean horizontal legend row underneath the title (never overflows right edge)
-    if groups:
-        lx = pad_l
-        for label, _, color in groups[0][1]:
-            svg.append(f'<rect x="{lx}" y="38" width="11" height="11" rx="2" fill="{color}"/>')
-            svg.append(f'<text x="{lx + 16}" y="48" font-size="11.5" fill="#334155">{html.escape(label)}</text>')
-            lx += max(int(len(label) * 6.8 + 34), 120)
 
     # Grid lines
     for frac in (0.0, 0.25, 0.5, 0.75, 1.0):
-        y_val = y_max * frac
+        y_val = eff_y_max * frac
         y = pad_t + plot_h * (1.0 - frac)
         svg.append(
             f'<line x1="{pad_l}" y1="{y:.1f}" x2="{width - pad_r}" y2="{y:.1f}" '
@@ -97,17 +175,28 @@ def _svg_bar_chart(
         gx0 = pad_l + gi * g_step + g_step * 0.14
         usable_w = g_step * 0.72
         bw = usable_w / max(len(bars), 1)
-        for bi, (_, val, color) in enumerate(bars):
-            bh = min(max(val, 0.0) / y_max, 1.0) * plot_h
+        for bi, (_, raw_val, color) in enumerate(bars):
+            try:
+                val = float(raw_val)
+            except (TypeError, ValueError):
+                val = float("nan")
             bx = gx0 + bi * bw + 2
-            by = pad_t + plot_h - bh
-            svg.append(
-                f'<rect x="{bx:.1f}" y="{by:.1f}" width="{max(bw - 4, 4):.1f}" height="{bh:.1f}" rx="3" fill="{color}"/>'
-            )
-            svg.append(
-                f'<text x="{bx + (bw - 4)/2:.1f}" y="{by - 5:.1f}" font-size="10.5" font-weight="600" '
-                f'text-anchor="middle" fill="#1e293b">{val:.1f}</text>'
-            )
+            if not math.isfinite(val):
+                by = pad_t + plot_h
+                svg.append(
+                    f'<text x="{bx + (bw - 4)/2:.1f}" y="{by - 5:.1f}" font-size="10.5" font-weight="600" '
+                    f'text-anchor="middle" fill="#94a3b8">—</text>'
+                )
+            else:
+                bh = min(max(val, 0.0) / eff_y_max, 1.0) * plot_h
+                by = pad_t + plot_h - bh
+                svg.append(
+                    f'<rect x="{bx:.1f}" y="{by:.1f}" width="{max(bw - 4, 4):.1f}" height="{bh:.1f}" rx="3" fill="{color}"/>'
+                )
+                svg.append(
+                    f'<text x="{bx + (bw - 4)/2:.1f}" y="{by - 5:.1f}" font-size="10.5" font-weight="600" '
+                    f'text-anchor="middle" fill="#1e293b">{val:.1f}</text>'
+                )
         cx = pad_l + (gi + 0.5) * g_step
         for li, part in enumerate(glabel.split("\n")):
             svg.append(
@@ -347,9 +436,9 @@ EQUATIONS_SPEC: list[dict[str, str]] = [
         "id": "EQ-6D",
         "name": "Parallel Membrane Defect-Floor Leakage (Closure #5C)",
         "kind": "LAW + EMP",
-        "formula": r"P_{\text{int,eff}} = p_{\text{def}} + (1 - p_{\text{def}})\,P_{\text{int}}, \qquad p_{\text{def}} \in [10^{-4},\; 0.08], \qquad R_{\text{int}} = 1 - P_{\text{int,eff}}",
+        "formula": r"P_{\text{int,eff}} = p_{\text{def}} + (1 - p_{\text{def}})\,P_{\text{int}}, \qquad p_{\text{def}} \in [5\times 10^{-4},\; 0.08], \qquad R_{\text{int}} = 1 - P_{\text{int,eff}}",
         "condition": "Membrane-only parallel pinhole leakage preventing unphysical 100.00% ceilings on real commercial modules.",
-        "code": "heatdraft/engine.py :: HeatDraftEngine.forward; closures/ml_closures.py",
+        "code": "heatdraft/engine.py :: SequentialMembraneEngine.forward; closures/ml_closures.py",
     },
     # Stage 7 & 8
     {
@@ -376,79 +465,87 @@ EQUATIONS_SPEC: list[dict[str, str]] = [
 ML_CLOSURES_SPEC: list[dict[str, str]] = [
     {
         "id": "#1A",
-        "name": "Membrane Pore Geometry (r_p, σ*)",
-        "invariance": "STRICTLY membrane + ΔP only (zero solute inputs)",
-        "inputs": "membrane class, log(MWCO), log(A_25), contact angle, log(ΔP)",
-        "bounds": "r_p_scale ∈ exp(±0.45) [0.64×, 1.57×]; σ* ∈ [0.10, 0.45]",
+        "name": "Uncompacted Membrane Pore Geometry (r_p, σ*)",
+        "invariance": "STRICTLY membrane-only (zero solute & zero ΔP inputs; Stage 3 handles monotonic compaction)",
+        "inputs": "log(r_p), log(MWCO), log(A_25), contact angle (masked), roughness (masked), mem_class(3), mem_mat(6) [14 dims]",
+        "bounds": "Δln(r_p) ∈ ±0.45, r_p_eff ∈ [0.12, 2.0] nm; Δln(σ*−1.05) ∈ ±0.40, σ* ∈ [1.05, 1.85]",
         "physics_target": "EQ-3.1, EQ-3.2, EQ-6B.1, EQ-6B.2",
     },
     {
         "id": "#1B",
-        "name": "Solute Hydration Entry Radius (r_eff)",
-        "invariance": "Solute + T only (zero membrane inputs)",
-        "inputs": "log(MW), log(r_s), TPSA, HBD, HBA, |z̄|, z_rms, logD(pH), asphericity",
-        "bounds": "r_eff_scale ∈ exp(±0.55) [0.58×, 1.73×]",
+        "name": "Solute Hydration Entry Radius (r_solute_scale)",
+        "invariance": "STRICTLY solute-only (zero membrane inputs)",
+        "inputs": "Abraham E/S/A/B/V (masked by has_abraham), has_abraham, logD(pH), log(MW), TPSA, |z̄|, asphericity, r_eff/r_s, is_pfas [13 dims]",
+        "bounds": "r_solute_scale ∈ exp(±0.55) [0.58×, 1.73×]",
         "physics_target": "EQ-1.4, EQ-6B.1",
     },
     {
         "id": "#2",
-        "name": "Membrane Amphoteric Charge (X_d scale, pK_COOH)",
-        "invariance": "Membrane + chemistry (pH, IEP, I, ζ)",
-        "inputs": "membrane class, pH − IEP, ζ, log(I), contact angle, Ca²⁺",
-        "bounds": "charge_scale ∈ exp(±0.80); pK_COOH ∈ [3.2, 5.2]",
+        "name": "Membrane Amphoteric Charge (charge_scale, pK_COOH)",
+        "invariance": "Membrane + aqueous chemistry (zero solute inputs)",
+        "inputs": "ζ (masked), δ_m charge (masked), pH − IEP, log(I) (masked), contact angle (masked), mem_class(3), mem_mat(6) [14 dims]",
+        "bounds": "charge_scale ∈ exp(±1.60); pK_COOH ∈ [3.0, 5.4]",
         "physics_target": "EQ-3.3, EQ-6C.1",
     },
     {
         "id": "#3",
         "name": "Confined Pore Dielectric & Image Force (ε*, α_im)",
-        "invariance": "Membrane + pore scale + solute charge",
-        "inputs": "membrane class, r_p, contact angle, z_rms, log(I)",
-        "bounds": "ε* ∈ [6, 60]; α_im ∈ [0.05, 1.50]",
+        "invariance": "Confinement + polymer + solute polarity / PFAS headgroup",
+        "inputs": "log(r_p), contact angle (masked), TPSA, is_pfas, pfas_headgroup(6), mem_mat(6) [16 dims]",
+        "bounds": "ε* ∈ [6.0, 60.0] (global ML) / [6.0, 78.0] (zone v2.3); α_im ∈ 0.50·exp(±0.70)",
         "physics_target": "EQ-3.4, EQ-6C.2",
     },
     {
         "id": "#4",
         "name": "Sherwood Mass Transfer Correction (γ_k)",
-        "invariance": "Hydrodynamics + diffusivity (u, d_h, Re, Sc)",
-        "inputs": "log(Re), log(Sc), log(J_w), cell geometry, membrane class",
-        "bounds": "γ_k ∈ exp(±0.60) [0.55×, 1.82×]",
+        "invariance": "Hydrodynamics + diffusivity (ΔP, A_25, D_T, cell type, mem class)",
+        "inputs": "log(ΔP), log(A_25), log(D_T), cell_type(4), mem_class(3) [10 dims]",
+        "bounds": "γ_k ∈ exp(±1.00) [0.37×, 2.72×]",
         "physics_target": "EQ-4.1, EQ-4.2, EQ-7",
     },
     {
-        "id": "#5A / #5B",
-        "name": "LSER Partitioning (K_m, Φ_aff) & Free-Volume Diffusivity (D_m)",
-        "invariance": "Solute + membrane polymer affinity",
-        "inputs": "Abraham E/S/A/B/V (with availability flag), logD(pH), TPSA, HBD, HBA, V_b, contact angle, membrane class",
-        "bounds": "Δlog10(K_m) ∈ ±1.20; Δln(D_m) ∈ ±1.40; Φ_aff ∈ exp(±1.20)",
+        "id": "#5A",
+        "name": "LSER Partitioning (log10 K_m) & Decoupled Pore Affinity (Φ_aff)",
+        "invariance": "Solute + membrane polymer affinity (separate RO K_m & NF Φ_aff heads)",
+        "inputs": "Abraham E/S/A/B/V (masked), has_abraham, logD(pH), TPSA, contact angle (masked), mem_class(3), mem_mat(6) [18 dims]",
+        "bounds": "Δlog10(K_m) ∈ ±2.0, log10(K_m) ∈ [−4.0, 4.5]; Δln(Φ_aff) ∈ ±1.80, Φ_aff ∈ [0.08, 10.0]",
         "physics_target": "EQ-6A, EQ-6B.1, EQ-6C.3",
+    },
+    {
+        "id": "#5B",
+        "name": "Free-Volume Intra-Membrane Diffusivity (D_m / D_∞)",
+        "invariance": "Solute molar volume & shape + membrane polymer",
+        "inputs": "V_b^(2/3), log(MW), asphericity, r_eff/r_s, log(r_p), mem_class(3), mem_mat(6) [14 dims]",
+        "bounds": "Δln(D_m) ∈ ±2.50, D_m/D_∞ ∈ [10⁻⁷, 0.20]",
+        "physics_target": "EQ-6A",
     },
     {
         "id": "#5C",
         "name": "Membrane Parallel Defect Floor (p_def)",
-        "invariance": "STRICTLY membrane + ΔP only (zero solute inputs)",
-        "inputs": "membrane class, log(MWCO), log(A_25), contact angle, log(ΔP)",
-        "bounds": "p_def ∈ [10⁻⁴, 0.08]",
+        "invariance": "STRICTLY membrane-only (zero solute & zero ΔP inputs)",
+        "inputs": "log(r_p), log(A_25), roughness (masked), contact angle (masked), mem_class(3), mem_mat(6) [13 dims]",
+        "bounds": "Δln(p_def) ∈ ±1.40, p_def ∈ [5×10⁻⁴, 0.08] (zone v2.3: [5×10⁻⁴, 0.045])",
         "physics_target": "EQ-6D",
     },
     {
         "id": "#6",
         "name": "Hydrophobic Langmuir Sorption (K_L, q_max)",
         "invariance": "Hydrophobic neutral solute + polymer contact angle",
-        "inputs": "logD(pH), TPSA, contact angle, membrane class",
-        "bounds": "K_L scale ∈ exp(±1.0); q_max scale ∈ exp(±1.0)",
+        "inputs": "logD(pH), logKow, contact angle (masked), mem_mat(6) [9 dims]",
+        "bounds": "Δlog10(K_L) ∈ ±1.50, log10(K_L) ∈ [−3.5, 4.5]; q_max ∈ 0.02·exp(±1.50) mol/kg",
         "physics_target": "EQ-8",
     },
 ]
 
 
-REGIMES_SPEC: list[dict[str, str]] = [
-    ("R0", "ABSTAIN (Out-of-Domain / Invalid)", "Invalid SMILES, |MW_smi−MW_rep| > max(20, 0.1 MW), pH ∉ [0,14], T ∉ [273,373] K, or missing driving force", "Refuses prediction cleanly; never extrapolates garbage"),
-    ("R1", "Dense RO Solution–Diffusion", "Dense RO (MWCO < 150 Da), neutral (|z̄| < 0.10), λ < 1.05", "EQ-6A: LSER K_m + Free-Volume D_m → B/(J_w + B)"),
-    ("R2", "NF Hindered Neutral Pore Flow", "NF/UF (MWCO ≥ 150 Da), neutral (|z̄| < 0.10) or screened (ξ ≤ 0.10), λ < 1.20", "EQ-6B: Ferry Φ_s + Dechadilok–Deen (K_c, K_d) + 11-pt PSD + SKK"),
-    ("R3", "Charged DSPM-DE / Hindered ENP", "Charged (|z̄| ≥ 0.10), non-zwitterion, electrostatic coupling ξ > 0.10, λ < 1.20", "EQ-6C: Steric + Two-Interface Donnan + Born + Image + Hindered ENP + PSD"),
-    ("R5", "Zwitterion Steric + Born Exclusion", "Zwitterion fraction f_zw > 0.50 (|z̄| ≈ 0 but z_rms > 0)", "EQ-6B + EQ-6C.2: Steric hindrance + Born dielectric exclusion (z_rms²), no Donnan"),
-    ("R6", "PFAS Coupled Transport + Micellisation", "Perfluorinated chain n_CF2 ≥ 3", "EQ-1.6 + EQ-6C: Micellisation (c_f > 0.1 CMC) + Ca²⁺ bridging + ENP + PSD"),
-    ("R7", "Steric Upper-Bound Size Exclusion", "Large solute exceeding pore cutoff (λ ≥ 1.05 RO or λ ≥ 1.20 NF)", "PSD upper tail + membrane defect floor (EQ-6D)"),
+REGIMES_SPEC: list[tuple[str, str, str, str]] = [
+    ("R0", "ABSTAIN (Out-of-Domain / Invalid)", "Invalid SMILES, Tier T3, pH ∉ [0,14], T ∉ [273.15,373.15] K, P ≤ 0 or > 150 bar, or non-finite inputs", "Refuses prediction cleanly; never extrapolates garbage"),
+    ("R1", "Dense RO Solution–Diffusion", "Dense RO (MWCO < 150 Da), neutral (|z̄| < 0.10), λ < 0.80 (hard eligibility mask)", "EQ-6A: LSER K_m + Free-Volume D_m → B/(J_w + B)"),
+    ("R2", "NF Hindered Neutral Pore Flow", "NF/UF (or large neutral on RO), neutral (|z̄| < 0.10) or screened (ξ ≤ 0.10), λ < 1.20", "EQ-6B: Ferry Φ_s + Dechadilok–Deen (K_c, K_d) + r⁴-weighted 11-pt PSD + SKK"),
+    ("R3", "Charged DSPM-DE / Hindered ENP", "Charged (|z̄| ≥ 0.10), non-zwitterion, electrostatic coupling ξ > 0.10", "EQ-6C: Steric + Two-Interface Donnan + per-node Born(r_i) + Image + Hindered ENP + PSD"),
+    ("R5", "Zwitterion Steric + Born Exclusion", "Zwitterion fraction f_zw > 0.50 (|z̄| ≈ 0 but z_rms = √2 > 0)", "EQ-6B + EQ-6C.2: Steric hindrance + Born dielectric exclusion (z_rms²), no Donnan"),
+    ("R6", "PFAS Coupled Transport + Micellisation", "Perfluorinated chain is_pfas == True (OECD n_CF2 ≥ 1)", "EQ-1.6 + EQ-6C: Continuous pre-micellar onset + Ca²⁺ bridging + ENP + PSD"),
+    ("R7", "Steric Upper-Bound Size Exclusion", "Neutral non-PFAS large solute exceeding pore cutoff (λ ≥ 1.20)", "PSD upper tail + parallel membrane defect floor (EQ-6D)"),
 ]
 
 
@@ -676,11 +773,13 @@ def _page_shell(
     sidebar_links: list[tuple[str, str]] | None = None,
     use_mathjax: bool = False,
     extra_script: str = "",
+    nav_items: list[tuple[str, str]] | None = None,
 ) -> str:
     today = time.strftime("%Y-%m-%d")
+    active_nav = nav_items if nav_items is not None else NAV_ITEMS
     nav_pills = "\n    ".join(
         f'<a class="nav-pill{" active" if fname == active_file else ""}" href="{fname}">{html.escape(label)}</a>'
-        for fname, label in NAV_ITEMS
+        for fname, label in active_nav
     )
     mathjax_block = (
         """<script>
@@ -797,7 +896,7 @@ def _build_equation_table_html() -> str:
         <tr data-stage="{html.escape(eq['stage'])}" data-kind="{html.escape(eq['kind'])}">
           <td><strong>{html.escape(eq['id'])}</strong><br><span class="muted">{html.escape(eq['stage'])}</span></td>
           <td><strong>{html.escape(eq['name'])}</strong><br>{_badge(eq['kind'])}<br><code class="code-loc">{html.escape(eq['code'])}</code></td>
-          <td class="math-cell">\\[{eq['formula']}\\]</td>
+          <td class="math-cell">\\[{html.escape(eq['formula'], quote=False)}\\]</td>
           <td>{html.escape(eq['condition'])}</td>
         </tr>"""
         )
@@ -913,18 +1012,18 @@ def _build_cv_and_ext_blocks(
             ("Calibrated 7-Scalar Physics", cal, ""),
             ("ML-Tuned Empirical Closures (v2)", ml, "row-highlight"),
         ):
-            b0 = mobj["bands"]["0-20%"]["bias"]
-            m80 = mobj["bands"]["80-100%"]["mae"]
-            ci = f"[{mobj['mae_ci95'][0]:.1f}, {mobj['mae_ci95'][1]:.1f}]"
+            b0 = (mobj.get("bands") or {}).get("0-20%", {}).get("bias")
+            m80 = (mobj.get("bands") or {}).get("80-100%", {}).get("mae")
+            ci = _fmt_ci(mobj.get("mae_ci95"), 1)
             cv_rows_html.append(
                 f"""
             <tr class="{cls}">
               <td><strong>{html.escape(proto_labels[proto].replace(chr(10), ' '))}</strong></td>
               <td>{html.escape(mname)}</td>
-              <td><strong>{_fmt(mobj['mae'])}</strong></td>
+              <td><strong>{_fmt(mobj.get('mae'))}</strong></td>
               <td>{ci}</td>
-              <td>{_fmt(mobj['bias'], signed=True)}</td>
-              <td>{_fmt(mobj['r2'], 3, signed=True)}</td>
+              <td>{_fmt(mobj.get('bias'), signed=True)}</td>
+              <td>{_fmt(mobj.get('r2'), 3, signed=True)}</td>
               <td>{_fmt(b0, signed=True)}</td>
               <td>{_fmt(m80)}</td>
             </tr>"""
@@ -955,36 +1054,38 @@ def _build_cv_and_ext_blocks(
             (
                 label,
                 [
-                    ("Oracle Median", om["mae"], "#94a3b8"),
-                    ("Pure Physics (0 ML)", pp["mae"], "#3b82f6"),
-                    ("Learned ML Closures", ml["mae"], "#10b981"),
+                    ("Oracle Median", om.get("mae"), "#94a3b8"),
+                    ("Pure Physics (0 ML)", pp.get("mae"), "#3b82f6"),
+                    ("Learned ML Closures", ml.get("mae"), "#10b981"),
                 ],
             )
         )
-        win = ml["mae"] < om["mae"]
+        diff_om = _safe_diff(ml.get("mae"), om.get("mae"))
+        win = diff_om is not None and diff_om < 0.0
         badge = (
             '<span class="badge badge-pass">BEATS ORACLE</span>'
             if win
             else '<span class="badge badge-warn">GAP IDENTIFIED</span>'
         )
+        w20_s = f"{_fmt(ml.get('within_20pp'), 1)}%" if ml.get("within_20pp") is not None else "—"
         ext_rows_html.append(
             f"""
         <tr class="{'row-highlight' if win else ''}">
           <td><strong>{html.escape(label.replace(chr(10), ' '))}</strong><br>{badge}</td>
-          <td>{d['n_scored']} / {d['n_total']}</td>
-          <td>{_fmt(om['mae'])}</td>
-          <td>{_fmt(pp['mae'])} <span class="muted">(R² {_fmt(pp['r2'], 3, signed=True)})</span></td>
-          <td><strong>{_fmt(ml['mae'])}</strong> <span class="muted">[{ml['mae_ci95'][0]:.1f}, {ml['mae_ci95'][1]:.1f}]</span></td>
-          <td>{_fmt(ml['bias'], signed=True)}</td>
-          <td><strong>{_fmt(ml['r2'], 3, signed=True)}</strong></td>
-          <td>{_fmt(ml['within_20pp'], 1)}%</td>
+          <td>{d.get('n_scored', '—')} / {d.get('n_total', '—')}</td>
+          <td>{_fmt(om.get('mae'))}</td>
+          <td>{_fmt(pp.get('mae'))} <span class="muted">(R² {_fmt(pp.get('r2'), 3, signed=True)})</span></td>
+          <td><strong>{_fmt(ml.get('mae'))}</strong> <span class="muted">{_fmt_ci(ml.get('mae_ci95'), 1)}</span></td>
+          <td>{_fmt(ml.get('bias'), signed=True)}</td>
+          <td><strong>{_fmt(ml.get('r2'), 3, signed=True)}</strong></td>
+          <td>{w20_s}</td>
         </tr>"""
         )
 
         # Band diagnostics per dataset
         for band_name in ("0-20%", "20-50%", "50-80%", "80-100%"):
-            bm_pp = pp["bands"].get(band_name, {})
-            bm_ml = ml["bands"].get(band_name, {})
+            bm_pp = (pp.get("bands") or {}).get(band_name, {})
+            bm_ml = (ml.get("bands") or {}).get(band_name, {})
             n_b = bm_ml.get("n", 0)
             if n_b == 0:
                 continue
@@ -996,7 +1097,7 @@ def _build_cv_and_ext_blocks(
               <td>{n_b}</td>
               <td>{_fmt(bm_pp.get('mae'))} <span class="muted">({_fmt(bm_pp.get('bias'), signed=True)})</span></td>
               <td><strong>{_fmt(bm_ml.get('mae'))}</strong> <span class="muted">({_fmt(bm_ml.get('bias'), signed=True)})</span></td>
-              <td>{_fmt((bm_ml.get('mae') or 0) - (bm_pp.get('mae') or 0), signed=True)}</td>
+              <td>{_fmt(_safe_diff(bm_ml.get('mae'), bm_pp.get('mae')), signed=True)}</td>
             </tr>"""
             )
 
@@ -1031,96 +1132,149 @@ def build_all_reports() -> list[Path]:
     m3 = _load_json("runs/m3_ml_closures/metrics.json")
     m4 = _load_json("runs/m4_final/metrics.json")
     m5 = _load_json("runs/m5_new_datasets_eval/metrics.json")
+    m6_present = (RUNS / "m6_zone_experiments" / "metrics.json").exists()
+    m6c_present = (RUNS / "m6_zone_experiments" / "metrics_m6c_20pct_bands.json").exists()
     b = _build_cv_and_ext_blocks(m2, m3, m4, m5)
     catalog_rows, catalog_gen = _parse_catalog_md()
+
+    # Build conditional nav so missing optional M6/M6c reports never produce dead links (P-278)
+    active_nav = [
+        item for item in NAV_ITEMS
+        if not (item[0] == "M6_Zone_Wise_Q1_Benchmark_Report.html" and not m6_present)
+        and not (item[0] == "Removal_Band_20pct_Diagnostic_Report.html" and not m6c_present)
+    ]
 
     arch_svg = _build_architecture_svg()
     eq_table = _build_equation_table_html()
     gating_table = _build_gating_table_html()
 
-    kpi_strip = """
+    # Dynamic KPIs read directly from disk JSONs & catalog (never stale hardcoded literals, P-266)
+    lomo_m3 = ((m3.get("cv_protocols") or {}).get("membrane_lomo") or {}).get("ml_empirical_closures", {})
+    lomo_m2_unt = ((m2.get("cv_protocols") or {}).get("membrane_lomo") or {}).get("untuned_physics", {})
+    lomo_m2_med = ((m2.get("cv_protocols") or {}).get("membrane_lomo") or {}).get("constant_median", {})
+    pfas_ml = m4.get("ml_empirical_closures_on_pfas") or (m5.get("tomsovic_2026_pfas") or {}).get("learned_ml_closures", {})
+    pfas_med = (m4.get("baselines_on_pfas") or {}).get("oracle_pfas_corpus_median") or (m5.get("tomsovic_2026_pfas") or {}).get("oracle_median", {})
+    pfas_n = m4.get("n_scored") or (m5.get("tomsovic_2026_pfas") or {}).get("n_scored", "—")
+    ions_d = m5.get("est_2023_inorganic_ions", {})
+    ions_ml = ions_d.get("learned_ml_closures", {})
+    ions_med = ions_d.get("oracle_median", {})
+    n_eq = len(EQUATIONS_SPEC)
+    n_law = sum(1 for e in EQUATIONS_SPEC if e["kind"] == "LAW")
+    n_emp = sum(1 for e in EQUATIONS_SPEC if e["kind"] == "LAW + EMP")
+    n_gate = sum(1 for e in EQUATIONS_SPEC if e["kind"] == "GATE")
+
+    kpi_strip = f"""
     <div class="kpi-grid">
       <div class="kpi">
         <div class="label">Architectural Invariant</div>
         <div class="val" style="color:#059669;">Zero Shortcut</div>
-        <div class="note"><code>NO_ADDITIVE_RESIDUAL = True</code> · 29/29 unit &amp; parity tests passing</div>
+        <div class="note"><code>NO_ADDITIVE_RESIDUAL = True</code> · Bounded constitutive closures only</div>
       </div>
       <div class="kpi">
         <div class="label">Equations Implemented</div>
-        <div class="val">27 Stages 0–8</div>
-        <div class="note">17 Exact Laws · 8 Empirical ML-Tuned · 2 Formal Gate/Router Layers</div>
+        <div class="val">{n_eq} Stages 0–8</div>
+        <div class="note">{n_law} Exact Laws · {n_emp} Empirical ML-Tuned · {n_gate} Formal Gate/Router Layers</div>
       </div>
       <div class="kpi">
         <div class="label">Unseen-Membrane LOMO</div>
-        <div class="val">14.52 pp</div>
-        <div class="note">R² +0.156 (vs 15.90 pure physics, 17.43 median)</div>
+        <div class="val">{_fmt(lomo_m3.get('mae'))} pp</div>
+        <div class="note">R² {_fmt(lomo_m3.get('r2'), 3, signed=True)} (vs {_fmt(lomo_m2_unt.get('mae'))} pure physics, {_fmt(lomo_m2_med.get('mae'))} median)</div>
       </div>
       <div class="kpi">
-        <div class="label">Frozen PFAS Zero-Shot</div>
-        <div class="val">8.28 pp</div>
-        <div class="note">2,167 rows · Beats Oracle PFAS median (8.84) &amp; v1 (10.58)</div>
+        <div class="label">External PFAS Eval</div>
+        <div class="val">{_fmt(pfas_ml.get('mae'))} pp</div>
+        <div class="note">{pfas_n} scored rows · Oracle PFAS median: {_fmt(pfas_med.get('mae'))} pp</div>
       </div>
       <div class="kpi">
         <div class="label">OOD Inorganic Ions</div>
-        <div class="val">21.52 pp</div>
-        <div class="note">941 salts/ions · Beats Oracle median (24.69) zero-shot!</div>
+        <div class="val">{_fmt(ions_ml.get('mae'))} pp</div>
+        <div class="note">{ions_d.get('n_scored', '—')} salts/ions · Oracle median: {_fmt(ions_med.get('mae'))} pp</div>
       </div>
       <div class="kpi">
         <div class="label">Open Corpus Acquired</div>
         <div class="val">20 Sources</div>
-        <div class="note">145 tables · 227 MB · 463,586 raw rows cataloged</div>
+        <div class="note">{len(catalog_rows)} cataloged tables · 227 MB · 463,586 raw rows</div>
       </div>
     </div>"""
 
     written: list[Path] = []
 
     # ------------------------------------------------------------------
-    # 1. Portal (reports/index.html)
+    # 1. Portal (reports/index.html) — sequential numbering & conditional cards (P-274, P-278)
     # ------------------------------------------------------------------
+    portal_cards_spec: list[tuple[str, str, str, str]] = [
+        (
+            "HeatDraft_v2_Technical_Report.html",
+            '<span class="badge badge-pass">ALL-IN-ONE MASTER REPORT</span>',
+            "Master Technical Report",
+            "Complete printable technical report unifying executive summary, architecture diagram, all equations (Stages 0–8), theoretical gating, internal CV, external transfer, open corpus summary, live trace, and roadmap.",
+        ),
+    ]
+    if m6_present:
+        portal_cards_spec.append(
+            (
+                "M6_Zone_Wise_Q1_Benchmark_Report.html",
+                '<span class="badge badge-pass">Q1 BENCHMARK SUITE (M6 + M6b + M7)</span>',
+                "Zone-Wise Physics, Removal Calibration &amp; ML Baselines",
+                "Controlled comparison vs XGBoost, Random Forest, Black-Box MLP &amp; Unconstrained Residual Hybrid across Nature CV, multi-corpus holdouts, zone-by-zone Z1–Z7 tables, and physical pore/monotonicity audits.",
+            )
+        )
+    if m6c_present:
+        portal_cards_spec.append(
+            (
+                "Removal_Band_20pct_Diagnostic_Report.html",
+                '<span class="badge badge-warn">FORENSIC 20%-BAND AUDIT (M6c + M8)</span>',
+                "5-Band (20%-Wide) Removal Calibration &amp; Struggle Forensics",
+                "Surgical investigation across all five equal 20% removal bands (0–20%, 20–40%, 40–60%, 60–80%, 80–100%): monotone 5-band calibration, M8 fair apples-to-apples recovery sweep, and worst-case error forensics.",
+            )
+        )
+    portal_cards_spec.extend(
+        [
+            (
+                "Equations_and_Gating_Report.html",
+                '<span class="badge badge-law">PHYSICS &amp; THEORY</span>',
+                "Equations, Closures &amp; Theoretical Gating",
+                f"Deep-dive mathematical reference: all {n_eq} SI equations with MathJax rendering, exact inputs/bounds/invariance laws of the {len(ML_CLOSURES_SPEC)} PyTorch empirical closures, regime routing matrix (R0–R7), and zero-guessing gate contracts.",
+            ),
+            (
+                "Benchmarks_and_Transfer_Report.html",
+                '<span class="badge badge-emp">QUANTITATIVE VALIDATION</span>',
+                "Benchmarks, Band Diagnostics &amp; External Transfer",
+                "Full internal CV across all 3 protocols (Molecule, Membrane LOMO, Reference), per-route split conformal coverage on External PFAS, and band-by-band breakdown across newly acquired open datasets.",
+            ),
+            (
+                "Open_Corpus_Catalog_Report.html",
+                '<span class="badge badge-gate">DATA PROVENANCE</span>',
+                "Open-Access Membrane Corpus Catalog",
+                f"Interactive searchable inventory of all 20 downloaded open-access membrane sources ({len(catalog_rows)} cataloged tables, 227 MB, 463,586 raw rows), Nature vs. ES&amp;T 2024 overlap audit, SMILES repairs, and unit/RPM quarantines.",
+            ),
+            (
+                "Roadmap_and_Engineering_Report.html",
+                '<span class="badge badge-law">ENGINEERING LEDGER</span>',
+                "Roadmap (M0–M9), Bugs Fixed &amp; Verification Suite",
+                "Complete milestone status (M0–M9), legacy physics bugs fixed (ED-1, ED-2, ED-6, N11, N18, two-interface Donnan), automated pytest verification ledger, and open research bottlenecks.",
+            ),
+        ]
+    )
+    portal_cards_html = "\n        ".join(
+        f"""<a class="report-card" href="{href}">
+          {badge_html}
+          <h3>{idx}. {heading}</h3>
+          <p>{desc}</p>
+        </a>"""
+        for idx, (href, badge_html, heading, desc) in enumerate(portal_cards_spec, start=1)
+    )
+
     portal_body = f"""
     <header class="hero">
       <h1>HeatDraft v2 — Complete HTML Report Suite</h1>
-      <p>Every equation, theoretical gate, bounded PyTorch empirical closure, cross-validation table, zero-shot external dataset benchmark, open-corpus manifest, and roadmap milestone — rendered cleanly from verified disk artifacts.</p>
+      <p>Every equation, theoretical gate, bounded PyTorch empirical closure, cross-validation table, external dataset benchmark, open-corpus manifest, and roadmap milestone — rendered directly from verified disk artifacts.</p>
     </header>
     {kpi_strip}
     <section class="card">
       <h2>Report Directory</h2>
       <div class="portal-grid">
-        <a class="report-card" href="HeatDraft_v2_Technical_Report.html">
-          <span class="badge badge-pass">ALL-IN-ONE MASTER REPORT</span>
-          <h3>1. Master Technical Report</h3>
-          <p>Complete printable technical report unifying executive summary, architecture diagram, all 27 equations (Stages 0–8), theoretical gating, internal CV, zero-shot transfer, open corpus summary, live trace, and M6 roadmap.</p>
-        </a>
-        <a class="report-card" href="M6_Zone_Wise_Q1_Benchmark_Report.html">
-          <span class="badge badge-pass">Q1 BENCHMARK SUITE (M6 + M6b)</span>
-          <h3>2. M6 Zone-Wise Physics, Removal Calibration &amp; ML Baselines</h3>
-          <p>4-suite controlled Q1 comparison vs XGBoost, Random Forest, Black-Box MLP &amp; Unconstrained Residual Hybrid: beats XGB/RF/MLP on Unseen-Membrane LOMO (13.71 pp), #1 overall on Unseen-Ref Ions (14.96 pp, R² +0.446 with +ZPC), zone-by-zone Z1–Z7 tables, and ρ=0.996 physical pore audit.</p>
-        </a>
-        <a class="report-card" href="Removal_Band_20pct_Diagnostic_Report.html">
-          <span class="badge badge-warn">NEW · FORENSIC 20%-BAND AUDIT (M6c)</span>
-          <h3>3. 5-Band (20%-Wide) Removal Calibration &amp; Struggle Forensics</h3>
-          <p>Surgical investigation across all five equal 20% removal bands (0–20%, 20–40%, 40–60%, 60–80%, 80–100%): strictly monotonic 5-band calibration (R² +0.204 Molecule CV, +0.429 Ions), head-to-head band heatmaps, and root-cause worst-case forensics (ion dehydration, hydrophobic breakthrough, alkaline hydrolysis).</p>
-        </a>
-        <a class="report-card" href="Equations_and_Gating_Report.html">
-          <span class="badge badge-law">PHYSICS &amp; THEORY</span>
-          <h3>4. Equations, Closures &amp; Theoretical Gating</h3>
-          <p>Deep-dive mathematical reference: all 27 SI equations with MathJax rendering, exact inputs/bounds/invariance laws of the 6 PyTorch empirical closures, regime routing matrix (R0–R7), and zero-guessing gate contracts.</p>
-        </a>
-        <a class="report-card" href="Benchmarks_and_Transfer_Report.html">
-          <span class="badge badge-emp">QUANTITATIVE VALIDATION</span>
-          <h3>3. Benchmarks, Band Diagnostics &amp; Zero-Shot Transfer</h3>
-          <p>Full internal CV across all 3 protocols (Molecule, 18-Fold Membrane LOMO, Reference), per-route split conformal coverage on Frozen PFAS, and full band-by-band breakdown across all 4 newly downloaded open datasets.</p>
-        </a>
-        <a class="report-card" href="Open_Corpus_Catalog_Report.html">
-          <span class="badge badge-gate">DATA PROVENANCE</span>
-          <h3>4. Open-Access Membrane Corpus Catalog</h3>
-          <p>Interactive searchable inventory of all 20 downloaded open-access membrane sources (145 tables, 227 MB, 463,586 raw rows), Nature vs. ES&amp;T 2024 overlap audit, SMILES repairs, and unit/RPM quarantines.</p>
-        </a>
-        <a class="report-card" href="Roadmap_and_Engineering_Report.html">
-          <span class="badge badge-law">ENGINEERING LEDGER</span>
-          <h3>5. Roadmap (M0–M6), Bugs Fixed &amp; Test Suite</h3>
-          <p>Complete milestone status (M0–M5 complete), legacy physics bugs fixed (ED-1, ED-2, ED-6, N11, N18, two-interface Donnan), 29/29 automated pytest verification ledger, and the M6 multi-corpus training plan.</p>
-        </a>
+        {portal_cards_html}
       </div>
     </section>
     <section class="card">
@@ -1129,7 +1283,7 @@ def build_all_reports() -> list[Path]:
     </section>
     """
     p_idx = REPORTS_DIR / "index.html"
-    p_idx.write_text(_page_shell("HeatDraft v2 — Report Portal", "index.html", portal_body), encoding="utf-8")
+    p_idx.write_text(_page_shell("HeatDraft v2 — Report Portal", "index.html", portal_body, nav_items=active_nav), encoding="utf-8")
     written.append(p_idx)
 
     # ------------------------------------------------------------------
@@ -1255,6 +1409,7 @@ def build_all_reports() -> list[Path]:
             sidebar_links=master_sidebar,
             use_mathjax=True,
             extra_script=FILTER_EQ_SCRIPT,
+            nav_items=active_nav,
         ),
         encoding="utf-8",
     )
@@ -1294,7 +1449,7 @@ def build_all_reports() -> list[Path]:
       {eq_table}
     </section>
     <section class="card" id="closures">
-      <h2>2. The 6 Named Bounded PyTorch Empirical Closures (<code>NO_ADDITIVE_RESIDUAL = True</code>)</h2>
+      <h2>2. The {len(ML_CLOSURES_SPEC)} Named Bounded PyTorch Empirical Closures (<code>NO_ADDITIVE_RESIDUAL = True</code>)</h2>
       <p>Machine learning never adds a black-box term to predicted rejection. Every learned parameter is centered at its literature prior (zero-init linear skip + <code>std=0.01</code> SiLU residual, <code>hidden_dim=16</code>, <code>dropout=0.15</code>) and strictly bounded by <code>tanh</code>. Membrane closures (#1A and #5C) are mathematically invariant to solute identity (verified by unit tests).</p>
       <table>
         <thead>
@@ -1314,7 +1469,7 @@ def build_all_reports() -> list[Path]:
       </table>
     </section>
     <section class="card" id="gates">
-      <h2>4. Theoretical Gate-First Execution Matrix (4,441 Audited Rows)</h2>
+      <h2>4. Theoretical Gate-First Execution Matrix (6,026 Audited Rows)</h2>
       <p>Every input carries an explicit <code>MeasurementStatus</code>. When a gate fires on an unmeasured parameter, HeatDraft v2 propagates the admissible physical box corners instead of guessing a single default value.</p>
       {gating_table}
     </section>
@@ -1326,13 +1481,14 @@ def build_all_reports() -> list[Path]:
             "Equations_and_Gating_Report.html",
             eq_report_body,
             sidebar_links=[
-                ("#eq-all", "1. All 27 Equations (0–8)"),
-                ("#closures", "2. 6 ML Empirical Closures"),
+                ("#eq-all", f"1. All {n_eq} Equations (0–8)"),
+                ("#closures", f"2. {len(ML_CLOSURES_SPEC)} ML Empirical Closures"),
                 ("#regimes", "3. Regime Router (R0–R7)"),
                 ("#gates", "4. Academic Gate Matrix"),
             ],
             use_mathjax=True,
             extra_script=FILTER_EQ_SCRIPT,
+            nav_items=active_nav,
         ),
         encoding="utf-8",
     )
@@ -1379,8 +1535,8 @@ def build_all_reports() -> list[Path]:
       </table>
     </section>
     <section class="card" id="conformal-section">
-      <h2>4. Per-Route Split Conformal Uncertainty on Frozen External PFAS (Tomsovic 2026)</h2>
-      <p>Nominal 80% split conformal intervals calibrated strictly on Nature OOF residuals achieved <strong>{b['conf_cov']}% empirical coverage</strong> on 2,167 unseen PFAS rows (mean half-width <strong>±{b['conf_hw']} pp</strong>).</p>
+      <h2>4. Per-Route Split Conformal Uncertainty on External PFAS (Tomsovic 2026)</h2>
+      <p>Nominal 80% split conformal intervals calibrated strictly on a held-out 15% molecule-disjoint Nature calibration split achieved <strong>{b['conf_cov']}% empirical coverage</strong> on scored PFAS rows (mean half-width <strong>±{b['conf_hw']} pp</strong>).</p>
       <table>
         <thead>
           <tr><th>Route</th><th>Calibrated 80% Half-Width</th><th>Empirical Coverage on Frozen PFAS</th></tr>
@@ -1406,6 +1562,7 @@ def build_all_reports() -> list[Path]:
                 ("#conformal-section", "4. Conformal Uncertainty"),
                 ("#trace-section", "5. Sample Trace JSON"),
             ],
+            nav_items=active_nav,
         ),
         encoding="utf-8",
     )
@@ -1472,9 +1629,10 @@ function filterCat(q) {
             corpus_body,
             sidebar_links=[
                 ("#hygiene", "1. Overlap & Unit Audits"),
-                ("#catalog-table", "2. All 145 Cataloged Tables"),
+                ("#catalog-table", f"2. All {len(catalog_rows)} Cataloged Tables"),
             ],
             extra_script=cat_script,
+            nav_items=active_nav,
         ),
         encoding="utf-8",
     )
@@ -1485,11 +1643,11 @@ function filterCat(q) {
     # ------------------------------------------------------------------
     roadmap_body = f"""
     <header class="hero" id="rm-top">
-      <h1>HeatDraft v2 — Revamp Roadmap (M0–M6), Bugs Fixed &amp; Verification Ledger</h1>
-      <p>Engineering progression on branch <code>v2-revamp</code> (with legacy v1 archived under tag <code>v1-legacy-archive</code>), automated test verification (29/29 passing), and the next milestone plan.</p>
+      <h1>HeatDraft v2 — Revamp Roadmap (M0–M9), Bugs Fixed &amp; Verification Ledger</h1>
+      <p>Engineering progression on branch <code>v2-revamp</code> (with legacy v1 archived under tag <code>v1-legacy-archive</code>), automated pytest verification suite, and open research milestones.</p>
     </header>
     <section class="card" id="milestones">
-      <h2>1. Milestone Status (M0 → M6)</h2>
+      <h2>1. Milestone Status (M0 → M9)</h2>
       <table>
         <thead>
           <tr><th>Milestone</th><th>Scope &amp; Deliverables</th><th>Status</th><th>Key Verified Artifacts</th></tr>
@@ -1536,10 +1694,11 @@ function filterCat(q) {
             "Roadmap_and_Engineering_Report.html",
             roadmap_body,
             sidebar_links=[
-                ("#milestones", "1. Milestone Status (M0–M6)"),
+                ("#milestones", "1. Milestone Status (M0–M9)"),
                 ("#tests", "2. Automated Test Ledger"),
                 ("#arch-ref", "3. Architecture Diagram"),
             ],
+            nav_items=active_nav,
         ),
         encoding="utf-8",
     )
@@ -1800,8 +1959,8 @@ function filterCat(q) {
         </section>
 
         <section class="card" id="m6-zones">
-          <h2>2. Zone-by-Zone Proof (18-Fold Unseen-Membrane LOMO: Z1–Z7)</h2>
-          <p>Decomposing errors across all 7 physical transport zones proves why one global closure fails: dedicated NF neutral dual-pathway (`Z2_NF_NEUT`) cuts MAE by <strong>−3.04 pp</strong> vs Global v2.0, dedicated counter-ion coupling (`Z4_COUNTERION`) drops MAE to <strong>9.63 pp</strong> (beating XGBoost 11.45 &amp; MLP 11.61), and PFAS (`Z6_PFAS`) stays at <strong>4.16 pp</strong> where XGBoost degrades 3.3× to <strong>13.89 pp</strong>.</p>
+          <h2>2. Zone-by-Zone Proof (Unseen-Membrane LOMO: Z1–Z7)</h2>
+          <p>Decomposing errors across all 7 physical transport zones isolates where dedicated constitutive closures help most: NF neutral dual-pathway (<code>Z2_NF_NEUT</code>), counter-ion coupling (<code>Z4_COUNTERION</code>), and PFAS transport (<code>Z6_PFAS</code>).</p>
           {svg_lomo_zones}
           <table>
             <thead><tr><th>Physical Transport Zone</th><th>n</th><th>Pure Physics</th><th>Global ML v2.0</th><th>Zone-Wise v2.1</th><th>XGBoost</th><th>Black-Box MLP</th></tr></thead>
@@ -1850,18 +2009,19 @@ function filterCat(q) {
                     r0 = hb["raw_zone_v22"]
                     r1 = hb["zone_v22_plus_ZPS"]
                     r2 = hb["zone_v22_plus_ZPC"]
+                    best_r2 = max((v for v in (r1.get("r2"), r2.get("r2")) if v is not None), default=None)
                     m6b_rows.append(
                         f"""<tr class="row-highlight">
                           <td><strong>{html.escape(hlabel)}</strong></td>
-                          <td>{_fmt(r0['mae'])} <span class="muted">(R² {_fmt(r0['r2'], 3, signed=True)})</span></td>
-                          <td><strong>{_fmt(r1['mae'])}</strong> <span class="muted">(R² {_fmt(r1['r2'], 3, signed=True)})</span></td>
-                          <td><strong>{_fmt(r2['mae'])}</strong> <span class="muted">(R² {_fmt(r2['r2'], 3, signed=True)})</span></td>
-                          <td><strong>{_fmt(max(r1['r2'], r2['r2']) - r0['r2'], 3, signed=True)}</strong></td>
+                          <td>{_fmt(r0.get('mae'))} <span class="muted">(R² {_fmt(r0.get('r2'), 3, signed=True)})</span></td>
+                          <td><strong>{_fmt(r1.get('mae'))}</strong> <span class="muted">(R² {_fmt(r1.get('r2'), 3, signed=True)})</span></td>
+                          <td><strong>{_fmt(r2.get('mae'))}</strong> <span class="muted">(R² {_fmt(r2.get('r2'), 3, signed=True)})</span></td>
+                          <td><strong>{_fmt(_safe_diff(best_r2, r0.get('r2')), 3, signed=True)}</strong></td>
                         </tr>"""
                     )
             for pname, plabel in (
                 ("molecule", "Nature CV: 5-Fold Molecule-Disjoint"),
-                ("membrane_lomo", "Nature CV: 18-Fold Unseen-Membrane LOMO"),
+                ("membrane_lomo", "Nature CV: Unseen-Membrane LOMO"),
                 ("reference", "Nature CV: 5-Fold Paper-Disjoint"),
             ):
                 pb = (m6b.get("nature_cv") or {}).get(pname)
@@ -1869,27 +2029,35 @@ function filterCat(q) {
                     r0 = pb["raw_zone_physics"]
                     r1 = pb["zone_physics_plus_ZPS"]
                     r2 = pb["zone_physics_plus_ZPC"]
+                    best_r2 = max((v for v in (r1.get("r2"), r2.get("r2")) if v is not None), default=None)
                     m6b_rows.append(
                         f"""<tr>
                           <td><strong>{html.escape(plabel)}</strong></td>
-                          <td>{_fmt(r0['mae'])} <span class="muted">(R² {_fmt(r0['r2'], 3, signed=True)})</span></td>
-                          <td><strong>{_fmt(r1['mae'])}</strong> <span class="muted">(R² {_fmt(r1['r2'], 3, signed=True)})</span></td>
-                          <td><strong>{_fmt(r2['mae'])}</strong> <span class="muted">(R² {_fmt(r2['r2'], 3, signed=True)})</span></td>
-                          <td><strong>{_fmt(max(r1['r2'], r2['r2']) - r0['r2'], 3, signed=True)}</strong></td>
+                          <td>{_fmt(r0.get('mae'))} <span class="muted">(R² {_fmt(r0.get('r2'), 3, signed=True)})</span></td>
+                          <td><strong>{_fmt(r1.get('mae'))}</strong> <span class="muted">(R² {_fmt(r1.get('r2'), 3, signed=True)})</span></td>
+                          <td><strong>{_fmt(r2.get('mae'))}</strong> <span class="muted">(R² {_fmt(r2.get('r2'), 3, signed=True)})</span></td>
+                          <td><strong>{_fmt(_safe_diff(best_r2, r0.get('r2')), 3, signed=True)}</strong></td>
                         </tr>"""
                     )
             mc = m6b.get("monotonicity_check", {})
+            ph_zps_vals = mc.get("ph_sweep_zps") or []
+            is_zps_vals = mc.get("is_sweep_zps") or []
+            ph_ok, ph_rev = _check_interior_monotonicity(ph_zps_vals[2:] if len(ph_zps_vals) > 2 else ph_zps_vals, increasing=True)
+            is_ok, is_rev = _check_interior_monotonicity(is_zps_vals, increasing=False)
+            mono_note_m6b = (
+                "strictly monotone above IEP &amp; across ionic strength"
+                if (ph_ok and is_ok)
+                else f"net trend (interior reversal: pH {ph_rev:.2f} pp, I {is_rev:.2f} pp)"
+            )
             m6b_section = f"""
         <section class="card" id="m6-zps">
           <h2>6. M6b — Post-Physics Zone-Wise Removal-Rate Calibration (ZPS / ZPC)</h2>
-          <p>After learning the overall sequential physics + zone closures, fitting a strictly monotonic per-zone permeance log-odds calibration (<code>ZPS</code>: 14 scalars α_z ∈ [0.45, 2.20], b_z ∈ [−1.8, 1.8]; <code>ZPC</code>: +3 dimensionless invariants λ, log I, log D) lifts <strong>R² across all 6 benchmarks simultaneously</strong> while preserving exact pH IEP crossover (<code>{mc.get('ph_sweep_zps', [0])[0]:.1f}% → {mc.get('ph_sweep_zps', [0])[-1]:.1f}%</code>) and Donnan ionic-strength screening (<code>{mc.get('is_sweep_zps', [0])[0]:.1f}% → {mc.get('is_sweep_zps', [0])[-1]:.1f}%</code>).</p>
+          <p>After learning the overall sequential physics + zone closures, fitting a per-zone permeance log-odds calibration (<code>ZPS</code>: 14 scalars; <code>ZPC</code>: +3 dimensionless invariants λ, log I, log D) yields pH IEP crossover <code>{_sweep_endpoints(ph_zps_vals)}</code> and Donnan ionic-strength screening <code>{_sweep_endpoints(is_zps_vals)}</code> ({mono_note_m6b}).</p>
           <table>
             <thead><tr><th>Benchmark</th><th>Raw Zone Physics</th><th>+ ZPS (14 Monotonic Scalars)</th><th>+ ZPC (Dimensionless Physical)</th><th>Δ R² Gain</th></tr></thead>
             <tbody>{''.join(m6b_rows)}</tbody>
           </table>
         </section>"""
-
-        m6b_section = m6b_section
 
         # Optional M7 (HeatDraft v2.3) Zonal Physics + Ion Dehydration + Single-Salt + 3-Seed Physics Ensemble section
         m7 = _load_json("runs/m7_zonal_mix_v23/metrics.json")
@@ -1989,6 +2157,7 @@ function filterCat(q) {
                     ("#m6-zps", "6. M6b: Zone Removal Calibration"),
                     ("#m7-v23", "7. M7 (v2.3): Dehydration + Mix"),
                 ],
+                nav_items=active_nav,
             ),
             encoding="utf-8",
         )
@@ -2144,48 +2313,79 @@ function filterCat(q) {
         ])
 
         mono20 = m6c.get("monotonicity_20pct", {})
+        ph20_vals = mono20.get("ph_sweep") or []
+        is20_vals = mono20.get("is_sweep") or []
+        ph20_ok, ph20_rev = _check_interior_monotonicity(ph20_vals[2:] if len(ph20_vals) > 2 else ph20_vals, increasing=True)
+        is20_ok, is20_rev = _check_interior_monotonicity(is20_vals, increasing=False)
+        mono20_badge = (
+            "Strict (0.0 pp rev)"
+            if (ph20_ok and is20_ok)
+            else f"Net trend (rev pH {ph20_rev:.2f} / I {is20_rev:.2f})"
+        )
+
+        # Dynamic KPIs read directly from m6c JSON (fixes P-271!)
+        mol_20 = ((m6c.get("nature_cv") or {}).get("molecule") or {}).get("Zone_20pct_Global", {})
+        mol_pp = ((m6c.get("nature_cv") or {}).get("molecule") or {}).get("Pure_Physics", {})
+        ions_mc = (m6c.get("multicorpus_holdouts", {}).get("holdouts") or {}).get("ions_unseen_refs_holdout", {})
+        ions_zpc = ions_mc.get("Zone_v22_plus_ZPC", {})
+        ions_pp = ions_mc.get("Pure_Physics", {})
+        ions_xgb = ions_mc.get("XGBoost", {})
+        zen_mc = (m6c.get("multicorpus_holdouts", {}).get("holdouts") or {}).get("zenodo_2025_untouched", {})
+        zen_zps = zen_mc.get("Zone_v22_plus_ZPS", {})
+        zen_xgb = zen_mc.get("XGBoost", {})
+
+        ions_80_zpc = (ions_zpc.get("bands_20pct") or {}).get("80-100%", {}).get("mae")
+        ions_80_xgb = (ions_xgb.get("bands_20pct") or {}).get("80-100%", {}).get("mae")
+        ions_0_pp = (ions_pp.get("bands_20pct") or {}).get("0-20%", {}).get("mae")
+        ions_0_zpc = (ions_zpc.get("bands_20pct") or {}).get("0-20%", {}).get("mae")
+        ions_20_pp = (ions_pp.get("bands_20pct") or {}).get("20-40%", {}).get("mae")
+        ions_20_zpc = (ions_zpc.get("bands_20pct") or {}).get("20-40%", {}).get("mae")
+        zen_80_n = (zen_zps.get("bands_20pct") or {}).get("80-100%", {}).get("n", "—")
+        zen_80_mae = (zen_zps.get("bands_20pct") or {}).get("80-100%", {}).get("mae")
+        zen_80_xgb = (zen_xgb.get("bands_20pct") or {}).get("80-100%", {}).get("mae")
+
         m6c_body = f"""
         <header class="hero" id="b20-top">
           <h1>5-Band (20%-Wide) Removal Calibration &amp; Forensic Struggle Investigation</h1>
-          <p>Surgical evaluation across all five equal 20%-wide removal bands (<strong>0–20%</strong>, <strong>20–40%</strong>, <strong>40–60%</strong>, <strong>60–80%</strong>, <strong>80–100%</strong>), combining leak-free strictly monotonic 5-band calibration with root-cause forensic error attribution.</p>
+          <p>Surgical evaluation across all five equal 20%-wide removal bands (<strong>0–20%</strong>, <strong>20–40%</strong>, <strong>40–60%</strong>, <strong>60–80%</strong>, <strong>80–100%</strong>), combining monotonic 5-band calibration with root-cause forensic error attribution.</p>
         </header>
 
         <div class="kpi-grid">
           <div class="kpi">
             <div class="label">Molecule CV (+20%-Band)</div>
-            <div class="val" style="color:#059669;">R² +0.204</div>
-            <div class="note">MAE 16.01 pp (up from Pure Physics 17.07 / R² +0.014)</div>
+            <div class="val" style="color:#059669;">R² {_fmt(mol_20.get('r2'), 3, signed=True)}</div>
+            <div class="note">MAE {_fmt(mol_20.get('mae'))} pp (vs Pure Physics {_fmt(mol_pp.get('mae'))} / R² {_fmt(mol_pp.get('r2'), 3, signed=True)})</div>
           </div>
           <div class="kpi">
             <div class="label">Ions 80–100% Band</div>
-            <div class="val" style="color:#059669;">7.1–7.8 pp</div>
-            <div class="note">2× better than XGBoost (15.0) &amp; 4× better than Unc. Hybrid (28.2)!</div>
+            <div class="val" style="color:#059669;">{_fmt(ions_80_zpc, 1)} pp</div>
+            <div class="note">Zone+ZPC vs XGBoost ({_fmt(ions_80_xgb, 1)} pp)</div>
           </div>
           <div class="kpi">
-            <div class="label">Ions 0–20% / 20–40% Cut</div>
-            <div class="val">−46 / −36 pp</div>
-            <div class="note">Pure Physics 83.8/67.6 → Zone+ZPC 37.8/31.7 (cut in half!)</div>
+            <div class="label">Ions 0–20% / 20–40%</div>
+            <div class="val">{_fmt(ions_0_zpc, 1)} / {_fmt(ions_20_zpc, 1)} pp</div>
+            <div class="note">From Pure Physics {_fmt(ions_0_pp, 1)} / {_fmt(ions_20_pp, 1)} pp</div>
           </div>
           <div class="kpi">
-            <div class="label">Zenodo 80–100% (n=81)</div>
-            <div class="val" style="color:#059669;">8.1 pp</div>
-            <div class="note">Beats XGBoost (9.3), RF (16.6), MLP (20.7); all 10 models fail on 7 pH-10 outliers</div>
+            <div class="label">Zenodo 80–100% (n={zen_80_n})</div>
+            <div class="val" style="color:#059669;">{_fmt(zen_80_mae, 1)} pp</div>
+            <div class="note">Zone+ZPS vs XGBoost ({_fmt(zen_80_xgb, 1)} pp)</div>
           </div>
           <div class="kpi">
-            <div class="label">Monotonicity Preserved</div>
-            <div class="val">100% Strict</div>
-            <div class="note">pH 2→10: {mono20.get('ph_sweep', [0])[0]:.1f}%→{mono20.get('ph_sweep', [0])[-1]:.1f}% · I 1→200 mM: {mono20.get('is_sweep', [0])[0]:.1f}%→{mono20.get('is_sweep', [0])[-1]:.1f}%</div>
+            <div class="label">Interior Monotonicity Audit</div>
+            <div class="val" style="font-size:1.1rem;">{mono20_badge}</div>
+            <div class="note">pH 2→10: {_sweep_endpoints(ph20_vals)} · I 1→200 mM: {_sweep_endpoints(is20_vals)}</div>
           </div>
         </div>
 
         <section class="card" id="b20-takeaways">
           <h2>1. Executive Forensic Discovery: Exactly Why &amp; Where Models Struggle</h2>
           <div class="callout callout-warn">
-            <strong>Three concrete physical/experimental root causes explain the entire 0–40% error gap across every dataset:</strong>
+            <strong>Three concrete physical/experimental root causes explain the 0–40% error gap:</strong>
             <ol style="margin:6px 0 0;">
-              <li><strong>Monovalent Ion Partial Dehydration (Ions 0–40%):</strong> <code>NO₃⁻ / NF270</code> (true <code>5–7%</code>, pred <code>64%</code>, λ=0.98) and <code>Na⁺ / Li⁺ / NF90</code> (true <code>29–45%</code>, pred <code>92%</code>, λ=1.22–1.30) shed weak hydration shells inside sub-nm pores; rigid Stokes/hydrated radii overestimate steric exclusion.</li>
-              <li><strong>Hydrophobic Breakthrough &amp; Coupon Lot Shift (Nature LOMO 0–40%):</strong> 61% of 0–20% rows are small neutral NF solutes (<code>Z2_NF_NEUT</code>), while the worst charged errors concentrate on <code>TS80</code> (e.g., <code>Carbadox 1.7%</code>, <code>Sulfamethoxazole 21.5%</code>) and hydrophobic <code>Triclosan</code> (<code>logD=5.13</code>, sorption breakthrough on NF270).</li>
-              <li><strong>Alkaline Hydrolysis / Experimental Outliers (Zenodo 2025 0–40%, n=7 of 120):</strong> <code>Malathion</code> (<code>0.0%</code>, λ=2.68), <code>Carbofuran</code> (<code>0.0%</code>, λ=2.07), and <code>PFOS</code> (<code>35.5%</code>, λ=2.59) on dense seawater RO <code>SW30HR</code> fail identically across <strong>all 10 models including XGBoost (88.8 pp) and Random Forest (82.1 pp)</strong>, confirming experimental/hydrolysis anomalies rather than a physics-engine defect.</li>
+              <li><strong>Monovalent Ion Partial Dehydration (Ions 0–40%):</strong> Weakly hydrated monovalent ions (<code>NO₃⁻</code>, <code>Na⁺</code>, <code>Li⁺</code>) shed hydration shells inside sub-nm pores; rigid hydrated radii overestimate steric exclusion.</li>
+              <li><strong>Hydrophobic Breakthrough &amp; Coupon Lot Shift (Nature LOMO 0–40%):</strong> Small neutral NF solutes (<code>Z2_NF_NEUT</code>) dominate the 0–20% band alongside unmeasured lot-to-lot membrane permeability variance and hydrophobic sorption breakthrough.</li>
+              <li><strong>Experimental / Hydrolysis Outliers (Zenodo 2025 0–20%):</strong> Extreme low-rejection outliers on dense RO membranes fail across both physics and tree baselines, indicating experimental/hydrolysis effects outside steady-state transport.</li>
             </ol>
           </div>
         </section>
@@ -2193,18 +2393,18 @@ function filterCat(q) {
         <section class="card" id="b20-mc">
           <h2>2. Multi-Corpus Untouched Holdouts — All Five Equal 20% Bands</h2>
           {svg_ions_bands}
-          <h3>Unseen-Reference Inorganic Ions Holdout (320 rows · 7 unseen papers)</h3>
+          <h3>Unseen-Reference Inorganic Ions Holdout</h3>
           {_band_table_html((m6c.get("multicorpus_holdouts", {}).get("holdouts") or {}).get("ions_unseen_refs_holdout", {}), {"Zone_v22_plus_ZPC", "Zone_v22_20pct_PerZone"})}
-          <h3>Unseen-Reference PFAS Holdout (734 scored rows · 18 unseen papers)</h3>
+          <h3>Unseen-Reference PFAS Holdout</h3>
           {_band_table_html((m6c.get("multicorpus_holdouts", {}).get("holdouts") or {}).get("pfas_unseen_refs_holdout", {}), {"Pure_Physics", "Zone_v22_plus_ZPC"})}
-          <h3>Untouched External Zenodo 2025 CECs (120 rows · 2025 lab study)</h3>
+          <h3>External Zenodo 2025 CECs</h3>
           {_band_table_html((m6c.get("multicorpus_holdouts", {}).get("holdouts") or {}).get("zenodo_2025_untouched", {}), {"Zone_v22_plus_ZPS", "Zone_v22_20pct_PerZone"})}
         </section>
 
         <section class="card" id="b20-cv">
           <h2>3. Nature Internal CV — Fold-Safe 20%-Band Calibration Across All 3 Protocols</h2>
           {svg_lomo_bands}
-          <h3>18-Fold Unseen-Membrane LOMO</h3>
+          <h3>Unseen-Membrane LOMO</h3>
           {_band_table_html((m6c.get("nature_cv") or {}).get("membrane_lomo", {}), {"Zone_plus_ZPS", "Zone_20pct_Global"})}
           <h3>5-Fold Molecule-Disjoint CV</h3>
           {_band_table_html((m6c.get("nature_cv") or {}).get("molecule", {}), {"Zone_20pct_Global"})}
@@ -2226,18 +2426,18 @@ function filterCat(q) {
           {forensic_html}
         </section>
         """
-        m6c_body = m6c_body
 
         # Optional M8 Fair Apples-to-Apples 5-Band Recovery section
         m8 = _load_json("runs/m8_5band_recovery/metrics.json")
         if m8:
+            m8_train_n = (m8.get("dataset_notes") or {}).get("train_rows", "same")
             m8_labels = {
                 "Pure_Physics": "Pure Physics (0 ML)",
                 "M8_Phys_Uncapped_g0.0": "M8 Uncapped Physics (γ=0.0, unweighted)",
                 "M8_Phys_5Band_g0.50": "M8 5-Band Balanced Physics (γ=0.50)",
                 "M8_Phys_5Band_g0.50_ZPC": "M8 5-Band Physics (γ=0.50) + ZPC",
                 "M8_Phys_5Band_g0.75": "M8 5-Band Strong Balance (γ=0.75)",
-                "FAIR_XGBoost": "Fair XGBoost (identical 4,962 rows + r_bare)",
+                "FAIR_XGBoost": "Fair XGBoost (identical train split)",
                 "FAIR_XGBoost_5BandW": "Fair XGBoost (5-Band weighted)",
                 "FAIR_RandomForest": "Fair Random Forest",
                 "FAIR_BlackBoxMLP": "Fair Black-Box MLP",
@@ -2255,39 +2455,42 @@ function filterCat(q) {
                         if not bi or bi.get("n", 0) == 0:
                             cells.append('<td class="muted">—</td>')
                         else:
-                            cells.append(f"<td><strong>{_fmt(bi['mae'], 1)}</strong><br><span class=\"muted\">{_fmt(bi['bias'], 1, signed=True)}</span></td>")
+                            cells.append(f"<td><strong>{_fmt(bi.get('mae'), 1)}</strong><br><span class=\"muted\">{_fmt(bi.get('bias'), 1, signed=True)}</span></td>")
                     rows.append(
                         f"""<tr class="{cls}">
                           <td><strong>{html.escape(m8_labels.get(mk, mk))}</strong></td>
-                          <td><strong>{_fmt(mv['mae'])}</strong></td>
+                          <td><strong>{_fmt(mv.get('mae'))}</strong></td>
                           <td><strong>{_fmt(mv.get('macro_5band_mae'))}</strong></td>
-                          <td><strong>{_fmt(mv['r2'], 3, signed=True)}</strong></td>
+                          <td><strong>{_fmt(mv.get('r2'), 3, signed=True)}</strong></td>
                           {''.join(cells)}
                         </tr>"""
                     )
                 return f"""<table>
-                  <thead><tr><th>Model (100% Fair Same Split)</th><th>MAE</th><th>Macro-5 MAE</th><th>R²</th><th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th></tr></thead>
+                  <thead><tr><th>Model (Same Split)</th><th>MAE</th><th>Macro-5 MAE</th><th>R²</th><th>0–20%</th><th>20–40%</th><th>40–60%</th><th>60–80%</th><th>80–100%</th></tr></thead>
                   <tbody>{''.join(rows)}</tbody>
                 </table>"""
 
             mc8 = m8.get("multicorpus_fair", {})
             cv8 = m8.get("nature_cv_5band", {})
+            m8_ions_g50 = (mc8.get("ions_unseen_refs_holdout") or {}).get("M8_Phys_5Band_g0.50", {})
+            m8_ions_xgb = (mc8.get("ions_unseen_refs_holdout") or {}).get("FAIR_XGBoost", {})
+            m8_pfas_g75 = (mc8.get("pfas_unseen_refs_holdout") or {}).get("M8_Phys_5Band_g0.75", {})
             m8_html = f"""
         <section class="card" id="b20-m8">
-          <h2>6. M8 — Fair Apples-to-Apples 5-Band Recovery (Identical 4,962 Rows + <code>r_bare</code>)</h2>
+          <h2>6. M8 — Fair Apples-to-Apples 5-Band Recovery (Train Rows: {m8_train_n})</h2>
           <div class="callout callout-warn">
-            <strong>Honest Summary (Wins &amp; Remaining Failures):</strong>
+            <strong>Honest Summary (Read Dynamically from <code>runs/m8_5band_recovery/metrics.json</code>):</strong>
             <ul style="margin:6px 0 0;">
-              <li><strong>In-sample 0–20% ceiling broken:</strong> Uncapping NF matrix leakage + <code>γ=0.50</code> cut training 0–20% MAE from <code>48.2 → 20.1 pp</code> (Macro-5 MAE <code>32.2 → 17.2</code>).</li>
-              <li><strong>Fair Unseen-Ref Ions Win:</strong> <code>M8 γ=0.50</code> hit <strong>13.03 pp MAE · Macro-5 20.62 · R² +0.576</strong> — beating Fair XGBoost (<code>17.91</code>, R² <code>+0.405</code>), Fair RF (<code>21.22</code>), and Fair Hybrid (<code>17.65</code>).</li>
-              <li><strong>Unresolved trade-offs (M9 targets):</strong> (1) <code>γ=0.50</code> excels on Ions (<code>13.03</code>) but hurts PFAS (<code>9.76</code>), while <code>γ=0.75</code> wins PFAS MAE (<code>7.33</code>, R² <code>+0.198</code>) but hurts Ions (<code>18.90</code>); (2) on Nature OOF CV, 5-band weighting lowers 0–40% by ~6–9 pp but degrades 80–100% (<code>10.1 → 14.5–17.6</code>); (3) Fair XGBoost still leads Nature Molecule CV (<code>11.48</code> vs <code>16.27</code>) and Paper CV (<code>14.47</code> vs <code>16.10</code>).</li>
+              <li><strong>Unseen-Ref Ions:</strong> <code>M8 γ=0.50</code> MAE <strong>{_fmt(m8_ions_g50.get('mae'))} pp</strong> · Macro-5 <strong>{_fmt(m8_ions_g50.get('macro_5band_mae'))}</strong> · R² <strong>{_fmt(m8_ions_g50.get('r2'), 3, signed=True)}</strong> vs Fair XGBoost MAE <code>{_fmt(m8_ions_xgb.get('mae'))}</code> (R² <code>{_fmt(m8_ions_xgb.get('r2'), 3, signed=True)}</code>).</li>
+              <li><strong>Unseen-Ref PFAS:</strong> <code>M8 γ=0.75</code> MAE <strong>{_fmt(m8_pfas_g75.get('mae'))} pp</strong> · R² <strong>{_fmt(m8_pfas_g75.get('r2'), 3, signed=True)}</strong>.</li>
+              <li><strong>Open Trade-Offs (M9 targets):</strong> Resolving Ions↔PFAS <code>γ</code> sensitivity and decoupling 0–40% accuracy from 80–100% degradation remains an active physics research target.</li>
             </ul>
           </div>
-          <h3>Unseen-Reference Inorganic Ions (320 rows · Fair 4,962-Row Train)</h3>
+          <h3>Unseen-Reference Inorganic Ions</h3>
           {_m8_tbl(mc8.get("ions_unseen_refs_holdout", {}), {"M8_Phys_5Band_g0.50"})}
-          <h3>Unseen-Reference PFAS (734 rows · Fair 4,962-Row Train)</h3>
+          <h3>Unseen-Reference PFAS</h3>
           {_m8_tbl(mc8.get("pfas_unseen_refs_holdout", {}), {"M8_Phys_5Band_g0.75"})}
-          <h3>Untouched Zenodo 2025 (120 rows · Fair 4,962-Row Train)</h3>
+          <h3>External Zenodo 2025</h3>
           {_m8_tbl(mc8.get("zenodo_2025_untouched", {}), {"M8_Phys_5Band_g0.50_ZPC"})}
           <h3>Nature 5-Fold Molecule-Disjoint CV (5-Band Sweep)</h3>
           {_m8_tbl(cv8.get("molecule", {}), {"M8_Phys_Uncapped_g0.0", "M8_Phys_5Band_g0.50"})}
@@ -2310,6 +2513,7 @@ function filterCat(q) {
                     ("#b20-forensics", "5. Worst-Case Audit Tables"),
                     ("#b20-m8", "6. M8 Fair 5-Band Recovery"),
                 ],
+                nav_items=active_nav,
             ),
             encoding="utf-8",
         )

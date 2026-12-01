@@ -74,9 +74,10 @@ class BoundedMLClosures(nn.Module):
         self.log_dm_base = nn.Parameter(torch.tensor(0.0))
         self.log_def_base = nn.Parameter(torch.tensor(0.0))
 
-        # Closure #1A: Membrane-only pore geometry (r_p_eff, sigma_star)
-        # Inputs: [log_rp, log_mwco, log_A, ca, rough, P_bar, mem_class(3), mem_mat(6)] = 15
-        self.net_pore = _zero_init_mlp(15, hidden_dim, 2, dropout=dropout)
+        # Closure #1A: Membrane-only uncompacted pore geometry (r_p_eff, sigma_star)
+        # Pressure compaction is strictly handled monotonically by Stage 3 compacted_pore_radius (fixes P-162!)
+        # Inputs: [log_rp, log_mwco, log_A, ca, rough, mem_class(3), mem_mat(6)] = 14
+        self.net_pore = _zero_init_mlp(14, hidden_dim, 2, dropout=dropout)
 
         # Closure #1B: Solute-only effective steric / hydration-shell radius multiplier
         # Inputs: [E, S, A, B, V, has_abraham, logD, log_mw, tpsa_norm, abs_z, asph, r_ratio, is_pfas] = 13
@@ -122,27 +123,31 @@ class BoundedMLClosures(nn.Module):
         rp_reg = state["rp_registry_m"]
         dtype = rp_reg.dtype
 
-        # Standardized dimensionless physical inputs
+        # Standardized dimensionless physical inputs with explicit missingness masking (fixes P-151, P-155, P-165)
         log_rp = torch.log(torch.clamp(rp_reg * 1.0e9, min=0.1, max=5.0))
         log_mwco = torch.log(torch.clamp(state["mwco_da"], min=50.0, max=2000.0) / 200.0)
         log_A = torch.log(torch.clamp(state["a_pwp_25_m_pa_s"] / 1.5e-11, min=0.05, max=20.0))
-        ca = (torch.clamp(state["contact_angle_deg"], 10.0, 120.0) - 55.0) / 25.0
-        rough = torch.log1p(torch.clamp(state["roughness_nm"], min=0.0, max=300.0)) / 4.0
-        p_bar = torch.clamp(state["pressure_pa"] / 1.0e5, min=0.5, max=80.0) / 10.0
+        has_ca = state.get("has_contact_angle_deg", torch.ones_like(rp_reg)).to(dtype)
+        ca = ((torch.clamp(state["contact_angle_deg"], 10.0, 120.0) - 55.0) / 25.0) * has_ca
+        has_rough = state.get("has_roughness_nm", torch.ones_like(rp_reg)).to(dtype)
+        rough = (torch.log1p(torch.clamp(state["roughness_nm"], min=0.0, max=300.0)) / 4.0) * has_rough
         log_P = torch.log(torch.clamp(state["pressure_pa"] / 1.0e6, min=0.05, max=10.0))
         log_D = torch.log(torch.clamp(state["D_T"] / 6.0e-10, min=0.1, max=10.0))
 
-        zeta = torch.clamp(state["zeta_mV"], -100.0, 50.0) / 30.0
-        dm_chg = torch.clamp(state["delta_m_charge_mol_m3"], -200.0, 100.0) / 50.0
+        has_zeta = state.get("has_zeta", torch.ones_like(rp_reg)).to(dtype)
+        zeta = (torch.clamp(state["zeta_mV"], -100.0, 50.0) / 30.0) * has_zeta
+        has_dm_chg = state.get("has_delta_m_charge_mol_m3", torch.ones_like(rp_reg)).to(dtype)
+        dm_chg = (torch.clamp(state["delta_m_charge_mol_m3"], -200.0, 100.0) / 50.0) * has_dm_chg
         ph_iep = torch.clamp(state["ph"] - state["iep_prior"], -5.0, 8.0) / 3.0
-        log_I = torch.log(torch.clamp(state["ionic_strength_mol_m3"], min=0.05, max=1000.0) / 10.0)
+        has_I = state.get("has_ionic_strength_mol_m3", torch.ones_like(rp_reg)).to(dtype)
+        log_I = torch.log(torch.clamp(state["ionic_strength_mol_m3"], min=0.05, max=1000.0) / 10.0) * has_I
 
         tpsa_norm = torch.clamp(state["tpsa_a2"], 0.0, 300.0) / 100.0
         logd = torch.clamp(state["log_d_ph"], -6.0, 8.0) / 3.0
         logkow = torch.clamp(state["log_kow"], -6.0, 8.0) / 3.0
         vb_23 = (torch.pow(torch.clamp(state["molar_volume_cm3_mol"], 18.0, 1200.0), 2.0 / 3.0) - 35.0) / 25.0
-        log_mw = torch.log(torch.clamp(state["mw_g_mol"], 30.0, 1500.0) / 200.0)
-        abs_z = torch.abs(state["z_bar"])
+        log_mw = torch.log(torch.clamp(state["mw_g_mol"], 5.0, 1500.0) / 200.0)
+        abs_z = torch.clamp(torch.abs(state["z_bar"]), 0.0, 4.0)
         asph = torch.clamp(state["asphericity"], 1.0, 5.0) - 1.5
         r_ratio = torch.clamp(state["r_eff"] / torch.clamp(state["r_s"], min=1e-10), 0.3, 1.5) - 1.0
 
@@ -150,7 +155,8 @@ class BoundedMLClosures(nn.Module):
             [state["abraham_E"], state["abraham_S"], state["abraham_A"], state["abraham_B"], state["abraham_V"]],
             dim=-1,
         )
-        ab_clamped = torch.clamp(ab_vec, -3.0, 6.0)
+        # Mask missing Abraham descriptors to exact 0.0 so default abraham_V=1.5 never leaks! (fixes P-151!)
+        ab_clamped = torch.clamp(ab_vec, -3.0, 6.0) * state["has_abraham"].unsqueeze(-1).to(dtype)
 
         mem_cls_oh = F.one_hot(torch.clamp(state["mem_class_id"], 0, 2), num_classes=3).to(dtype)
         mem_mat_oh = F.one_hot(torch.clamp(state["mem_material_id"], 0, 5), num_classes=6).to(dtype)
@@ -158,9 +164,9 @@ class BoundedMLClosures(nn.Module):
         pfas_head_oh = F.one_hot(torch.clamp(state["pfas_head_id"], 0, 5), num_classes=6).to(dtype)
         is_pfas_f = state["is_pfas"].to(dtype)
 
-        # ---- Closure #1A: Pore Geometry (Membrane + Pressure ONLY) ----
+        # ---- Closure #1A: Uncompacted Pore Geometry (Membrane ONLY, fixes P-162!) ----
         x_pore = torch.cat(
-            [torch.stack([log_rp, log_mwco, log_A, ca, rough, p_bar], dim=-1), mem_cls_oh, mem_mat_oh], dim=-1
+            [torch.stack([log_rp, log_mwco, log_A, ca, rough], dim=-1), mem_cls_oh, mem_mat_oh], dim=-1
         )
         raw_pore = self.net_pore(x_pore)
         d_log_rp = 0.45 * torch.tanh(self.log_rp_base + raw_pore[:, 0])
@@ -229,9 +235,9 @@ class BoundedMLClosures(nn.Module):
         d_log10_km = 2.0 * torch.tanh(0.5 * (self.log_km_base + lser_lin_delta + raw_km[:, 0]))
         log10_km = torch.clamp(lser_prior + d_log10_km, min=-4.0, max=4.5)
 
-        # Pore wall affinity factor Phi_aff: equals exp(clamp(0.25 * log10_K_m, -0.8, 0.8)) at epoch 0!
+        # Pore wall affinity factor Phi_aff decoupled from RO d_log10_km (fixes P-159!)
         d_log_aff = 1.80 * torch.tanh(0.5 * (self.log_aff_base + raw_km[:, 1]))
-        phi_aff_base = torch.exp(torch.clamp(0.25 * log10_km, min=-0.8, max=0.8))
+        phi_aff_base = torch.exp(torch.clamp(0.25 * lser_prior, min=-0.8, max=0.8))
         phi_pore_affinity = torch.clamp(phi_aff_base * torch.exp(d_log_aff), min=0.08, max=10.0)
 
         # ---- Closure #5B: Free-Volume Intra-Membrane Diffusivity D_m / D_inf ----
@@ -248,7 +254,7 @@ class BoundedMLClosures(nn.Module):
         d_log_def = 1.4 * torch.tanh(self.log_def_base + self.net_defect(x_def).squeeze(-1))
         is_ro = (state["mem_class_id"] == MEM_RO).to(dtype)
         p_def_base = torch.where(is_ro > 0.5, torch.full_like(rp_reg, 0.006), torch.full_like(rp_reg, 0.025))
-        p_defect = torch.clamp(p_def_base * torch.exp(d_log_def), min=5e-4, max=0.10)
+        p_defect = torch.clamp(p_def_base * torch.exp(d_log_def), min=5e-4, max=0.08)
 
         # ---- Closure #6: Hydrophobic Langmuir Sorption ----
         x_sorp = torch.cat([torch.stack([logd, logkow, ca], dim=-1), mem_mat_oh], dim=-1)

@@ -216,7 +216,7 @@
 <div class="layout">
   <nav class="sidebar">
     <h2>HeatDraft v2</h2>
-    <span class="sub">Generated 2026-11-30<br>Branch: <code>v2-revamp</code></span>
+    <span class="sub">Generated 2026-12-01<br>Branch: <code>v2-revamp</code></span>
     <a href="#m6-crossover">1. OOD Crossover Finding</a>
     <a href="#m6-zones">2. Zone-by-Zone LOMO (Z1–Z7)</a>
     <a href="#m6-suite-a">3. Suite A: Ablations &amp; CV</a>
@@ -263,186 +263,186 @@
         <section class="card" id="m6-crossover">
           <h2>1. Headline Q1 Finding: The In-Domain vs. OOD Generalization Crossover</h2>
           <p>Black-box tree ensembles (XGBoost) lead when test membranes match training membranes (Molecule CV: 11.33 pp), while <strong>Unconstrained Residual Hybrids (R_phys + f_ML)</strong> look strong in-domain (13.06 LOMO) but <strong>collapse catastrophically to 24.89 pp (R² = −0.171)</strong> on unseen-reference inorganic ions. Enforcing <code>NO_ADDITIVE_RESIDUAL = True</code> with <strong>zone-specialized bounded constitutive closures</strong> wins Unseen-Membrane LOMO against all pure ML baselines (13.71 vs 14.62 XGB) and achieves <strong>#1 lowest MAE (15.19 pp)</strong> on unseen-reference inorganic ions.</p>
-          <svg viewBox="0 0 880 315" class="chart-svg" role="img" aria-label="OOD Generalization Crossover: Zone-Wise Bounded Physics vs Black-Box &amp; Unconstrained Hybrid (MAE, Lower is Better)">
-<rect x="0" y="0" width="880" height="315" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+          <svg viewBox="0 0 880 317" class="chart-svg" role="img" aria-label="OOD Generalization Crossover: Zone-Wise Bounded Physics vs Black-Box &amp; Unconstrained Hybrid (MAE, Lower is Better)">
+<rect x="0" y="0" width="880" height="317" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
 <text x="58" y="25" font-size="14" font-weight="700" fill="#0f172a">OOD Generalization Crossover: Zone-Wise Bounded Physics vs Black-Box &amp; Unconstrained Hybrid (MAE, Lower is Better)</text>
 <rect x="58" y="38" width="11" height="11" rx="2" fill="#10b981"/>
 <text x="74" y="48" font-size="11.5" fill="#334155">Zone-Wise Physics (v2.1/2.2)</text>
-<rect x="282" y="38" width="11" height="11" rx="2" fill="#3b82f6"/>
-<text x="298" y="48" font-size="11.5" fill="#334155">Global Physics ML v2.0</text>
-<rect x="465" y="38" width="11" height="11" rx="2" fill="#f59e0b"/>
-<text x="481" y="48" font-size="11.5" fill="#334155">XGBoost</text>
-<rect x="585" y="38" width="11" height="11" rx="2" fill="#ef4444"/>
-<text x="601" y="48" font-size="11.5" fill="#334155">Unconstrained Hybrid</text>
-<rect x="755" y="38" width="11" height="11" rx="2" fill="#64748b"/>
-<text x="771" y="48" font-size="11.5" fill="#334155">Black-Box MLP</text>
-<line x1="58" y1="249.0" x2="858" y2="249.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="253.0" font-size="11" text-anchor="end" fill="#64748b">0</text>
-<line x1="58" y1="203.8" x2="858" y2="203.8" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="207.8" font-size="11" text-anchor="end" fill="#64748b">11</text>
-<line x1="58" y1="158.5" x2="858" y2="158.5" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="162.5" font-size="11" text-anchor="end" fill="#64748b">22</text>
-<line x1="58" y1="113.2" x2="858" y2="113.2" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="117.2" font-size="11" text-anchor="end" fill="#64748b">34</text>
-<line x1="58" y1="68.0" x2="858" y2="68.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="72.0" font-size="11" text-anchor="end" fill="#64748b">45</text>
-<text x="16" y="158.5" font-size="11" fill="#475569" transform="rotate(-90 16 158.5)" text-anchor="middle">MAE (pp)</text>
-<rect x="88.0" y="193.9" width="24.8" height="55.1" rx="3" fill="#10b981"/>
-<text x="100.4" y="188.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">13.7</text>
-<rect x="116.8" y="188.8" width="24.8" height="60.2" rx="3" fill="#3b82f6"/>
-<text x="129.2" y="183.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.0</text>
-<rect x="145.6" y="190.2" width="24.8" height="58.8" rx="3" fill="#f59e0b"/>
-<text x="158.0" y="185.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.6</text>
-<rect x="174.4" y="196.5" width="24.8" height="52.5" rx="3" fill="#ef4444"/>
-<text x="186.8" y="191.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">13.1</text>
-<rect x="203.2" y="184.8" width="24.8" height="64.2" rx="3" fill="#64748b"/>
-<text x="215.6" y="179.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.0</text>
-<text x="158.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">18-Fold Unseen</text>
-<text x="158.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Membrane LOMO</text>
-<rect x="288.0" y="187.9" width="24.8" height="61.1" rx="3" fill="#10b981"/>
-<text x="300.4" y="182.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.2</text>
-<rect x="316.8" y="162.2" width="24.8" height="86.8" rx="3" fill="#3b82f6"/>
-<text x="329.2" y="157.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">21.6</text>
-<rect x="345.6" y="184.1" width="24.8" height="64.9" rx="3" fill="#f59e0b"/>
-<text x="358.0" y="179.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.1</text>
-<rect x="374.4" y="148.9" width="24.8" height="100.1" rx="3" fill="#ef4444"/>
-<text x="386.8" y="143.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">24.9</text>
-<rect x="403.2" y="166.5" width="24.8" height="82.5" rx="3" fill="#64748b"/>
-<text x="415.6" y="161.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">20.5</text>
-<text x="358.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Unseen-Ref Ions</text>
-<text x="358.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(Suite C, 320 rows)</text>
-<rect x="488.0" y="163.2" width="24.8" height="85.8" rx="3" fill="#10b981"/>
-<text x="500.4" y="158.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">21.3</text>
-<rect x="516.8" y="150.9" width="24.8" height="98.1" rx="3" fill="#3b82f6"/>
-<text x="529.2" y="145.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">24.4</text>
-<rect x="545.6" y="162.0" width="24.8" height="87.0" rx="3" fill="#f59e0b"/>
-<text x="558.0" y="157.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">21.6</text>
-<rect x="574.4" y="161.5" width="24.8" height="87.5" rx="3" fill="#ef4444"/>
-<text x="586.8" y="156.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">21.8</text>
-<rect x="603.2" y="80.0" width="24.8" height="169.0" rx="3" fill="#64748b"/>
-<text x="615.6" y="75.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">42.0</text>
-<text x="558.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Zero-Shot Ions</text>
-<text x="558.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(Organics-&gt;941 Ions)</text>
-<rect x="688.0" y="182.4" width="24.8" height="66.6" rx="3" fill="#10b981"/>
-<text x="700.4" y="177.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.6</text>
-<rect x="716.8" y="184.2" width="24.8" height="64.8" rx="3" fill="#3b82f6"/>
-<text x="729.2" y="179.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.1</text>
-<rect x="745.6" y="184.2" width="24.8" height="64.8" rx="3" fill="#f59e0b"/>
-<text x="758.0" y="179.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.1</text>
-<rect x="774.4" y="180.7" width="24.8" height="68.3" rx="3" fill="#ef4444"/>
-<text x="786.8" y="175.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">17.0</text>
-<rect x="803.2" y="155.2" width="24.8" height="93.8" rx="3" fill="#64748b"/>
-<text x="815.6" y="150.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">23.3</text>
-<text x="758.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Untouched Zenodo</text>
-<text x="758.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">2025 (120 rows)</text>
+<rect x="278" y="38" width="11" height="11" rx="2" fill="#3b82f6"/>
+<text x="294" y="48" font-size="11.5" fill="#334155">Global Physics ML v2.0</text>
+<rect x="457" y="38" width="11" height="11" rx="2" fill="#f59e0b"/>
+<text x="473" y="48" font-size="11.5" fill="#334155">XGBoost</text>
+<rect x="567" y="38" width="11" height="11" rx="2" fill="#ef4444"/>
+<text x="583" y="48" font-size="11.5" fill="#334155">Unconstrained Hybrid</text>
+<rect x="733" y="38" width="11" height="11" rx="2" fill="#64748b"/>
+<text x="749" y="48" font-size="11.5" fill="#334155">Black-Box MLP</text>
+<line x1="58" y1="251.0" x2="858" y2="251.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="255.0" font-size="11" text-anchor="end" fill="#64748b">0</text>
+<line x1="58" y1="205.8" x2="858" y2="205.8" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="209.8" font-size="11" text-anchor="end" fill="#64748b">11</text>
+<line x1="58" y1="160.5" x2="858" y2="160.5" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="164.5" font-size="11" text-anchor="end" fill="#64748b">22</text>
+<line x1="58" y1="115.2" x2="858" y2="115.2" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="119.2" font-size="11" text-anchor="end" fill="#64748b">34</text>
+<line x1="58" y1="70.0" x2="858" y2="70.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="74.0" font-size="11" text-anchor="end" fill="#64748b">45</text>
+<text x="16" y="160.5" font-size="11" fill="#475569" transform="rotate(-90 16 160.5)" text-anchor="middle">MAE (pp)</text>
+<rect x="88.0" y="195.9" width="24.8" height="55.1" rx="3" fill="#10b981"/>
+<text x="100.4" y="190.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">13.7</text>
+<rect x="116.8" y="190.8" width="24.8" height="60.2" rx="3" fill="#3b82f6"/>
+<text x="129.2" y="185.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.0</text>
+<rect x="145.6" y="192.2" width="24.8" height="58.8" rx="3" fill="#f59e0b"/>
+<text x="158.0" y="187.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.6</text>
+<rect x="174.4" y="198.5" width="24.8" height="52.5" rx="3" fill="#ef4444"/>
+<text x="186.8" y="193.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">13.1</text>
+<rect x="203.2" y="186.8" width="24.8" height="64.2" rx="3" fill="#64748b"/>
+<text x="215.6" y="181.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.0</text>
+<text x="158.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">18-Fold Unseen</text>
+<text x="158.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Membrane LOMO</text>
+<rect x="288.0" y="189.9" width="24.8" height="61.1" rx="3" fill="#10b981"/>
+<text x="300.4" y="184.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.2</text>
+<rect x="316.8" y="164.2" width="24.8" height="86.8" rx="3" fill="#3b82f6"/>
+<text x="329.2" y="159.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">21.6</text>
+<rect x="345.6" y="186.1" width="24.8" height="64.9" rx="3" fill="#f59e0b"/>
+<text x="358.0" y="181.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.1</text>
+<rect x="374.4" y="150.9" width="24.8" height="100.1" rx="3" fill="#ef4444"/>
+<text x="386.8" y="145.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">24.9</text>
+<rect x="403.2" y="168.5" width="24.8" height="82.5" rx="3" fill="#64748b"/>
+<text x="415.6" y="163.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">20.5</text>
+<text x="358.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Unseen-Ref Ions</text>
+<text x="358.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(Suite C, 320 rows)</text>
+<rect x="488.0" y="165.2" width="24.8" height="85.8" rx="3" fill="#10b981"/>
+<text x="500.4" y="160.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">21.3</text>
+<rect x="516.8" y="152.9" width="24.8" height="98.1" rx="3" fill="#3b82f6"/>
+<text x="529.2" y="147.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">24.4</text>
+<rect x="545.6" y="164.0" width="24.8" height="87.0" rx="3" fill="#f59e0b"/>
+<text x="558.0" y="159.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">21.6</text>
+<rect x="574.4" y="163.5" width="24.8" height="87.5" rx="3" fill="#ef4444"/>
+<text x="586.8" y="158.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">21.8</text>
+<rect x="603.2" y="82.0" width="24.8" height="169.0" rx="3" fill="#64748b"/>
+<text x="615.6" y="77.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">42.0</text>
+<text x="558.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Zero-Shot Ions</text>
+<text x="558.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(Organics-&gt;941 Ions)</text>
+<rect x="688.0" y="184.4" width="24.8" height="66.6" rx="3" fill="#10b981"/>
+<text x="700.4" y="179.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.6</text>
+<rect x="716.8" y="186.2" width="24.8" height="64.8" rx="3" fill="#3b82f6"/>
+<text x="729.2" y="181.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.1</text>
+<rect x="745.6" y="186.2" width="24.8" height="64.8" rx="3" fill="#f59e0b"/>
+<text x="758.0" y="181.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.1</text>
+<rect x="774.4" y="182.7" width="24.8" height="68.3" rx="3" fill="#ef4444"/>
+<text x="786.8" y="177.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">17.0</text>
+<rect x="803.2" y="157.2" width="24.8" height="93.8" rx="3" fill="#64748b"/>
+<text x="815.6" y="152.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">23.3</text>
+<text x="758.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Untouched Zenodo</text>
+<text x="758.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">2025 (120 rows)</text>
 </svg>
         </section>
 
         <section class="card" id="m6-zones">
-          <h2>2. Zone-by-Zone Proof (18-Fold Unseen-Membrane LOMO: Z1–Z7)</h2>
-          <p>Decomposing errors across all 7 physical transport zones proves why one global closure fails: dedicated NF neutral dual-pathway (`Z2_NF_NEUT`) cuts MAE by <strong>−3.04 pp</strong> vs Global v2.0, dedicated counter-ion coupling (`Z4_COUNTERION`) drops MAE to <strong>9.63 pp</strong> (beating XGBoost 11.45 &amp; MLP 11.61), and PFAS (`Z6_PFAS`) stays at <strong>4.16 pp</strong> where XGBoost degrades 3.3× to <strong>13.89 pp</strong>.</p>
-          <svg viewBox="0 0 880 315" class="chart-svg" role="img" aria-label="18-Fold Unseen-Membrane LOMO — Zone-by-Zone MAE (Z1–Z7)">
-<rect x="0" y="0" width="880" height="315" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+          <h2>2. Zone-by-Zone Proof (Unseen-Membrane LOMO: Z1–Z7)</h2>
+          <p>Decomposing errors across all 7 physical transport zones isolates where dedicated constitutive closures help most: NF neutral dual-pathway (<code>Z2_NF_NEUT</code>), counter-ion coupling (<code>Z4_COUNTERION</code>), and PFAS transport (<code>Z6_PFAS</code>).</p>
+          <svg viewBox="0 0 880 317" class="chart-svg" role="img" aria-label="18-Fold Unseen-Membrane LOMO — Zone-by-Zone MAE (Z1–Z7)">
+<rect x="0" y="0" width="880" height="317" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
 <text x="58" y="25" font-size="14" font-weight="700" fill="#0f172a">18-Fold Unseen-Membrane LOMO — Zone-by-Zone MAE (Z1–Z7)</text>
 <rect x="58" y="38" width="11" height="11" rx="2" fill="#94a3b8"/>
 <text x="74" y="48" font-size="11.5" fill="#334155">Pure Physics</text>
-<rect x="178" y="38" width="11" height="11" rx="2" fill="#3b82f6"/>
-<text x="194" y="48" font-size="11.5" fill="#334155">Global ML v2.0</text>
-<rect x="307" y="38" width="11" height="11" rx="2" fill="#10b981"/>
-<text x="323" y="48" font-size="11.5" fill="#334155">Zone-Wise v2.1</text>
-<rect x="436" y="38" width="11" height="11" rx="2" fill="#f59e0b"/>
-<text x="452" y="48" font-size="11.5" fill="#334155">XGBoost</text>
-<line x1="58" y1="249.0" x2="858" y2="249.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="253.0" font-size="11" text-anchor="end" fill="#64748b">0</text>
-<line x1="58" y1="203.8" x2="858" y2="203.8" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="207.8" font-size="11" text-anchor="end" fill="#64748b">6</text>
-<line x1="58" y1="158.5" x2="858" y2="158.5" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="162.5" font-size="11" text-anchor="end" fill="#64748b">13</text>
-<line x1="58" y1="113.2" x2="858" y2="113.2" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="117.2" font-size="11" text-anchor="end" fill="#64748b">20</text>
-<line x1="58" y1="68.0" x2="858" y2="68.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="72.0" font-size="11" text-anchor="end" fill="#64748b">26</text>
-<text x="16" y="158.5" font-size="11" fill="#475569" transform="rotate(-90 16 158.5)" text-anchor="middle">MAE (pp)</text>
-<rect x="76.0" y="96.2" width="16.6" height="152.8" rx="3" fill="#94a3b8"/>
-<text x="84.3" y="91.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">21.9</text>
-<rect x="96.6" y="128.6" width="16.6" height="120.4" rx="3" fill="#3b82f6"/>
-<text x="104.9" y="123.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">17.3</text>
-<rect x="117.1" y="131.1" width="16.6" height="117.9" rx="3" fill="#10b981"/>
-<text x="125.4" y="126.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.9</text>
-<rect x="137.7" y="128.1" width="16.6" height="120.9" rx="3" fill="#f59e0b"/>
-<text x="146.0" y="123.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">17.4</text>
-<text x="115.1" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Z1</text>
-<text x="115.1" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">RO</text>
-<text x="115.1" y="295.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">NEUT</text>
-<text x="115.1" y="309.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=102)</text>
-<rect x="190.3" y="90.6" width="16.6" height="158.4" rx="3" fill="#94a3b8"/>
-<text x="198.6" y="85.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">22.8</text>
-<rect x="210.9" y="87.8" width="16.6" height="161.2" rx="3" fill="#3b82f6"/>
-<text x="219.1" y="82.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">23.2</text>
-<rect x="231.4" y="108.9" width="16.6" height="140.1" rx="3" fill="#10b981"/>
-<text x="239.7" y="103.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">20.1</text>
-<rect x="252.0" y="115.2" width="16.6" height="133.8" rx="3" fill="#f59e0b"/>
-<text x="260.3" y="110.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">19.2</text>
-<text x="229.4" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Z2</text>
-<text x="229.4" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">NF</text>
-<text x="229.4" y="295.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">NEUT</text>
-<text x="229.4" y="309.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=360)</text>
-<rect x="304.6" y="142.5" width="16.6" height="106.5" rx="3" fill="#94a3b8"/>
-<text x="312.9" y="137.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.3</text>
-<rect x="325.1" y="149.8" width="16.6" height="99.2" rx="3" fill="#3b82f6"/>
-<text x="333.4" y="144.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.2</text>
-<rect x="345.7" y="153.3" width="16.6" height="95.7" rx="3" fill="#10b981"/>
-<text x="354.0" y="148.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">13.7</text>
-<rect x="366.3" y="154.7" width="16.6" height="94.3" rx="3" fill="#f59e0b"/>
-<text x="374.6" y="149.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">13.6</text>
-<text x="343.7" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Z3</text>
-<text x="343.7" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">COION</text>
-<text x="343.7" y="295.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=378)</text>
-<rect x="418.9" y="147.2" width="16.6" height="101.8" rx="3" fill="#94a3b8"/>
-<text x="427.1" y="142.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.6</text>
-<rect x="439.4" y="161.8" width="16.6" height="87.2" rx="3" fill="#3b82f6"/>
-<text x="447.7" y="156.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">12.5</text>
-<rect x="460.0" y="182.0" width="16.6" height="67.0" rx="3" fill="#10b981"/>
-<text x="468.3" y="177.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">9.6</text>
-<rect x="480.6" y="169.3" width="16.6" height="79.7" rx="3" fill="#f59e0b"/>
-<text x="488.9" y="164.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">11.4</text>
-<text x="458.0" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Z4</text>
-<text x="458.0" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">COUNTERION</text>
-<text x="458.0" y="295.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=178)</text>
-<rect x="533.1" y="150.1" width="16.6" height="98.9" rx="3" fill="#94a3b8"/>
-<text x="541.4" y="145.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.2</text>
-<rect x="553.7" y="146.1" width="16.6" height="102.9" rx="3" fill="#3b82f6"/>
-<text x="562.0" y="141.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.8</text>
-<rect x="574.3" y="131.7" width="16.6" height="117.3" rx="3" fill="#10b981"/>
-<text x="582.6" y="126.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.9</text>
-<rect x="594.9" y="162.1" width="16.6" height="86.9" rx="3" fill="#f59e0b"/>
-<text x="603.1" y="157.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">12.5</text>
-<text x="572.3" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Z5</text>
-<text x="572.3" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">ZWIT</text>
-<text x="572.3" y="295.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=51)</text>
-<rect x="647.4" y="217.2" width="16.6" height="31.8" rx="3" fill="#94a3b8"/>
-<text x="655.7" y="212.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">4.6</text>
-<rect x="668.0" y="222.2" width="16.6" height="26.8" rx="3" fill="#3b82f6"/>
-<text x="676.3" y="217.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">3.9</text>
-<rect x="688.6" y="220.0" width="16.6" height="29.0" rx="3" fill="#10b981"/>
-<text x="696.9" y="215.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">4.2</text>
-<rect x="709.1" y="152.3" width="16.6" height="96.7" rx="3" fill="#f59e0b"/>
-<text x="717.4" y="147.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">13.9</text>
-<text x="686.6" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Z6</text>
-<text x="686.6" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">PFAS</text>
-<text x="686.6" y="295.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=127)</text>
-<rect x="761.7" y="232.2" width="16.6" height="16.8" rx="3" fill="#94a3b8"/>
-<text x="770.0" y="227.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">2.4</text>
-<rect x="782.3" y="231.2" width="16.6" height="17.8" rx="3" fill="#3b82f6"/>
-<text x="790.6" y="226.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">2.5</text>
-<rect x="802.9" y="224.3" width="16.6" height="24.7" rx="3" fill="#10b981"/>
-<text x="811.1" y="219.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">3.5</text>
-<rect x="823.4" y="208.8" width="16.6" height="40.2" rx="3" fill="#f59e0b"/>
-<text x="831.7" y="203.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">5.8</text>
-<text x="800.9" y="267.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Z7</text>
-<text x="800.9" y="281.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">SIZE</text>
-<text x="800.9" y="295.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">EXCL</text>
-<text x="800.9" y="309.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=86)</text>
+<rect x="169" y="38" width="11" height="11" rx="2" fill="#3b82f6"/>
+<text x="185" y="48" font-size="11.5" fill="#334155">Global ML v2.0</text>
+<rect x="294" y="38" width="11" height="11" rx="2" fill="#10b981"/>
+<text x="310" y="48" font-size="11.5" fill="#334155">Zone-Wise v2.1</text>
+<rect x="419" y="38" width="11" height="11" rx="2" fill="#f59e0b"/>
+<text x="435" y="48" font-size="11.5" fill="#334155">XGBoost</text>
+<line x1="58" y1="251.0" x2="858" y2="251.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="255.0" font-size="11" text-anchor="end" fill="#64748b">0</text>
+<line x1="58" y1="205.8" x2="858" y2="205.8" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="209.8" font-size="11" text-anchor="end" fill="#64748b">6</text>
+<line x1="58" y1="160.5" x2="858" y2="160.5" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="164.5" font-size="11" text-anchor="end" fill="#64748b">13</text>
+<line x1="58" y1="115.2" x2="858" y2="115.2" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="119.2" font-size="11" text-anchor="end" fill="#64748b">20</text>
+<line x1="58" y1="70.0" x2="858" y2="70.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+<text x="50" y="74.0" font-size="11" text-anchor="end" fill="#64748b">26</text>
+<text x="16" y="160.5" font-size="11" fill="#475569" transform="rotate(-90 16 160.5)" text-anchor="middle">MAE (pp)</text>
+<rect x="76.0" y="98.2" width="16.6" height="152.8" rx="3" fill="#94a3b8"/>
+<text x="84.3" y="93.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">21.9</text>
+<rect x="96.6" y="130.6" width="16.6" height="120.4" rx="3" fill="#3b82f6"/>
+<text x="104.9" y="125.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">17.3</text>
+<rect x="117.1" y="133.1" width="16.6" height="117.9" rx="3" fill="#10b981"/>
+<text x="125.4" y="128.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.9</text>
+<rect x="137.7" y="130.1" width="16.6" height="120.9" rx="3" fill="#f59e0b"/>
+<text x="146.0" y="125.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">17.4</text>
+<text x="115.1" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Z1</text>
+<text x="115.1" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">RO</text>
+<text x="115.1" y="297.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">NEUT</text>
+<text x="115.1" y="311.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=102)</text>
+<rect x="190.3" y="92.6" width="16.6" height="158.4" rx="3" fill="#94a3b8"/>
+<text x="198.6" y="87.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">22.8</text>
+<rect x="210.9" y="89.8" width="16.6" height="161.2" rx="3" fill="#3b82f6"/>
+<text x="219.1" y="84.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">23.2</text>
+<rect x="231.4" y="110.9" width="16.6" height="140.1" rx="3" fill="#10b981"/>
+<text x="239.7" y="105.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">20.1</text>
+<rect x="252.0" y="117.2" width="16.6" height="133.8" rx="3" fill="#f59e0b"/>
+<text x="260.3" y="112.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">19.2</text>
+<text x="229.4" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Z2</text>
+<text x="229.4" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">NF</text>
+<text x="229.4" y="297.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">NEUT</text>
+<text x="229.4" y="311.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=360)</text>
+<rect x="304.6" y="144.5" width="16.6" height="106.5" rx="3" fill="#94a3b8"/>
+<text x="312.9" y="139.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.3</text>
+<rect x="325.1" y="151.8" width="16.6" height="99.2" rx="3" fill="#3b82f6"/>
+<text x="333.4" y="146.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.2</text>
+<rect x="345.7" y="155.3" width="16.6" height="95.7" rx="3" fill="#10b981"/>
+<text x="354.0" y="150.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">13.7</text>
+<rect x="366.3" y="156.7" width="16.6" height="94.3" rx="3" fill="#f59e0b"/>
+<text x="374.6" y="151.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">13.6</text>
+<text x="343.7" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Z3</text>
+<text x="343.7" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">COION</text>
+<text x="343.7" y="297.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=378)</text>
+<rect x="418.9" y="149.2" width="16.6" height="101.8" rx="3" fill="#94a3b8"/>
+<text x="427.1" y="144.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.6</text>
+<rect x="439.4" y="163.8" width="16.6" height="87.2" rx="3" fill="#3b82f6"/>
+<text x="447.7" y="158.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">12.5</text>
+<rect x="460.0" y="184.0" width="16.6" height="67.0" rx="3" fill="#10b981"/>
+<text x="468.3" y="179.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">9.6</text>
+<rect x="480.6" y="171.3" width="16.6" height="79.7" rx="3" fill="#f59e0b"/>
+<text x="488.9" y="166.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">11.4</text>
+<text x="458.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Z4</text>
+<text x="458.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">COUNTERION</text>
+<text x="458.0" y="297.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=178)</text>
+<rect x="533.1" y="152.1" width="16.6" height="98.9" rx="3" fill="#94a3b8"/>
+<text x="541.4" y="147.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.2</text>
+<rect x="553.7" y="148.1" width="16.6" height="102.9" rx="3" fill="#3b82f6"/>
+<text x="562.0" y="143.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.8</text>
+<rect x="574.3" y="133.7" width="16.6" height="117.3" rx="3" fill="#10b981"/>
+<text x="582.6" y="128.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.9</text>
+<rect x="594.9" y="164.1" width="16.6" height="86.9" rx="3" fill="#f59e0b"/>
+<text x="603.1" y="159.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">12.5</text>
+<text x="572.3" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Z5</text>
+<text x="572.3" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">ZWIT</text>
+<text x="572.3" y="297.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=51)</text>
+<rect x="647.4" y="219.2" width="16.6" height="31.8" rx="3" fill="#94a3b8"/>
+<text x="655.7" y="214.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">4.6</text>
+<rect x="668.0" y="224.2" width="16.6" height="26.8" rx="3" fill="#3b82f6"/>
+<text x="676.3" y="219.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">3.9</text>
+<rect x="688.6" y="222.0" width="16.6" height="29.0" rx="3" fill="#10b981"/>
+<text x="696.9" y="217.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">4.2</text>
+<rect x="709.1" y="154.3" width="16.6" height="96.7" rx="3" fill="#f59e0b"/>
+<text x="717.4" y="149.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">13.9</text>
+<text x="686.6" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Z6</text>
+<text x="686.6" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">PFAS</text>
+<text x="686.6" y="297.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=127)</text>
+<rect x="761.7" y="234.2" width="16.6" height="16.8" rx="3" fill="#94a3b8"/>
+<text x="770.0" y="229.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">2.4</text>
+<rect x="782.3" y="233.2" width="16.6" height="17.8" rx="3" fill="#3b82f6"/>
+<text x="790.6" y="228.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">2.5</text>
+<rect x="802.9" y="226.3" width="16.6" height="24.7" rx="3" fill="#10b981"/>
+<text x="811.1" y="221.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">3.5</text>
+<rect x="823.4" y="210.8" width="16.6" height="40.2" rx="3" fill="#f59e0b"/>
+<text x="831.7" y="205.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">5.8</text>
+<text x="800.9" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Z7</text>
+<text x="800.9" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">SIZE</text>
+<text x="800.9" y="297.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">EXCL</text>
+<text x="800.9" y="311.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=86)</text>
 </svg>
           <table>
             <thead><tr><th>Physical Transport Zone</th><th>n</th><th>Pure Physics</th><th>Global ML v2.0</th><th>Zone-Wise v2.1</th><th>XGBoost</th><th>Black-Box MLP</th></tr></thead>
@@ -1052,7 +1052,7 @@
         
         <section class="card" id="m6-zps">
           <h2>6. M6b — Post-Physics Zone-Wise Removal-Rate Calibration (ZPS / ZPC)</h2>
-          <p>After learning the overall sequential physics + zone closures, fitting a strictly monotonic per-zone permeance log-odds calibration (<code>ZPS</code>: 14 scalars α_z ∈ [0.45, 2.20], b_z ∈ [−1.8, 1.8]; <code>ZPC</code>: +3 dimensionless invariants λ, log I, log D) lifts <strong>R² across all 6 benchmarks simultaneously</strong> while preserving exact pH IEP crossover (<code>15.7% → 61.6%</code>) and Donnan ionic-strength screening (<code>77.2% → 1.3%</code>).</p>
+          <p>After learning the overall sequential physics + zone closures, fitting a per-zone permeance log-odds calibration (<code>ZPS</code>: 14 scalars; <code>ZPC</code>: +3 dimensionless invariants λ, log I, log D) yields pH IEP crossover <code>15.7% → 61.6%</code> and Donnan ionic-strength screening <code>77.2% → 1.3%</code> (net trend (interior reversal: pH 3.23 pp, I 0.00 pp)).</p>
           <table>
             <thead><tr><th>Benchmark</th><th>Raw Zone Physics</th><th>+ ZPS (14 Monotonic Scalars)</th><th>+ ZPC (Dimensionless Physical)</th><th>Δ R² Gain</th></tr></thead>
             <tbody><tr class="row-highlight">
@@ -1080,7 +1080,7 @@
                           <td><strong>16.12</strong> <span class="muted">(R² +0.191)</span></td>
                           <td><strong>+0.062</strong></td>
                         </tr><tr>
-                          <td><strong>Nature CV: 18-Fold Unseen-Membrane LOMO</strong></td>
+                          <td><strong>Nature CV: Unseen-Membrane LOMO</strong></td>
                           <td>14.19 <span class="muted">(R² +0.247)</span></td>
                           <td><strong>14.31</strong> <span class="muted">(R² +0.279)</span></td>
                           <td><strong>14.31</strong> <span class="muted">(R² +0.277)</span></td>
@@ -1239,7 +1239,7 @@
                     </tr></tbody>
           </table>
         </section>
-    <footer class="foot">HeatDraft v2 Report Suite · Generated 2026-11-30 directly from verified disk artifacts (<code>runs/*/metrics.json</code>, <code>datasets/open_corpus/CATALOG.md</code>) · Zero Additive Residual (<code>NO_ADDITIVE_RESIDUAL = True</code>)</footer>
+    <footer class="foot">HeatDraft v2 Report Suite · Generated 2026-12-01 directly from verified disk artifacts (<code>runs/*/metrics.json</code>, <code>datasets/open_corpus/CATALOG.md</code>) · Zero Additive Residual (<code>NO_ADDITIVE_RESIDUAL = True</code>)</footer>
   </main>
 </div>
 

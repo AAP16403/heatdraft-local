@@ -16,10 +16,9 @@ Executes 4 controlled scientific suites with zero data leakage and strict untouc
               - B3: Black-Box PyTorch MLP
               - B4: Unconstrained Physics + Neural Residual Hybrid (R_phys + f_ML)
 
-  Suite B — Pure Organic-Trained Zero-Shot Cross-Domain Transfer
-            (Trained ONLY on Deduplicated Unified TrOCs = ES&T 2024 + Nature, 2,231 rows
-             with real measured T, J_w, u, A — ZERO PFAS & ZERO Inorganic Ions in training!):
-            Evaluated zero-shot on ALL 2,167 PFAS, ALL 941 Inorganic Ions, ALL 120 Zenodo 2025 CECs
+  Suite B — PFAS-Free Organic Training and External-Corpus Transfer
+            All fitted models use the same filtered Unified TrOCs training cohort.
+            Evaluated on the Tomsovic PFAS, Inorganic Ions and Zenodo 2025 CEC corpora
             vs Pure Physics, Global ML v2.0, XGBoost, Random Forest, Black-Box MLP, Unconstrained Hybrid.
 
   Suite C — Full Multi-Corpus Gate-Conditioned Zone-Wise Training (HeatDraft v2.2)
@@ -40,6 +39,7 @@ from __future__ import annotations
 
 import json
 import time
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -48,9 +48,7 @@ import pandas as pd
 import torch
 
 from heatdraft.closures.empirical import LiteratureClosures
-from heatdraft.closures.ml_closures import BoundedMLClosures
-from heatdraft.closures.zone_closures import ZoneSpecializedClosures
-from heatdraft.data.loaders import load_nature_dataset, load_pfas_external_dataset
+from heatdraft.data.loaders import load_nature_dataset, load_pfas_external_dataset, select_pfas_free_training_rows
 from heatdraft.data.membrane_registry import lookup_membrane
 from heatdraft.data.open_loaders import (
     load_est_inorg_ions_dataset,
@@ -59,7 +57,7 @@ from heatdraft.data.open_loaders import (
 )
 from heatdraft.engine import ZONE_NAMES, SequentialMembraneEngine, dataframe_to_batch
 from heatdraft.eval.evaluate_new_datasets import _ions_to_canonical_frame
-from heatdraft.eval.metrics import compute_metrics, constant_baseline_oof, make_cv_splits
+from heatdraft.eval.metrics import compute_metrics, constant_baseline_oof, cv_group_labels, make_cv_splits
 from heatdraft.routing.router import RegimeRouter
 from heatdraft.training.ml_baselines import (
     fit_predict_blackbox_mlp,
@@ -110,20 +108,32 @@ def _metric_pack(
     return m
 
 
+def _norm_ref(val: Any) -> str:
+    return " ".join(unicodedata.normalize("NFKC", str(val)).strip().split())
+
+
 def _ref_disjoint_split(df: pd.DataFrame, holdout_frac: float = 0.30, seed: int = 42) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Deterministic paper/reference-disjoint split (zero shared references between train and holdout)."""
-    refs = sorted(df["reference"].astype(str).str.strip().unique())
+    """Deterministic NFKC-normalized paper/reference-disjoint split (zero shared references)."""
+    ref_norm = df["reference"].map(_norm_ref)
+    refs = sorted(ref_norm.unique())
     rng = np.random.default_rng(seed)
     perm = rng.permutation(len(refs))
     n_hold = max(1, int(round(len(refs) * holdout_frac)))
     hold_refs = {refs[i] for i in perm[:n_hold]}
-    is_hold = df["reference"].astype(str).str.strip().isin(hold_refs)
+    is_hold = ref_norm.isin(hold_refs)
     return df[~is_hold].reset_index(drop=True), df[is_hold].reset_index(drop=True)
 
 
 def _compact_summary(m: dict[str, Any]) -> str:
-    b0 = (m.get("bands") or {}).get("0-20%", {}).get("bias", float("nan"))
-    return f"MAE={m['mae']:5.2f} CI=[{m['mae_ci95'][0]:4.1f},{m['mae_ci95'][1]:4.1f}] bias={m['bias']:+5.2f} R2={m['r2']:+6.3f} <=20pp={m['within_20pp']:4.1f}% b0-20={b0:+5.1f}"
+    b0 = (m.get("bands") or {}).get("0-20%", {}).get("bias")
+    b0_s = f"{b0:+5.1f}" if b0 is not None else "  N/A"
+    ci_lo, ci_hi = m.get("mae_ci95", [None, None])
+    ci_s = f"[{ci_lo:4.1f},{ci_hi:4.1f}]" if (ci_lo is not None and ci_hi is not None) else "[ N/A, N/A]"
+    mae_s = f"{m['mae']:5.2f}" if m.get("mae") is not None else "  N/A"
+    bias_s = f"{m['bias']:+5.2f}" if m.get("bias") is not None else "  N/A"
+    r2_s = f"{m['r2']:+6.3f}" if m.get("r2") is not None else "   N/A"
+    w20_s = f"{m['within_20pp']:4.1f}%" if m.get("within_20pp") is not None else "  N/A"
+    return f"MAE={mae_s} CI={ci_s} bias={bias_s} R2={r2_s} <=20pp={w20_s} b0-20={b0_s}"
 
 
 # ==============================================================================
@@ -132,7 +142,7 @@ def _compact_summary(m: dict[str, Any]) -> str:
 def run_suite_a(df_nat: pd.DataFrame, seed: int = 42) -> dict[str, Any]:
     print("\n================ SUITE A: Nature Internal CV (Ablation + ML Baselines) ================", flush=True)
     y_all = 100.0 * df_nat["rejection_frac"].to_numpy(dtype=np.float64)
-    grp_all = df_nat["inchikey"].to_numpy()
+    grp_all = cv_group_labels(df_nat, "inchikey")
     eng_pure = SequentialMembraneEngine(LiteratureClosures(False), RegimeRouter(learnable_sharpness=False))
     pure_pred_all, pure_abs_all, pure_zones_all = _predict_engine(eng_pure, df_nat)
 
@@ -181,34 +191,44 @@ def run_suite_a(df_nat: pd.DataFrame, seed: int = 42) -> dict[str, Any]:
             # C1 Pure Physics
             oof_preds["C1_pure_physics"].append(pure_pred_all[te_idx])
 
-            # C2 Global BoundedMLClosures (v2.0)
+            # C2 Global BoundedMLClosures (v2.0) — equalized 100% fold data (refit_full) & matched epoch budget (P-178)
+            ep_p1 = int(50 * ep_scale)
+            ep_p2 = int(28 * ep_scale)
+            ep_p3 = int(14 * ep_scale)
+            total_ep = ep_p1 + ep_p2 + ep_p3
             tr_batch = dataframe_to_batch(df_tr, "cpu")
             eng_c2 = train_ml_closures_fold(
-                tr_batch, df_tr["inchikey"].to_numpy(), epochs=int(64 * ep_scale), seed=seed + fi
+                tr_batch,
+                cv_group_labels(df_tr, "inchikey"),
+                epochs=total_ep,
+                refit_full=True,
+                seed=seed + fi,
             )
             oof_preds["C2_global_ml_v20"].append(_predict_engine(eng_c2, df_te)[0])
 
             if run_ablations:
-                # C3a Zone Experts Only (no dual-pathway NF, joint)
+                # C3a Zone Experts Only (no dual-pathway NF, joint — exact matched epoch budget)
                 eng_c3a = train_zone_specialized_engine(
                     df_tr,
                     staged=False,
                     enable_dual_pathway_nf=False,
                     abraham_dropout_p=0.50,
-                    epochs_p1=int(50 * ep_scale),
-                    epochs_p2=int(20 * ep_scale),
+                    epochs_p1=ep_p1,
+                    epochs_p2=ep_p2,
+                    epochs_p3=ep_p3,
                     seed=seed + fi,
                 )
                 oof_preds["C3a_zone_joint_no_dual"].append(_predict_engine(eng_c3a, df_te)[0])
 
-                # C3b Zone + Dual-Pathway NF (joint)
+                # C3b Zone + Dual-Pathway NF (joint — exact matched epoch budget)
                 eng_c3b = train_zone_specialized_engine(
                     df_tr,
                     staged=False,
                     enable_dual_pathway_nf=True,
                     abraham_dropout_p=0.50,
-                    epochs_p1=int(50 * ep_scale),
-                    epochs_p2=int(20 * ep_scale),
+                    epochs_p1=ep_p1,
+                    epochs_p2=ep_p2,
+                    epochs_p3=ep_p3,
                     seed=seed + fi,
                 )
                 oof_preds["C3b_zone_dual_joint"].append(_predict_engine(eng_c3b, df_te)[0])
@@ -219,9 +239,9 @@ def run_suite_a(df_nat: pd.DataFrame, seed: int = 42) -> dict[str, Any]:
                 staged=True,
                 enable_dual_pathway_nf=True,
                 abraham_dropout_p=0.50,
-                epochs_p1=int(50 * ep_scale),
-                epochs_p2=int(28 * ep_scale),
-                epochs_p3=int(14 * ep_scale),
+                epochs_p1=ep_p1,
+                epochs_p2=ep_p2,
+                epochs_p3=ep_p3,
                 seed=seed + fi,
             )
             oof_preds["C3c_zone_dual_staged_v21"].append(_predict_engine(eng_c3c, df_te)[0])
@@ -255,7 +275,7 @@ def run_suite_a(df_nat: pd.DataFrame, seed: int = 42) -> dict[str, Any]:
 
 
 # ==============================================================================
-# SUITE B: Pure Organic-Trained Zero-Shot OOD Transfer (Unified TrOCs -> All OOD)
+# SUITE B: PFAS-Free Organic Training and External-Corpus Transfer
 # ==============================================================================
 def run_suite_b(
     df_trocs: pd.DataFrame,
@@ -264,20 +284,27 @@ def run_suite_b(
     df_zen: pd.DataFrame,
     seed: int = 42,
 ) -> dict[str, Any]:
-    print("\n================ SUITE B: Pure Organic-Trained Zero-Shot OOD Transfer ================", flush=True)
+    print("\n================ SUITE B: PFAS-Free Organic Training and External-Corpus Transfer ================", flush=True)
     eval_sets = {
         "tomsovic_2026_pfas_all": df_pfas,
         "est_2023_inorg_ions_all": df_ions_canon,
         "zenodo_2025_cecs_all": df_zen,
     }
 
-    # Train all models STRICTLY on deduplicated Unified TrOCs (2,231 organic rows; 0 PFAS, 0 inorganic ions)
+    n_source_rows = len(df_trocs)
+    df_fit = select_pfas_free_training_rows(df_trocs, df_pfas)
+    n_excluded = n_source_rows - len(df_fit)
+    print(f"PFAS-free Unified TrOCs training rows: {len(df_fit)} ({n_excluded} excluded)", flush=True)
     eng_pure = SequentialMembraneEngine(LiteratureClosures(False), RegimeRouter(learnable_sharpness=False))
     eng_c2 = train_ml_closures_fold(
-        dataframe_to_batch(df_trocs, "cpu"), df_trocs["inchikey"].to_numpy(), epochs=100, seed=seed
+        dataframe_to_batch(df_fit, "cpu"),
+        cv_group_labels(df_fit, "inchikey"),
+        epochs=170,
+        refit_full=True,
+        seed=seed,
     )
     eng_c4 = train_zone_specialized_engine(
-        df_trocs,
+        df_fit,
         staged=True,
         enable_dual_pathway_nf=True,
         abraham_dropout_p=0.50,
@@ -289,35 +316,38 @@ def run_suite_b(
         seed=seed,
     )
 
-    xgb_p = fit_predict_xgboost(df_trocs, eval_sets, seed=seed)
-    rf_p = fit_predict_random_forest(df_trocs, eval_sets, seed=seed)
-    mlp_p = fit_predict_blackbox_mlp(df_trocs, eval_sets, seed=seed)
-    hyb_p = fit_predict_unconstrained_residual_hybrid(df_trocs, eval_sets, seed=seed)
+    xgb_p = fit_predict_xgboost(df_fit, eval_sets, seed=seed)
+    rf_p = fit_predict_random_forest(df_fit, eval_sets, seed=seed)
+    mlp_p = fit_predict_blackbox_mlp(df_fit, eval_sets, seed=seed)
+    hyb_p = fit_predict_unconstrained_residual_hybrid(df_fit, eval_sets, seed=seed)
 
     suite_b: dict[str, Any] = {}
     for dkey, df_e in eval_sets.items():
         yt = 100.0 * df_e["rejection_frac"].to_numpy(dtype=np.float64)
-        gp = df_e["inchikey"].to_numpy()
+        gp = cv_group_labels(df_e, "inchikey")
         p_pure, abst, zn = _predict_engine(eng_pure, df_e)
         p_c2, _, _ = _predict_engine(eng_c2, df_e)
-        p_c4, _, zn_c4 = _predict_engine(eng_c4, df_e)
+        p_c4, _, _ = _predict_engine(eng_c4, df_e)
 
         valid = (~abst) & np.isfinite(yt)
         oracle_med = np.full_like(yt, float(np.median(yt[valid])))
 
+        # Use uniform canonical pure-physics zone_id `zn` across all models for fair by_zone comparison (P-184)
         d_res = {
+            "n_pfas_free_training_rows": len(df_fit),
+            "n_excluded_pfas_or_unidentified_rows": n_excluded,
             "n_total": int(len(df_e)),
             "n_scored": int(np.sum(valid)),
             "C0_oracle_median": _metric_pack(yt, oracle_med, gp, zn, abst),
             "C1_pure_physics": _metric_pack(yt, p_pure, gp, zn, abst),
             "C2_global_ml_v20": _metric_pack(yt, p_c2, gp, zn, abst),
-            "C4_zone_staged_organics": _metric_pack(yt, p_c4, gp, zn_c4, abst),
+            "C4_zone_staged_organics": _metric_pack(yt, p_c4, gp, zn, abst),
             "B1_xgboost": _metric_pack(yt, xgb_p[dkey], gp, zn, abst),
             "B2_random_forest": _metric_pack(yt, rf_p[dkey], gp, zn, abst),
             "B3_blackbox_mlp": _metric_pack(yt, mlp_p[dkey], gp, zn, abst),
             "B4_unconstrained_hybrid": _metric_pack(yt, hyb_p[dkey], gp, zn, abst),
         }
-        print(f"\n--- Suite B Zero-Shot [{dkey}] (scored={d_res['n_scored']}/{d_res['n_total']}) ---", flush=True)
+        print(f"\n--- Suite B Transfer [{dkey}] (scored={d_res['n_scored']}/{d_res['n_total']}) ---", flush=True)
         for mk in (
             "C0_oracle_median",
             "C1_pure_physics",
@@ -395,7 +425,11 @@ def run_suite_c(
     # 2. Train final models on df_train_full (still ZERO Zenodo, ZERO holdout PFAS refs, ZERO holdout Ion refs!)
     eng_pure = SequentialMembraneEngine(LiteratureClosures(False), RegimeRouter(learnable_sharpness=False))
     eng_c2_mc = train_ml_closures_fold(
-        dataframe_to_batch(df_train_full, "cpu"), df_train_full["inchikey"].to_numpy(), epochs=100, seed=seed
+        dataframe_to_batch(df_train_full, "cpu"),
+        cv_group_labels(df_train_full, "inchikey"),
+        epochs=185,
+        refit_full=True,
+        seed=seed,
     )
     eng_c5_v22 = train_zone_specialized_engine(
         df_train_full,
@@ -428,32 +462,38 @@ def run_suite_c(
             "holdout_zenodo_rows": int(len(df_zen)),
         },
         "zone_conformal_calibration_80pct": zone_conformal_cal,
+        "conformal_protocol": "exact_split_conformal_same_model",
         "holdouts": {},
     }
 
     for hkey, df_h in holdouts.items():
         yt = 100.0 * df_h["rejection_frac"].to_numpy(dtype=np.float64)
-        gp = df_h["inchikey"].to_numpy()
+        gp = cv_group_labels(df_h, "inchikey")
         p_pure, abst, zn = _predict_engine(eng_pure, df_h)
         p_c2, _, _ = _predict_engine(eng_c2_mc, df_h)
-        p_c5, _, zn_c5 = _predict_engine(eng_c5_v22, df_h)
+        p_c5, _, _ = _predict_engine(eng_c5_v22, df_h)
+        # Exact split-conformal evaluation uses the SAME model `eng_cal_model` calibrated on df_cal (P-172)
+        p_cal_h, abst_cal_h, zn_cal_h = _predict_engine(eng_cal_model, df_h)
 
         valid = (~abst) & np.isfinite(yt)
+        valid_cal_h = (~abst_cal_h) & np.isfinite(yt) & np.isfinite(p_cal_h)
         oracle_med = np.full_like(yt, float(np.median(yt[valid])))
 
+        # Uniform pure-physics zone_id `zn` across all models in the same comparison table (P-184)
         h_res = {
             "n_total": int(len(df_h)),
             "n_scored": int(np.sum(valid)),
             "C0_oracle_median": _metric_pack(yt, oracle_med, gp, zn, abst),
             "C1_pure_physics": _metric_pack(yt, p_pure, gp, zn, abst),
             "C2_global_ml_multicorpus": _metric_pack(yt, p_c2, gp, zn, abst),
-            "C5_zone_staged_v22": _metric_pack(yt, p_c5, gp, zn_c5, abst),
+            "C5_zone_staged_v22": _metric_pack(yt, p_c5, gp, zn, abst),
+            "C5_split_conformal_model": _metric_pack(yt, p_cal_h, gp, zn, abst_cal_h),
             "B1_xgboost": _metric_pack(yt, xgb_p[hkey], gp, zn, abst),
             "B2_random_forest": _metric_pack(yt, rf_p[hkey], gp, zn, abst),
             "B3_blackbox_mlp": _metric_pack(yt, mlp_p[hkey], gp, zn, abst),
             "B4_unconstrained_hybrid": _metric_pack(yt, hyb_p[hkey], gp, zn, abst),
             "zone_conformal_eval_80pct": evaluate_zone_conformal(
-                yt[valid], p_c5[valid], zn_c5[valid], zone_conformal_cal
+                yt[valid_cal_h], p_cal_h[valid_cal_h], zn_cal_h[valid_cal_h], zone_conformal_cal
             ),
         }
         print(f"\n--- Suite C Untouched Holdout [{hkey}] (scored={h_res['n_scored']}/{h_res['n_total']}) ---", flush=True)
@@ -481,6 +521,23 @@ def run_suite_c(
 # ==============================================================================
 # SUITE D: Physical Interpretability, Monotonicity & Learned Pore Radii Audit
 # ==============================================================================
+def _own_membrane_surface_props(df_ref: pd.DataFrame, canonical_name: str) -> dict[str, float]:
+    """Return a membrane's OWN measured median surface properties from df_ref, or NaN if unmeasured (P-180)."""
+    surf_cols = ("contact_angle_deg", "roughness_nm", "zeta_mV", "surface_energy_j_m2")
+    out = {c: float("nan") for c in surf_cols}
+    if "membrane_name" not in df_ref.columns:
+        return out
+    sub = df_ref[df_ref["membrane_name"].astype(str) == canonical_name]
+    if len(sub) == 0:
+        return out
+    for c in surf_cols:
+        if c in sub.columns:
+            vals = pd.to_numeric(sub[c], errors="coerce").dropna()
+            if len(vals) > 0:
+                out[c] = float(vals.median())
+    return out
+
+
 def run_suite_d(df_nat: pd.DataFrame, eng_v22: SequentialMembraneEngine) -> dict[str, Any]:
     print("\n================ SUITE D: Physical Sanity & Learned Microstructure Verification ================", flush=True)
     eng_v22.eval()
@@ -489,11 +546,12 @@ def run_suite_d(df_nat: pd.DataFrame, eng_v22: SequentialMembraneEngine) -> dict
     nf_rows = df_nat[(df_nat["membrane_name"] == "NF270") & (df_nat["reported_charge"] < 0)]
     template = nf_rows.iloc[0].copy() if len(nf_rows) else df_nat.iloc[0].copy()
 
-    # 1. pH Sweep across NF270 IEP (~3.6)
+    # 1. pH Sweep across NF270 IEP (~3.6) — set zeta_mV=NaN so amphoteric IEP physics governs pH < IEP (P-192)
     ph_grid = [2.0, 3.0, 3.6, 4.5, 5.5, 7.0, 8.5, 10.0]
     df_ph = pd.DataFrame([template.to_dict() for _ in ph_grid])
     df_ph["ph"] = ph_grid
     df_ph["ionic_strength_mol_m3"] = 10.0
+    df_ph["zeta_mV"] = float("nan")
     p_ph, _, _ = _predict_engine(eng_v22, df_ph)
 
     # 2. Ionic Strength Sweep (Donnan screening at pH 7.0)
@@ -512,11 +570,27 @@ def run_suite_d(df_nat: pd.DataFrame, eng_v22: SequentialMembraneEngine) -> dict
     df_pr["flux_measured_m_s"] = float("nan")
     p_pr, _, _ = _predict_engine(eng_v22, df_pr)
 
+    # Programmatic interior monotonicity diagnostics (P-192)
+    ph_diffs_above_iep = np.diff(p_ph[2:])  # pH 3.6 -> 10.0 (anionic co-ion repulsion should be non-decreasing)
+    is_diffs = np.diff(p_is)  # I=1 -> 200 mM (Donnan screening should be non-increasing)
+    pr_diffs_low_mid = np.diff(p_pr[:4])  # P=2 -> 15 bar (dilution rise before CP rollover)
+    monotonicity_audit = {
+        "ph_net_rise_pp": round(float(p_ph[-1] - p_ph[0]), 2),
+        "ph_interior_monotone_above_iep": bool(np.all(ph_diffs_above_iep >= -0.5)),
+        "ph_max_inversion_above_iep_pp": round(float(max(0.0, -np.min(ph_diffs_above_iep))), 3),
+        "ionic_strength_net_drop_pp": round(float(p_is[0] - p_is[-1]), 2),
+        "ionic_strength_interior_monotone_nonincreasing": bool(np.all(is_diffs <= 0.5)),
+        "ionic_strength_max_inversion_pp": round(float(max(0.0, np.max(is_diffs))), 3),
+        "pressure_low_to_mid_monotone_nondecreasing": bool(np.all(pr_diffs_low_mid >= -0.5)),
+    }
+
     # 4. Learned effective pore radii vs independent literature registry across 12 commercial membranes
+    #    Use each membrane's OWN surface properties (or NaN if unmeasured) — NEVER clone NF270 (P-180)!
     flagship = ["SW30HR", "BW30", "XLE", "ESPA2", "NF90", "NF270", "Desal-5 DK", "HL", "TS80", "NTR-7450", "UTC-60", "ESNA1-LF"]
     mem_rows = []
     for mname in flagship:
         spec, _ = lookup_membrane(mname)
+        own_surf = _own_membrane_surface_props(df_nat, spec.canonical_name)
         row = template.to_dict()
         row["membrane_name"] = spec.canonical_name
         row["membrane_class"] = spec.membrane_class
@@ -525,8 +599,14 @@ def run_suite_d(df_nat: pd.DataFrame, eng_v22: SequentialMembraneEngine) -> dict
         row["a_pwp_25_m_pa_s"] = spec.a_pwp_si
         row["rp_registry_m"] = spec.rp_m
         row["sigma_star_prior"] = spec.sigma_star
+        row["delta_m_prior_m"] = spec.delta_m_m
         row["iep_prior"] = spec.iep
+        row["contact_angle_deg"] = own_surf["contact_angle_deg"]
+        row["roughness_nm"] = own_surf["roughness_nm"]
+        row["zeta_mV"] = own_surf["zeta_mV"]
+        row["surface_energy_j_m2"] = own_surf["surface_energy_j_m2"]
         row["pressure_pa"] = 10.0e5
+        row["flux_measured_m_s"] = float("nan")
         mem_rows.append(row)
     df_mem = pd.DataFrame(mem_rows)
     with torch.no_grad():
@@ -558,6 +638,7 @@ def run_suite_d(df_nat: pd.DataFrame, eng_v22: SequentialMembraneEngine) -> dict
     print(f"  Learned vs Literature r_p Spearman rho = {rho_rp:.3f}", flush=True)
     print(f"  pH sweep ({template['compound_name']} / NF270): pH=2->10 => R={p_ph[0]:.1f}% -> {p_ph[-1]:.1f}%", flush=True)
     print(f"  Ionic Strength sweep (I=1->200 mM): R={p_is[0]:.1f}% -> {p_is[-1]:.1f}%", flush=True)
+    print(f"  Monotonicity audit: {monotonicity_audit}", flush=True)
 
     return {
         "template_compound": str(template["compound_name"]),
@@ -565,8 +646,9 @@ def run_suite_d(df_nat: pd.DataFrame, eng_v22: SequentialMembraneEngine) -> dict
         "ph_sweep": [{"ph": ph, "rejection_pct": round(float(r), 2)} for ph, r in zip(ph_grid, p_ph)],
         "ionic_strength_sweep": [{"I_mM": i_v, "rejection_pct": round(float(r), 2)} for i_v, r in zip(i_grid, p_is)],
         "pressure_sweep": [{"P_bar": p_v, "rejection_pct": round(float(r), 2)} for p_v, r in zip(p_grid, p_pr)],
+        "monotonicity_audit": monotonicity_audit,
         "membrane_pore_audit": mem_audit,
-        "rp_spearman_rho": round(float(rho_rp), 4),
+        "rp_spearman_rho": round(float(rho_rp), 4) if np.isfinite(rho_rp) else None,
     }
 
 
@@ -578,21 +660,32 @@ def main() -> None:
 
     df_nat = load_nature_dataset(validate=True)
     df_trocs = load_unified_troc_corpus()
-    df_pfas = load_pfas_external_dataset()
+    df_pfas = load_pfas_external_dataset(uncensored_only=True, verify_sha256=True, validate=True)
     df_ions_canon = _ions_to_canonical_frame(load_est_inorg_ions_dataset())
     df_zen = load_zenodo_2025_dataset()
 
     # Run Suite B, C, D first (fast ~90s, saves checkpoint immediately!), then Suite A CV
     suite_b = run_suite_b(df_trocs, df_pfas, df_ions_canon, df_zen, seed=42)
     report["suite_b_organic_zeroshot_ood"] = suite_b
-    out_json.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    out_json.write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
 
     suite_c, eng_v22 = run_suite_c(df_trocs, df_pfas, df_ions_canon, df_zen, seed=42)
     report["suite_c_multicorpus_holdouts"] = suite_c
 
     ckpt_path = OUT_DIR / "zone_model_v22.pt"
+    # Save ABI-safe versioned checkpoint with full architecture metadata (P-176)
     torch.save(
         {
+            "format_version": 2,
+            "architecture": "zone_specialized",
+            "closures_kwargs": {
+                "hidden_dim": 16,
+                "dropout": 0.15,
+                "abraham_dropout_p": 0.50,
+                "enable_dual_pathway_nf": True,
+            },
+            "router_kwargs": {"temperature": 0.5, "learnable_sharpness": False},
+            "model_state_dict": eng_v22.state_dict(),
             "state_dict": eng_v22.state_dict(),
             "zone_names": ZONE_NAMES,
             "conformal_80pct": suite_c["zone_conformal_calibration_80pct"],
@@ -602,12 +695,12 @@ def main() -> None:
 
     suite_d = run_suite_d(df_nat, eng_v22)
     report["suite_d_physical_verification"] = suite_d
-    out_json.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    out_json.write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
 
     suite_a = run_suite_a(df_nat, seed=42)
     report["suite_a_nature_cv"] = suite_a
     report["elapsed_sec"] = round(time.time() - t0, 1)
-    out_json.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    out_json.write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
     print(f"\nDONE in {report['elapsed_sec']}s! Saved {out_json} and {ckpt_path}", flush=True)
 
 
