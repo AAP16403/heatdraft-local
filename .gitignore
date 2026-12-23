@@ -62,3 +62,4 @@ paper/*.bbl
 paper/*.blg
 paper/*.toc
 paper/*.synctex.gz
+reports/assets/source/

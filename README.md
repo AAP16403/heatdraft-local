@@ -11,7 +11,8 @@
 | Artifact | Path | Purpose |
 |---|---|---|
 | **Exhaustive Problem Audit (`294` issues)** | [`PROBLEMS_AUDIT.md`](PROBLEMS_AUDIT.md) | Complete line-cited register of all `294` issues across 11 dimensions + 4-Wave Fix Plan & clean verification |
-| **HTML Report Suite (8 linked reports)** | [`reports/index.html`](reports/index.html) | Interactive portal linking Master Report, M6/M7/M8/M9 Benchmarks, 20%-Band Forensics, Equations & Gating, Open Corpus Catalog, and Roadmap |
+| **Plain-language pages** | [`reports/index.html`](reports/index.html) | What the model does, how it was tested and where it fails, for readers without a technical background |
+| **Technical HTML reports** | [`reports/technical/index.html`](reports/technical/index.html) | Development reports: benchmarks, 20%-band forensics, equations and gating, corpus catalog, roadmap, Project Atlas |
 | **Equation Blueprint (SI, Stages 0–9)** | [`EQUATION_SEQUENCE.md`](EQUATION_SEQUENCE.md) | Frozen SI physical `[LAW]` equations, `[GATE]` conditions, and bounded `[EMP -> ML]` closures |
 | **Living Milestone Roadmap** | [`ROADMAP.md`](ROADMAP.md) | M0–M9 verified benchmark log and remaining fundamental membrane-physics targets (`P-001`–`P-012`) |
 | **Open-Access Data Catalog** | [`datasets/open_corpus/CATALOG.md`](datasets/open_corpus/CATALOG.md) | `21` downloaded open-access directories (`183` cataloged tables, `227.2 MB`) |
@@ -39,7 +40,8 @@ heatdraft/
   eval/                         Metrics, cluster-bootstrap CIs, split conformal, zero-shot transfer, HTML report builder
   training/                     M2-M9 training, fair ML baselines (XGBoost, RF, MLP, Unconstrained Hybrid), and ablation runners
 tests/                          132 automated unit, parity, invariance, gating, conformal, CLI, coupled-tree, and report tests
-reports/                        8 interlinked HTML technical & diagnostic reports (rebuilt from clean M2-M9 JSONs)
+reports/                        Plain-language pages for general readers (heatdraft.eval.build_plain_site)
+  technical/                    8 interlinked HTML development reports + Project Atlas (heatdraft.eval.build_html_report)
 datasets/open_corpus/           20 open-access membrane repositories (raw files gitignored; CATALOG.md tracked)
 runs/                           Clean post-audit benchmark metrics JSONs (m2..m9) and checkpoints (gitignored)
 legacy/                         Archived v1 codebase (also tagged v1-legacy-archive)

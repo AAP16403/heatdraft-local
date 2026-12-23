@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What the model learns, and what it may not – HeatDraft</title><style>
+:root{--bg:#fbfbfa;--panel:#fff;--ink:#1c2530;--soft:#55606d;--line:#dde1e6;--blue:#257de0;--grey:#7b8591;--violet:#6a4ce2;--orange:#e0662a;--green:#0b8a2a;--pale:#c3cad2;--tint:#eef4fc;--link:#1a5fa8}
+@media(prefers-color-scheme:dark){:root{--bg:#15181c;--panel:#1d2126;--ink:#e6e9ed;--soft:#a5aeb8;--line:#333a42;--blue:#4b9bf0;--grey:#929ca7;--violet:#9887ef;--orange:#ee8350;--green:#35b352;--pale:#5a636d;--tint:#1c2836;--link:#7db8f5}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+a{color:var(--link)}a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:8px;background:var(--panel);padding:6px 10px;z-index:5}
+header.top{border-bottom:1px solid var(--line);background:var(--panel)}
+nav{max-width:1040px;margin:auto;padding:12px 24px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+nav b{margin-right:8px}nav a{color:var(--soft);text-decoration:none;font-size:15px;padding:3px 0;border-bottom:2px solid transparent}
+nav a:hover{color:var(--ink)}nav a[aria-current]{color:var(--ink);font-weight:600;border-color:var(--blue)}
+main{max-width:760px;margin:auto;padding:36px 24px 60px}
+h1{font-size:32px;line-height:1.2;margin:0 0 14px;text-wrap:balance}h2{font-size:23px;line-height:1.3;margin:44px 0 10px;text-wrap:balance}h3{font-size:18px;margin:26px 0 6px}
+p{margin:0 0 14px}.lead{font-size:19.5px;line-height:1.55;color:var(--ink)}li{margin-bottom:8px}
+figure{margin:26px -60px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px 12px}figure.in{margin:24px 0}
+figure img{display:block;width:100%;height:auto}figcaption{font-size:15px;line-height:1.5;color:#46515d;margin-top:10px}
+.cap{font-size:15px;color:var(--soft);line-height:1.5}
+.bars{margin:14px 0 8px}.bar{display:grid;grid-template-columns:230px 1fr;gap:12px;align-items:center;margin:7px 0;font-size:15.5px;line-height:1.3}
+.bt{display:flex;align-items:center;gap:8px;min-width:0}.bf{display:block;height:17px;border-radius:0 4px 4px 0;flex:none}.bv{font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto;margin:16px 0}table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.45}th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}
+.box{background:var(--tint);border-radius:8px;padding:16px 20px;margin:22px 0}.box p:last-child,.box ul:last-child{margin-bottom:0}
+dl{margin:0}dt{font-weight:600;margin-top:16px}dd{margin:2px 0 0}
+.steps{list-style:none;padding:0;counter-reset:s -1}.steps li{counter-increment:s;position:relative;padding:0 0 4px 46px;margin-bottom:18px}.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:30px;height:30px;border:1.5px solid var(--blue);border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:600}
+.steps b{display:block}
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:22px 0}.tool label{display:block;margin:12px 0 2px;font-size:15.5px}.tool input[type=range]{width:100%;accent-color:var(--blue)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}.tabs button{font:inherit;font-size:15px;padding:5px 12px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}.tabs button[aria-pressed=true]{border-color:var(--blue);background:var(--tint);font-weight:600}
+.read{font-size:19px;margin:16px 0 6px}.read b{font-size:28px;font-variant-numeric:tabular-nums}.meter{height:14px;background:var(--line);border-radius:4px;overflow:hidden}.meter i{display:block;height:100%;background:var(--blue)}
+.pn{display:flex;justify-content:space-between;gap:16px;margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:16px}
+footer{max-width:760px;margin:auto;padding:0 24px 48px;font-size:14.5px;color:var(--soft)}
+@media(max-width:900px){figure{margin:24px 0}}@media(max-width:560px){body{font-size:16px}.bar{grid-template-columns:1fr;gap:2px}h1{font-size:27px}}
+</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><nav aria-label="Pages"><b>HeatDraft</b><a href="index.html">Start here</a><a href="how-it-works.html">How it works</a><a href="how-it-learns.html" aria-current=page>How it learns</a><a href="results.html">Results</a><a href="limits.html">Limits</a><a href="data.html">The data</a><a href="history.html">How it was built</a><a href="glossary.html">Word list</a></nav></header>
+<main id="main"><h1>What the model learns, and what it may not</h1>
+
+<p class="lead">The physical calculation needs numbers that nobody measured for the exact piece of membrane in an experiment. The learning part estimates corrections to those numbers from past measurements.</p>
+<figure class=""><img src="assets/f0_chain.jpg" alt="Diagram of the nine calculation steps with the learned adjustments entering three of them" loading="lazy"><figcaption>The nine steps in order. Learned adjustments enter only at the steps shaded blue. The box at the lower right is used while training and not when predicting.</figcaption></figure>
+<h2>Nineteen adjustable quantities</h2>
+<p>Each adjustable quantity has a physical meaning and a fixed range. The main ones are:</p>
+<div class="scroll"><table><thead><tr><th>Quantity</th><th>Largest change allowed</th></tr></thead><tbody><tr><td>Typical pore radius</td><td>27% smaller to 38% larger</td></tr><tr><td>Effective size of a neutral molecule</td><td>39% smaller to 64% larger</td></tr><tr><td>Strength of the electrical charge</td><td>about one third to three times</td></tr><tr><td>How readily a substance dissolves in a reverse osmosis membrane</td><td>about 30 times less to 30 times more</td></tr><tr><td>Mixing of the water next to the membrane</td><td>half to double</td></tr></tbody></table></div>
+<p>After an adjustment, the whole calculation is run again. Nothing is added to the final answer. A change in pore radius, for instance, also changes the charge density in the pore and the water flow through it, because those depend on the radius.</p>
+
+<h2>How the adjustments are found</h2>
+<ol>
+<li>The model predicts a measurement and compares it with the real value.</li>
+<li>It calculates how strongly the prediction would react to a small change in each quantity. Quantities that do not matter for this case, such as charge for an uncharged molecule, are left alone.</li>
+<li>The error is shared among the remaining quantities. Those with more influence get a larger share.</li>
+<li>Two standard methods based on decision trees (Extra Trees and XGBoost) then learn which kinds of molecule and membrane need which adjustment.</li>
+<li>Some studies are set aside to check each round. If a round does not improve the predictions for those studies, training stops.</li>
+</ol>
+<p>Some rules keep the adjustments sensible. The adjustment to pore size may depend only on the membrane, because the pores do not change with the molecule being filtered. Acidity and salt content are kept from the learning part, since the physical calculation already handles them.</p>
+
+<h2>What it changed in practice</h2>
+<p>On studies it had not seen, learning moved the prediction by 6 to 8 points on average, depending on the training run. Half of the predictions moved by only about 3 points or less, so most of the change falls on a minority of cases. The largest adjustments were to the effective size of molecules.</p>
+<div class="box"><p><strong>An adjusted number is not a measurement.</strong> Different combinations of adjustments can give the same rejection. If the model uses a slightly larger molecule, this may stand in for something else that is missing from the calculation.</p></div>
+
+<h2>Is it better than correcting the answer directly?</h2>
+<p>We tested this with the same tree-based methods. In one version they adjust the physical quantities, as in HeatDraft. In the other they correct the final percentage. For new studies the two were about equally accurate. For new substances on familiar membranes, correcting the answer was better by 1.5 points.</p>
+<p>So the reason to adjust physical quantities is not accuracy. It is that you can see which quantity was changed and by how much, and that the order of membranes was predicted somewhat better.</p>
+<div class="pn"><a href="how-it-works.html">← How it works</a><a href="results.html">Results →</a></div></main>
+<footer>Numbers come from the same files as the <a href="../paper/HeatDraft_v24_Manuscript.pdf">thesis paper (PDF)</a>, which has the full detail.
+Development reports with all equations and tables are in <a href="technical/index.html">technical reports</a>.</footer></body></html>

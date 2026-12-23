@@ -4,7 +4,7 @@
 
 **Single Source of Truth for Equations:** [`EQUATION_SEQUENCE.md`](EQUATION_SEQUENCE.md)
 **Exhaustive Problem Audit (`294` Issues):** [`PROBLEMS_AUDIT.md`](PROBLEMS_AUDIT.md)
-**HTML Report Suite:** [`reports/index.html`](reports/index.html)
+**HTML pages:** [`reports/index.html`](reports/index.html) (plain language), [`reports/technical/index.html`](reports/technical/index.html) (development reports)
 **Legacy Reference (read-only):** `legacy/` (git tag `v1-legacy-archive`), `docs/`, `heatdraft-next-phase/`
 
 ---

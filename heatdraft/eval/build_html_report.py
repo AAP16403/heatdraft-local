@@ -3,15 +3,15 @@
 Reads all verified metrics directly from runs/*/metrics.json and datasets/open_corpus/CATALOG.md
 so every reported number is 100% traceable to disk artifacts.
 
-Generates up to 8 interlinked HTML reports under reports/:
-  1. reports/index.html                                — Report Portal & Executive Dashboard
-  2. reports/HeatDraft_v2_Technical_Report.html        — Master All-in-One Technical Report
-  3. reports/M6_Zone_Wise_Q1_Benchmark_Report.html     — M6/M6b/M7 Zone-Wise Physics & ML Baselines (when M6 JSON present)
-  4. reports/Removal_Band_20pct_Diagnostic_Report.html — M6c/M8 5-Band (20%-Wide) Calibration & Forensics (when M6c JSON present)
-  5. reports/Equations_and_Gating_Report.html          — Complete Stage 0-8 Equations, 8 ML Closures & Gate Matrix
-  6. reports/Benchmarks_and_Transfer_Report.html       — Internal CV, Band Diagnostics, Conformal & Transfer Eval
-  7. reports/Open_Corpus_Catalog_Report.html           — Open Corpus Catalog (Live Search from CATALOG.md)
-  8. reports/Roadmap_and_Engineering_Report.html       — M0-M9 Roadmap, Legacy Bugs Fixed & Test Ledger
+Generates up to 8 interlinked HTML reports under reports/technical/:
+  1. reports/technical/index.html                                — Report Portal & Executive Dashboard
+  2. reports/technical/HeatDraft_v2_Technical_Report.html        — Master All-in-One Technical Report
+  3. reports/technical/M6_Zone_Wise_Q1_Benchmark_Report.html     — M6/M6b/M7 Zone-Wise Physics & ML Baselines (when M6 JSON present)
+  4. reports/technical/Removal_Band_20pct_Diagnostic_Report.html — M6c/M8 5-Band (20%-Wide) Calibration & Forensics (when M6c JSON present)
+  5. reports/technical/Equations_and_Gating_Report.html          — Complete Stage 0-8 Equations, 8 ML Closures & Gate Matrix
+  6. reports/technical/Benchmarks_and_Transfer_Report.html       — Internal CV, Band Diagnostics, Conformal & Transfer Eval
+  7. reports/technical/Open_Corpus_Catalog_Report.html           — Open Corpus Catalog (Live Search from CATALOG.md)
+  8. reports/technical/Roadmap_and_Engineering_Report.html       — M0-M9 Roadmap, Legacy Bugs Fixed & Test Ledger
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNS = ROOT / "runs"
-REPORTS_DIR = ROOT / "reports"
+REPORTS_DIR = ROOT / "reports" / "technical"  # plain-language pages: heatdraft.eval.build_plain_site
 OUT_HTML = REPORTS_DIR / "HeatDraft_v2_Technical_Report.html"
 
 
@@ -767,7 +767,7 @@ NAV_ITEMS = [
 
 
 PAPER_NOTE = """<aside id="paper-corrections" role="note" style="margin:0;padding:12px 24px;background:#fff7e6;border-bottom:1px solid #e0b45c;color:#4a3410;font:14px/1.5 'Segoe UI',Arial,sans-serif">
-  <strong>Corrected on 2026-12-23.</strong> This report describes development results. The thesis paper (<a href="../paper/HeatDraft_v24_Manuscript.pdf">PDF</a>) takes precedence where they differ. Paired tests show that HeatDraft's lead on new membranes and new studies is within the uncertainty, that the same tree learners applied to the output are more accurate on new molecules, that the ion gain from the expanded pool is not statistically resolved, and that the PFAS error ranges from 9.2 to 17.4 pp over five random seeds. Fitted pore radii stay near the registry by design.
+  <strong>Corrected on 2026-12-23.</strong> This report describes development results. The thesis paper (<a href="../../paper/HeatDraft_v24_Manuscript.pdf">PDF</a>) takes precedence where they differ. A <a href="../index.html">plain-language version</a> is also available. Paired tests show that HeatDraft's lead on new membranes and new studies is within the uncertainty, that the same tree learners applied to the output are more accurate on new molecules, that the ion gain from the expanded pool is not statistically resolved, and that the PFAS error ranges from 9.2 to 17.4 pp over five random seeds. Fitted pore radii stay near the registry by design.
 </aside>
 """
 

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How the calculation works – HeatDraft</title><style>
+:root{--bg:#fbfbfa;--panel:#fff;--ink:#1c2530;--soft:#55606d;--line:#dde1e6;--blue:#257de0;--grey:#7b8591;--violet:#6a4ce2;--orange:#e0662a;--green:#0b8a2a;--pale:#c3cad2;--tint:#eef4fc;--link:#1a5fa8}
+@media(prefers-color-scheme:dark){:root{--bg:#15181c;--panel:#1d2126;--ink:#e6e9ed;--soft:#a5aeb8;--line:#333a42;--blue:#4b9bf0;--grey:#929ca7;--violet:#9887ef;--orange:#ee8350;--green:#35b352;--pale:#5a636d;--tint:#1c2836;--link:#7db8f5}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+a{color:var(--link)}a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:8px;background:var(--panel);padding:6px 10px;z-index:5}
+header.top{border-bottom:1px solid var(--line);background:var(--panel)}
+nav{max-width:1040px;margin:auto;padding:12px 24px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+nav b{margin-right:8px}nav a{color:var(--soft);text-decoration:none;font-size:15px;padding:3px 0;border-bottom:2px solid transparent}
+nav a:hover{color:var(--ink)}nav a[aria-current]{color:var(--ink);font-weight:600;border-color:var(--blue)}
+main{max-width:760px;margin:auto;padding:36px 24px 60px}
+h1{font-size:32px;line-height:1.2;margin:0 0 14px;text-wrap:balance}h2{font-size:23px;line-height:1.3;margin:44px 0 10px;text-wrap:balance}h3{font-size:18px;margin:26px 0 6px}
+p{margin:0 0 14px}.lead{font-size:19.5px;line-height:1.55;color:var(--ink)}li{margin-bottom:8px}
+figure{margin:26px -60px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px 12px}figure.in{margin:24px 0}
+figure img{display:block;width:100%;height:auto}figcaption{font-size:15px;line-height:1.5;color:#46515d;margin-top:10px}
+.cap{font-size:15px;color:var(--soft);line-height:1.5}
+.bars{margin:14px 0 8px}.bar{display:grid;grid-template-columns:230px 1fr;gap:12px;align-items:center;margin:7px 0;font-size:15.5px;line-height:1.3}
+.bt{display:flex;align-items:center;gap:8px;min-width:0}.bf{display:block;height:17px;border-radius:0 4px 4px 0;flex:none}.bv{font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto;margin:16px 0}table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.45}th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}
+.box{background:var(--tint);border-radius:8px;padding:16px 20px;margin:22px 0}.box p:last-child,.box ul:last-child{margin-bottom:0}
+dl{margin:0}dt{font-weight:600;margin-top:16px}dd{margin:2px 0 0}
+.steps{list-style:none;padding:0;counter-reset:s -1}.steps li{counter-increment:s;position:relative;padding:0 0 4px 46px;margin-bottom:18px}.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:30px;height:30px;border:1.5px solid var(--blue);border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:600}
+.steps b{display:block}
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:22px 0}.tool label{display:block;margin:12px 0 2px;font-size:15.5px}.tool input[type=range]{width:100%;accent-color:var(--blue)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}.tabs button{font:inherit;font-size:15px;padding:5px 12px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}.tabs button[aria-pressed=true]{border-color:var(--blue);background:var(--tint);font-weight:600}
+.read{font-size:19px;margin:16px 0 6px}.read b{font-size:28px;font-variant-numeric:tabular-nums}.meter{height:14px;background:var(--line);border-radius:4px;overflow:hidden}.meter i{display:block;height:100%;background:var(--blue)}
+.pn{display:flex;justify-content:space-between;gap:16px;margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-size:16px}
+footer{max-width:760px;margin:auto;padding:0 24px 48px;font-size:14.5px;color:var(--soft)}
+@media(max-width:900px){figure{margin:24px 0}}@media(max-width:560px){body{font-size:16px}.bar{grid-template-columns:1fr;gap:2px}h1{font-size:27px}}
+</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><nav aria-label="Pages"><b>HeatDraft</b><a href="index.html">Start here</a><a href="how-it-works.html" aria-current=page>How it works</a><a href="how-it-learns.html">How it learns</a><a href="results.html">Results</a><a href="limits.html">Limits</a><a href="data.html">The data</a><a href="history.html">How it was built</a><a href="glossary.html">Word list</a></nav></header>
+<main id="main"><h1>How the calculation works</h1>
+
+<p class="lead">The model follows a dissolved molecule from the water, through the membrane, to the filtered side. At each step it calculates a physical quantity that the next step needs.</p>
+<figure class=""><img src="assets/f1_membrane3d.jpg" alt="Cut-away drawing of a membrane with dissolved molecules above it, pores through a thin layer, and a few molecules below" loading="lazy"><figcaption>The membrane in cross-section. Water (blue arrows) is pushed through a very thin layer with pores of slightly different sizes. Dissolved molecules (orange) arrive with the water. Those held back collect near the surface, and a few pass through.</figcaption></figure>
+<h2>Molecules and pores are almost the same size</h2>
+<p>The pores in these membranes have a radius of about 0.3 to 0.4 nanometres (a nanometre is a billionth of a metre). Many contaminants have nearly the same radius. A difference of 0.05 nanometres can decide whether a molecule fits, so small errors in size lead to large errors in the prediction.</p>
+<figure class=""><img src="assets/f2_truescale3d.jpg" alt="Four molecules drawn above the pore openings of three membranes at the same scale" loading="lazy"><figcaption>Four substances above the pores of three real membranes, all drawn to the same scale. NF270 and NF90 are nanofiltration membranes and BW30 is a reverse osmosis membrane. The size ratio is the molecule’s radius divided by the pore’s radius. Above 1, the molecule is wider than a typical pore. “Measured” is the middle value of the published rejections.</figcaption></figure>
+<p>Size alone does not settle the matter. Carbamazepine, a medicine, is slightly wider than the typical NF270 pore, yet about half of it passes. The main reason is that pores vary in size, and the wider ones carry far more water: a pore twice as wide carries about sixteen times the flow. When we removed this variation from the model, its average miss rose from 14.7 to 16.2 points.</p>
+
+<h2>Four things hold a molecule back in a pore</h2>
+<figure class=""><img src="assets/f3_mechanisms3d.jpg" alt="Four cut-away pores illustrating size, spread of pore sizes, charge and ordered water" loading="lazy"><figcaption>The four effects. (a) A molecule’s centre cannot come closer to the wall than its own radius. (b) Wider pores carry more water. (c) Charges on the pore wall repel molecules with the same charge. (d) Water close to the wall is ordered and holds electrical charge less easily, so charged molecules avoid it.</figcaption></figure>
+<ul>
+<li><strong>Size.</strong> The closer a molecule is to the pore’s width, the less room it has to enter.</li>
+<li><strong>Drag.</strong> Inside a narrow pore, the walls slow the molecule down.</li>
+<li><strong>Charge.</strong> Most of these membranes carry a negative charge in ordinary water and repel negatively charged molecules. Dissolved salt weakens this effect.</li>
+<li><strong>Ordered water.</strong> A charged molecule is less stable in the thin layer of water along the wall than in open water, and this keeps some of it out even when the wall does not repel it.</li>
+</ul>
+
+<h2>Try the physics</h2>
+<p>These sliders show what the physical calculation predicts before any learning. They describe the model’s behaviour, not a measurement.</p>
+<div class="tool" id="tool"><div class="tabs" role="group" aria-label="Choose what to vary">
+<button data-k="size" aria-pressed="true">Molecule and pore size</button><button data-k="charge" aria-pressed="false">Acidity and salt</button><button data-k="flow" aria-pressed="false">Pressure and flow</button></div>
+<p class="cap" id="t-note"></p>
+<label for="sx" id="lx"></label><input type="range" id="sx" min="0"><label for="sy" id="ly"></label><input type="range" id="sy" min="0">
+<p class="read" aria-live="polite">Predicted rejection: <b id="rv"></b></p><div class="meter"><i id="mt"></i></div></div>
+
+<h2>The nine steps</h2>
+<ol class="steps">
+<li><b>Check the input.</b> Is it clear which molecule was tested, on which membrane, and at what acidity and pressure? If not, the model gives no answer.</li>
+<li><b>Describe the water and the molecule’s size.</b> Temperature changes how thick the water is and how fast molecules move in it. The molecule’s size is calculated from how fast it spreads in water.</li>
+<li><b>Work out the molecule’s charge.</b> Many molecules gain or lose a charge as acidity changes. The model calculates how much of the substance is in each form.</li>
+<li><b>Describe the membrane.</b> Typical pore size, how much the pores vary, and the electrical charge of the material at this acidity.</li>
+<li><b>Calculate the water flow.</b> Pressure pushes water through. Substances held back build up at the surface and reduce the effective pressure, so flow and build-up are calculated together.</li>
+<li><b>Decide which mechanism applies.</b> A small neutral molecule, a charged one and one much wider than the pores are held back in different ways. The model weighs six possible mechanisms.</li>
+<li><b>Calculate how much gets through the membrane.</b></li>
+<li><b>Correct for the build-up at the surface.</b> The membrane faces more concentrated water than the plant feeds in, so the measured rejection is lower than what the membrane itself achieves.</li>
+<li><b>Correct for sticking.</b> Some substances first stick to the membrane, which makes a short test look better than it is.</li>
+</ol>
+<figure class=""><img src="assets/f4_routes3d.jpg" alt="Six cut-away drawings of ways a molecule can be held back or pass" loading="lazy"><figcaption>The six mechanisms, with one example molecule each. Red dots on the pore walls are negative charges. A real case often involves more than one mechanism, and the model combines them.</figcaption></figure>
+
+<h2>A worked example: caffeine on NF270</h2>
+<div class="scroll"><table><thead><tr><th>Step</th><th>Result</th></tr></thead><tbody><tr><td>Molecule and pore radius</td><td>0.374 and 0.406 nanometres, so caffeine just fits a typical pore (the model assumes that pressure narrows the pores slightly, from 0.42)</td></tr><tr><td>Charge</td><td>None at this acidity (pH 6), so only size and drag matter</td></tr><tr><td>Water flow</td><td>72 litres per hour through each square metre</td></tr><tr><td>Held back by the membrane itself</td><td>73%</td></tr><tr><td>After correcting for build-up at the surface</td><td>54%</td></tr><tr><td>Measured in the experiment</td><td>57%</td></tr></tbody></table></div>
+<p>The correction for build-up changes the answer by 19 points here. Leaving it out was one of the mistakes in an earlier version.</p>
+<div class="pn"><a href="index.html">← Start here</a><a href="how-it-learns.html">How it learns →</a></div></main>
+<footer>Numbers come from the same files as the <a href="../paper/HeatDraft_v24_Manuscript.pdf">thesis paper (PDF)</a>, which has the full detail.
+Development reports with all equations and tables are in <a href="technical/index.html">technical reports</a>.</footer><script>const G={"size":{"x":[0.2,0.22,0.24,0.26,0.28,0.3,0.32,0.34,0.36,0.38,0.4,0.42,0.44,0.46,0.48,0.5,0.52,0.54,0.56,0.58,0.6],"y":[0.26,0.28,0.3,0.32,0.34,0.36,0.38,0.4,0.42,0.44,0.46,0.48,0.5,0.52,0.54,0.56,0.58,0.6],"r":[[21.8,32.5,46.1,59.5,72.3,83.1,88.5,89.7,89.7,89.5,89.2,89.0,88.7,88.5,88.2,88.0,87.7,87.4,87.2,86.9,86.7],[16.4,25.9,36.1,49.1,61.2,72.6,82.4,87.8,89.3,89.4,89.2,89.0,88.7,88.5,88.2,88.0,87.7,87.4,87.2,86.9,86.7],[12.8,20.4,29.7,39.5,51.9,62.8,73.0,81.8,87.2,88.9,89.1,89.0,88.7,88.5,88.2,88.0,87.7,87.4,87.2,86.9,86.7],[10.1,16.3,24.3,33.3,44.1,54.3,64.2,73.4,81.4,86.6,88.5,88.8,88.7,88.5,88.2,88.0,87.7,87.4,87.2,86.9,86.7],[8.2,13.2,19.9,28.0,36.7,47.1,56.6,65.5,73.8,81.1,86.0,88.1,88.5,88.4,88.2,88.0,87.7,87.4,87.2,86.9,86.7],[6.7,11.0,16.6,23.6,31.6,39.9,49.8,58.6,66.7,74.2,80.8,85.4,87.6,88.2,88.2,88.0,87.7,87.4,87.2,86.9,86.7],[5.7,9.2,14.0,20.0,27.1,34.9,43.0,52.3,60.3,67.8,74.6,80.6,84.9,87.2,87.9,87.9,87.7,87.5,87.2,86.9,86.7],[4.9,7.8,11.9,17.1,23.4,30.6,38.1,45.7,54.5,61.9,68.7,74.9,80.4,84.5,86.7,87.5,87.6,87.4,87.2,86.9,86.7],[4.4,6.8,10.3,14.9,20.4,26.8,33.8,41.1,48.3,56.5,63.3,69.6,75.2,80.2,84.1,86.3,87.2,87.3,87.2,86.9,86.7],[3.9,6.0,9.0,13.0,17.9,23.7,30.1,36.9,43.8,50.6,58.3,64.6,70.3,75.4,80.0,83.6,85.9,86.8,87.0,86.9,86.7],[3.6,5.4,8.0,11.5,15.8,21.0,26.9,33.2,39.8,46.3,52.7,59.9,65.7,70.9,75.6,79.8,83.2,85.4,86.5,86.7,86.6],[3.3,5.0,7.2,10.3,14.2,18.8,24.1,30.0,36.2,42.4,48.6,55.6,61.3,66.6,71.4,75.8,79.7,82.9,85.0,86.1,86.4],[3.1,4.6,6.6,9.3,12.8,16.9,21.8,27.2,32.9,38.9,44.9,50.7,57.3,62.6,67.5,71.9,75.9,79.5,82.5,84.6,85.7],[3.0,4.3,6.1,8.5,11.6,15.4,19.7,24.7,30.1,35.7,41.5,47.1,52.6,58.7,63.7,68.2,72.2,75.9,79.3,82.1,84.2],[2.9,4.1,5.7,7.8,10.6,14.0,18.0,22.6,27.6,32.9,38.4,43.8,49.2,54.3,60.0,64.6,68.7,72.5,75.9,79.1,81.7],[2.8,3.9,5.3,7.3,9.8,12.9,16.6,20.8,25.4,30.4,35.6,40.8,46.0,51.0,55.8,61.2,65.4,69.2,72.7,75.9,78.8],[2.7,3.7,5.1,6.8,9.1,11.9,15.3,19.2,23.5,28.1,33.0,38.0,43.0,47.9,52.6,57.1,62.2,66.1,69.6,72.8,75.8],[2.6,3.6,4.8,6.5,8.6,11.1,14.2,17.8,21.8,26.1,30.7,35.5,40.3,45.1,49.7,54.1,58.2,63.0,66.6,69.9,72.9]]},"charge":{"x":[2.0,2.5,3.0,3.5,4.0,4.5,5.0,5.5,6.0,6.5,7.0,7.5,8.0,8.5,9.0,9.5,10.0],"y":[1.0,2.0,5.0,10.0,20.0,50.0,100.0,200.0],"r":[[8.3,12.5,32.4,87.5,92.6,93.3,93.5,93.5,93.5,93.5,93.5,93.5,93.5,93.5,93.5,93.5,93.5],[8.5,12.7,30.6,82.1,91.3,92.7,93.1,93.2,93.2,93.2,93.2,93.2,93.2,93.2,93.2,93.2,93.2],[8.9,13.2,27.7,69.4,86.9,90.7,91.6,91.9,91.9,92.0,92.0,92.0,92.0,92.0,92.0,92.0,92.0],[8.8,12.4,22.2,50.4,75.6,84.5,87.0,87.8,88.0,88.1,88.2,88.2,88.2,88.2,88.2,88.2,88.2],[8.6,11.5,18.0,33.6,56.5,70.3,75.5,77.2,77.8,78.0,78.0,78.1,78.1,78.1,78.1,78.1,78.1],[9.3,12.6,18.9,28.4,41.7,53.7,59.7,62.0,62.7,62.9,63.0,63.1,63.1,63.1,63.1,63.1,63.1],[9.2,12.7,18.7,25.9,34.0,41.9,46.6,48.5,49.2,49.4,49.5,49.5,49.5,49.5,49.5,49.5,49.5],[8.4,11.8,17.4,23.1,28.1,32.5,35.2,36.4,36.8,37.0,37.0,37.0,37.0,37.0,37.0,37.0,37.0]]},"flow":{"x":[1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0,20.0,21.0,22.0,23.0,24.0,25.0],"y":[0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0],"r":[[40.0,45.3,45.2,43.4,40.9,37.9,34.8,31.7,28.8,26.1,23.7,21.6,19.7,18.1,16.7,15.5,14.4,13.5,12.7,12.1,11.5,11.0,10.6,10.2,9.9],[41.3,48.1,49.3,48.8,47.4,45.4,43.0,40.5,37.9,35.3,32.7,30.3,28.1,26.0,24.1,22.3,20.8,19.4,18.2,17.1,16.2,15.4,14.6,14.0,13.5],[42.0,49.4,51.3,51.5,50.7,49.3,47.5,45.4,43.2,40.8,38.5,36.1,33.8,31.6,29.6,27.6,25.8,24.2,22.7,21.4,20.2,19.1,18.1,17.3,16.5],[42.4,50.3,52.6,53.2,52.8,51.8,50.4,48.7,46.7,44.7,42.5,40.3,38.1,36.0,33.9,31.9,30.0,28.2,26.6,25.0,23.7,22.4,21.3,20.2,19.3],[42.7,50.9,53.5,54.4,54.3,53.6,52.5,51.0,49.4,47.5,45.6,43.5,41.5,39.4,37.3,35.3,33.4,31.6,29.9,28.2,26.7,25.4,24.1,22.9,21.9],[42.9,51.4,54.2,55.4,55.5,55.0,54.1,52.9,51.4,49.8,48.0,46.1,44.2,42.2,40.2,38.3,36.3,34.5,32.7,31.1,29.5,28.0,26.7,25.4,24.3],[43.1,51.8,54.8,56.1,56.4,56.2,55.4,54.4,53.1,51.6,50.0,48.2,46.4,44.6,42.7,40.8,38.9,37.1,35.3,33.6,32.0,30.5,29.1,27.7,26.5],[43.2,52.1,55.3,56.8,57.3,57.1,56.6,55.7,54.6,53.2,51.7,50.1,48.4,46.7,44.9,43.0,41.2,39.4,37.7,36.0,34.4,32.8,31.4,30.0,28.7],[43.4,52.4,55.8,57.4,58.1,58.1,57.7,56.9,56.0,54.8,53.4,52.0,50.4,48.7,47.0,45.3,43.6,41.8,40.1,38.4,36.8,35.3,33.8,32.4,31.0],[43.6,52.8,56.3,58.1,59.0,59.2,58.9,58.4,57.5,56.5,55.4,54.0,52.6,51.1,49.6,47.9,46.3,44.6,43.0,41.4,39.8,38.2,36.7,35.3,34.0]]}};
+const C={size:{n:'A molecule without electrical charge at a pressure of 5 bar.',x:v=>`Molecule radius: ${v.toFixed(2)} nm`,y:v=>`Typical pore radius: ${v.toFixed(2)} nm`,s:[8,8]},
+charge:{n:'Bromoacetic acid, a small acid, on the membrane NF270. It becomes negatively charged as the water gets less acidic.',x:v=>`pH: ${v.toFixed(1)} (lower is more acidic)`,y:v=>`Dissolved salt: ${v} millimoles per litre`,s:[10,3]},
+flow:{n:'Caffeine on the membrane NF270.',x:v=>`Pressure: ${v.toFixed(0)} bar`,y:v=>`Speed of the water along the membrane: ${v.toFixed(1)} metres per second`,s:[4,4]}};
+let k='size';const $=i=>document.getElementById(i),X=$('sx'),Y=$('sy');
+function show(){const g=G[k],c=C[k],x=+X.value,y=+Y.value,r=g.r[y][x];$('lx').textContent=c.x(g.x[x]);$('ly').textContent=c.y(g.y[y]);X.setAttribute('aria-valuetext',c.x(g.x[x]));Y.setAttribute('aria-valuetext',c.y(g.y[y]));$('rv').textContent=Math.round(r)+'%';$('mt').style.width=r+'%'}
+function pick(n){k=n;const g=G[k];X.max=g.x.length-1;Y.max=g.y.length-1;X.value=C[k].s[0];Y.value=C[k].s[1];$('t-note').textContent=C[k].n;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));show()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>pick(b.dataset.k));X.oninput=Y.oninput=show;pick('size');</script></body></html>
