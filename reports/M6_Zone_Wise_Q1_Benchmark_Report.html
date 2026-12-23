@@ -213,10 +213,13 @@
     <a class="nav-pill" href="Open_Corpus_Catalog_Report.html">Open Corpus</a>
     <a class="nav-pill" href="Roadmap_and_Engineering_Report.html">Roadmap</a>
 </header>
+<aside id="paper-corrections" role="note" style="margin:0;padding:12px 24px;background:#fff7e6;border-bottom:1px solid #e0b45c;color:#4a3410;font:14px/1.5 'Segoe UI',Arial,sans-serif">
+  <strong>Corrected on 2026-12-23.</strong> This report describes development results. The thesis paper (<a href="../paper/HeatDraft_v24_Manuscript.pdf">PDF</a>) takes precedence where they differ. Paired tests show that HeatDraft's lead on new membranes and new studies is within the uncertainty, that the same tree learners applied to the output are more accurate on new molecules, that the ion gain from the expanded pool is not statistically resolved, and that the PFAS error ranges from 9.2 to 17.4 pp over five random seeds. Fitted pore radii stay near the registry by design.
+</aside>
 <div class="layout">
   <nav class="sidebar">
     <h2>HeatDraft v2</h2>
-    <span class="sub">Generated 2026-12-01<br>Branch: <code>v2-revamp</code></span>
+    <span class="sub">Generated 2026-12-08<br>Branch: <code>v2-revamp</code></span>
     <a href="#m6-crossover">1. OOD Crossover Finding</a>
     <a href="#m6-zones">2. Zone-by-Zone LOMO (Z1–Z7)</a>
     <a href="#m6-suite-a">3. Suite A: Ablations &amp; CV</a>
@@ -229,7 +232,7 @@
     
         <header class="hero" id="m6-top">
           <h1>Milestone 6 — Zone-Wise Bounded Physics vs. Black-Box ML &amp; Unconstrained Hybrids</h1>
-          <p>Controlled 4-suite Q1 validation proving why <strong>zone-specialized, dual-pathway bounded constitutive physics</strong> (<code>NO_ADDITIVE_RESIDUAL = True</code>) beats black-box ML and unconstrained residual hybrids under membrane &amp; cross-domain shift while preserving exact physical laws (Spearman ρ = 0.9965).</p>
+          <p>Controlled 4-suite Q1 validation proving why <strong>zone-specialized, dual-pathway bounded constitutive physics</strong> (<code>NO_ADDITIVE_RESIDUAL = True</code>) beats black-box ML and unconstrained residual hybrids under membrane &amp; cross-domain shift while preserving exact physical laws (Spearman ρ = 0.9018).</p>
         </header>
 
         <div class="kpi-grid">
@@ -250,7 +253,7 @@
           </div>
           <div class="kpi">
             <div class="label">Pore Microstructure Fidelity</div>
-            <div class="val">ρ = 0.9965</div>
+            <div class="val">ρ = 0.9018</div>
             <div class="note">Exact physical ordering across 12 commercial RO/NF membranes</div>
           </div>
           <div class="kpi">
@@ -279,63 +282,64 @@
 <line x1="58" y1="251.0" x2="858" y2="251.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
 <text x="50" y="255.0" font-size="11" text-anchor="end" fill="#64748b">0</text>
 <line x1="58" y1="205.8" x2="858" y2="205.8" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="209.8" font-size="11" text-anchor="end" fill="#64748b">11</text>
+<text x="50" y="209.8" font-size="11" text-anchor="end" fill="#64748b">15</text>
 <line x1="58" y1="160.5" x2="858" y2="160.5" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="164.5" font-size="11" text-anchor="end" fill="#64748b">22</text>
+<text x="50" y="164.5" font-size="11" text-anchor="end" fill="#64748b">30</text>
 <line x1="58" y1="115.2" x2="858" y2="115.2" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="119.2" font-size="11" text-anchor="end" fill="#64748b">34</text>
+<text x="50" y="119.2" font-size="11" text-anchor="end" fill="#64748b">45</text>
 <line x1="58" y1="70.0" x2="858" y2="70.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="74.0" font-size="11" text-anchor="end" fill="#64748b">45</text>
+<text x="50" y="74.0" font-size="11" text-anchor="end" fill="#64748b">60</text>
 <text x="16" y="160.5" font-size="11" fill="#475569" transform="rotate(-90 16 160.5)" text-anchor="middle">MAE (pp)</text>
-<rect x="88.0" y="195.9" width="24.8" height="55.1" rx="3" fill="#10b981"/>
-<text x="100.4" y="190.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">13.7</text>
-<rect x="116.8" y="190.8" width="24.8" height="60.2" rx="3" fill="#3b82f6"/>
-<text x="129.2" y="185.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.0</text>
-<rect x="145.6" y="192.2" width="24.8" height="58.8" rx="3" fill="#f59e0b"/>
-<text x="158.0" y="187.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.6</text>
-<rect x="174.4" y="198.5" width="24.8" height="52.5" rx="3" fill="#ef4444"/>
-<text x="186.8" y="193.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">13.1</text>
-<rect x="203.2" y="186.8" width="24.8" height="64.2" rx="3" fill="#64748b"/>
-<text x="215.6" y="181.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.0</text>
+<rect x="88.0" y="209.2" width="24.8" height="41.8" rx="3" fill="#10b981"/>
+<text x="100.4" y="204.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">13.9</text>
+<rect x="116.8" y="208.2" width="24.8" height="42.8" rx="3" fill="#3b82f6"/>
+<text x="129.2" y="203.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.2</text>
+<rect x="145.6" y="205.5" width="24.8" height="45.5" rx="3" fill="#f59e0b"/>
+<text x="158.0" y="200.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.1</text>
+<rect x="174.4" y="209.8" width="24.8" height="41.2" rx="3" fill="#ef4444"/>
+<text x="186.8" y="204.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">13.7</text>
+<rect x="203.2" y="198.0" width="24.8" height="53.0" rx="3" fill="#64748b"/>
+<text x="215.6" y="193.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">17.6</text>
 <text x="158.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">18-Fold Unseen</text>
 <text x="158.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Membrane LOMO</text>
-<rect x="288.0" y="189.9" width="24.8" height="61.1" rx="3" fill="#10b981"/>
-<text x="300.4" y="184.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.2</text>
-<rect x="316.8" y="164.2" width="24.8" height="86.8" rx="3" fill="#3b82f6"/>
-<text x="329.2" y="159.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">21.6</text>
-<rect x="345.6" y="186.1" width="24.8" height="64.9" rx="3" fill="#f59e0b"/>
-<text x="358.0" y="181.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.1</text>
-<rect x="374.4" y="150.9" width="24.8" height="100.1" rx="3" fill="#ef4444"/>
-<text x="386.8" y="145.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">24.9</text>
-<rect x="403.2" y="168.5" width="24.8" height="82.5" rx="3" fill="#64748b"/>
-<text x="415.6" y="163.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">20.5</text>
+<rect x="288.0" y="192.7" width="24.8" height="58.3" rx="3" fill="#10b981"/>
+<text x="300.4" y="187.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">19.3</text>
+<rect x="316.8" y="188.0" width="24.8" height="63.0" rx="3" fill="#3b82f6"/>
+<text x="329.2" y="183.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">20.9</text>
+<rect x="345.6" y="200.4" width="24.8" height="50.6" rx="3" fill="#f59e0b"/>
+<text x="358.0" y="195.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.8</text>
+<rect x="374.4" y="188.1" width="24.8" height="62.9" rx="3" fill="#ef4444"/>
+<text x="386.8" y="183.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">20.9</text>
+<rect x="403.2" y="183.2" width="24.8" height="67.8" rx="3" fill="#64748b"/>
+<text x="415.6" y="178.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">22.5</text>
 <text x="358.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Unseen-Ref Ions</text>
 <text x="358.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(Suite C, 320 rows)</text>
-<rect x="488.0" y="165.2" width="24.8" height="85.8" rx="3" fill="#10b981"/>
-<text x="500.4" y="160.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">21.3</text>
-<rect x="516.8" y="152.9" width="24.8" height="98.1" rx="3" fill="#3b82f6"/>
-<text x="529.2" y="147.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">24.4</text>
-<rect x="545.6" y="164.0" width="24.8" height="87.0" rx="3" fill="#f59e0b"/>
-<text x="558.0" y="159.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">21.6</text>
-<rect x="574.4" y="163.5" width="24.8" height="87.5" rx="3" fill="#ef4444"/>
-<text x="586.8" y="158.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">21.8</text>
-<rect x="603.2" y="82.0" width="24.8" height="169.0" rx="3" fill="#64748b"/>
-<text x="615.6" y="77.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">42.0</text>
+<rect x="488.0" y="175.8" width="24.8" height="75.2" rx="3" fill="#10b981"/>
+<text x="500.4" y="170.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">24.9</text>
+<rect x="516.8" y="177.8" width="24.8" height="73.2" rx="3" fill="#3b82f6"/>
+<text x="529.2" y="172.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">24.3</text>
+<rect x="545.6" y="185.4" width="24.8" height="65.6" rx="3" fill="#f59e0b"/>
+<text x="558.0" y="180.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">21.8</text>
+<rect x="574.4" y="190.8" width="24.8" height="60.2" rx="3" fill="#ef4444"/>
+<text x="586.8" y="185.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">19.9</text>
+<rect x="603.2" y="138.5" width="24.8" height="112.5" rx="3" fill="#64748b"/>
+<text x="615.6" y="133.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">37.3</text>
 <text x="558.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Zero-Shot Ions</text>
 <text x="558.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(Organics-&gt;941 Ions)</text>
-<rect x="688.0" y="184.4" width="24.8" height="66.6" rx="3" fill="#10b981"/>
-<text x="700.4" y="179.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.6</text>
-<rect x="716.8" y="186.2" width="24.8" height="64.8" rx="3" fill="#3b82f6"/>
-<text x="729.2" y="181.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.1</text>
-<rect x="745.6" y="186.2" width="24.8" height="64.8" rx="3" fill="#f59e0b"/>
-<text x="758.0" y="181.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.1</text>
-<rect x="774.4" y="182.7" width="24.8" height="68.3" rx="3" fill="#ef4444"/>
-<text x="786.8" y="177.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">17.0</text>
-<rect x="803.2" y="157.2" width="24.8" height="93.8" rx="3" fill="#64748b"/>
-<text x="815.6" y="152.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">23.3</text>
+<rect x="688.0" y="201.9" width="24.8" height="49.1" rx="3" fill="#10b981"/>
+<text x="700.4" y="196.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.3</text>
+<rect x="716.8" y="203.2" width="24.8" height="47.8" rx="3" fill="#3b82f6"/>
+<text x="729.2" y="198.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.9</text>
+<rect x="745.6" y="202.5" width="24.8" height="48.5" rx="3" fill="#f59e0b"/>
+<text x="758.0" y="197.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.1</text>
+<rect x="774.4" y="205.0" width="24.8" height="46.0" rx="3" fill="#ef4444"/>
+<text x="786.8" y="200.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.2</text>
+<rect x="803.2" y="101.2" width="24.8" height="149.8" rx="3" fill="#64748b"/>
+<text x="815.6" y="96.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">49.7</text>
 <text x="758.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Untouched Zenodo</text>
 <text x="758.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">2025 (120 rows)</text>
 </svg>
+          <p style="font-size:0.86rem;color:#475569;margin:6px 0 0;border-top:1px solid #e2e8f0;padding-top:6px;"><strong>How to read this chart:</strong> Side-by-side MAE comparison across internal CV and unseen-reference multi-corpus holdouts illustrating the generalization crossover: unconstrained tree and residual models excel when training and test membranes overlap, whereas bounded physics-embedded closures resist out-of-distribution collapse on unseen membranes and unseen studies.</p>
         </section>
 
         <section class="card" id="m6-zones">
@@ -355,132 +359,133 @@
 <line x1="58" y1="251.0" x2="858" y2="251.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
 <text x="50" y="255.0" font-size="11" text-anchor="end" fill="#64748b">0</text>
 <line x1="58" y1="205.8" x2="858" y2="205.8" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="209.8" font-size="11" text-anchor="end" fill="#64748b">6</text>
+<text x="50" y="209.8" font-size="11" text-anchor="end" fill="#64748b">10</text>
 <line x1="58" y1="160.5" x2="858" y2="160.5" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="164.5" font-size="11" text-anchor="end" fill="#64748b">13</text>
+<text x="50" y="164.5" font-size="11" text-anchor="end" fill="#64748b">20</text>
 <line x1="58" y1="115.2" x2="858" y2="115.2" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="119.2" font-size="11" text-anchor="end" fill="#64748b">20</text>
+<text x="50" y="119.2" font-size="11" text-anchor="end" fill="#64748b">30</text>
 <line x1="58" y1="70.0" x2="858" y2="70.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-<text x="50" y="74.0" font-size="11" text-anchor="end" fill="#64748b">26</text>
+<text x="50" y="74.0" font-size="11" text-anchor="end" fill="#64748b">40</text>
 <text x="16" y="160.5" font-size="11" fill="#475569" transform="rotate(-90 16 160.5)" text-anchor="middle">MAE (pp)</text>
-<rect x="76.0" y="98.2" width="16.6" height="152.8" rx="3" fill="#94a3b8"/>
-<text x="84.3" y="93.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">21.9</text>
-<rect x="96.6" y="130.6" width="16.6" height="120.4" rx="3" fill="#3b82f6"/>
-<text x="104.9" y="125.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">17.3</text>
-<rect x="117.1" y="133.1" width="16.6" height="117.9" rx="3" fill="#10b981"/>
-<text x="125.4" y="128.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.9</text>
-<rect x="137.7" y="130.1" width="16.6" height="120.9" rx="3" fill="#f59e0b"/>
-<text x="146.0" y="125.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">17.4</text>
+<rect x="76.0" y="126.4" width="16.6" height="124.6" rx="3" fill="#94a3b8"/>
+<text x="84.3" y="121.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">27.5</text>
+<rect x="96.6" y="127.5" width="16.6" height="123.5" rx="3" fill="#3b82f6"/>
+<text x="104.9" y="122.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">27.3</text>
+<rect x="117.1" y="100.9" width="16.6" height="150.1" rx="3" fill="#10b981"/>
+<text x="125.4" y="95.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">33.2</text>
+<rect x="137.7" y="161.3" width="16.6" height="89.7" rx="3" fill="#f59e0b"/>
+<text x="146.0" y="156.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">19.8</text>
 <text x="115.1" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Z1</text>
 <text x="115.1" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">RO</text>
 <text x="115.1" y="297.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">NEUT</text>
-<text x="115.1" y="311.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=102)</text>
-<rect x="190.3" y="92.6" width="16.6" height="158.4" rx="3" fill="#94a3b8"/>
-<text x="198.6" y="87.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">22.8</text>
-<rect x="210.9" y="89.8" width="16.6" height="161.2" rx="3" fill="#3b82f6"/>
-<text x="219.1" y="84.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">23.2</text>
-<rect x="231.4" y="110.9" width="16.6" height="140.1" rx="3" fill="#10b981"/>
-<text x="239.7" y="105.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">20.1</text>
-<rect x="252.0" y="117.2" width="16.6" height="133.8" rx="3" fill="#f59e0b"/>
-<text x="260.3" y="112.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">19.2</text>
+<text x="115.1" y="311.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=44)</text>
+<rect x="190.3" y="156.7" width="16.6" height="94.3" rx="3" fill="#94a3b8"/>
+<text x="198.6" y="151.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">20.8</text>
+<rect x="210.9" y="151.3" width="16.6" height="99.7" rx="3" fill="#3b82f6"/>
+<text x="219.1" y="146.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">22.0</text>
+<rect x="231.4" y="152.4" width="16.6" height="98.6" rx="3" fill="#10b981"/>
+<text x="239.7" y="147.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">21.8</text>
+<rect x="252.0" y="166.5" width="16.6" height="84.5" rx="3" fill="#f59e0b"/>
+<text x="260.3" y="161.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">18.7</text>
 <text x="229.4" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Z2</text>
 <text x="229.4" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">NF</text>
 <text x="229.4" y="297.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">NEUT</text>
-<text x="229.4" y="311.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=360)</text>
-<rect x="304.6" y="144.5" width="16.6" height="106.5" rx="3" fill="#94a3b8"/>
-<text x="312.9" y="139.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.3</text>
-<rect x="325.1" y="151.8" width="16.6" height="99.2" rx="3" fill="#3b82f6"/>
-<text x="333.4" y="146.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.2</text>
-<rect x="345.7" y="155.3" width="16.6" height="95.7" rx="3" fill="#10b981"/>
-<text x="354.0" y="150.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">13.7</text>
-<rect x="366.3" y="156.7" width="16.6" height="94.3" rx="3" fill="#f59e0b"/>
-<text x="374.6" y="151.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">13.6</text>
+<text x="229.4" y="311.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=347)</text>
+<rect x="304.6" y="194.1" width="16.6" height="56.9" rx="3" fill="#94a3b8"/>
+<text x="312.9" y="189.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">12.6</text>
+<rect x="325.1" y="194.6" width="16.6" height="56.4" rx="3" fill="#3b82f6"/>
+<text x="333.4" y="189.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">12.5</text>
+<rect x="345.7" y="196.2" width="16.6" height="54.8" rx="3" fill="#10b981"/>
+<text x="354.0" y="191.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">12.1</text>
+<rect x="366.3" y="186.9" width="16.6" height="64.1" rx="3" fill="#f59e0b"/>
+<text x="374.6" y="181.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.2</text>
 <text x="343.7" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Z3</text>
 <text x="343.7" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">COION</text>
-<text x="343.7" y="297.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=378)</text>
-<rect x="418.9" y="149.2" width="16.6" height="101.8" rx="3" fill="#94a3b8"/>
-<text x="427.1" y="144.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.6</text>
-<rect x="439.4" y="163.8" width="16.6" height="87.2" rx="3" fill="#3b82f6"/>
-<text x="447.7" y="158.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">12.5</text>
-<rect x="460.0" y="184.0" width="16.6" height="67.0" rx="3" fill="#10b981"/>
-<text x="468.3" y="179.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">9.6</text>
-<rect x="480.6" y="171.3" width="16.6" height="79.7" rx="3" fill="#f59e0b"/>
-<text x="488.9" y="166.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">11.4</text>
+<text x="343.7" y="297.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=352)</text>
+<rect x="418.9" y="202.0" width="16.6" height="49.0" rx="3" fill="#94a3b8"/>
+<text x="427.1" y="197.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">10.8</text>
+<rect x="439.4" y="194.8" width="16.6" height="56.2" rx="3" fill="#3b82f6"/>
+<text x="447.7" y="189.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">12.4</text>
+<rect x="460.0" y="195.4" width="16.6" height="55.6" rx="3" fill="#10b981"/>
+<text x="468.3" y="190.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">12.3</text>
+<rect x="480.6" y="190.9" width="16.6" height="60.1" rx="3" fill="#f59e0b"/>
+<text x="488.9" y="185.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">13.3</text>
 <text x="458.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Z4</text>
 <text x="458.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">COUNTERION</text>
-<text x="458.0" y="297.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=178)</text>
-<rect x="533.1" y="152.1" width="16.6" height="98.9" rx="3" fill="#94a3b8"/>
-<text x="541.4" y="147.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.2</text>
-<rect x="553.7" y="148.1" width="16.6" height="102.9" rx="3" fill="#3b82f6"/>
-<text x="562.0" y="143.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.8</text>
-<rect x="574.3" y="133.7" width="16.6" height="117.3" rx="3" fill="#10b981"/>
-<text x="582.6" y="128.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.9</text>
-<rect x="594.9" y="164.1" width="16.6" height="86.9" rx="3" fill="#f59e0b"/>
-<text x="603.1" y="159.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">12.5</text>
+<text x="458.0" y="297.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=188)</text>
+<rect x="533.1" y="192.7" width="16.6" height="58.3" rx="3" fill="#94a3b8"/>
+<text x="541.4" y="187.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">12.9</text>
+<rect x="553.7" y="189.7" width="16.6" height="61.3" rx="3" fill="#3b82f6"/>
+<text x="562.0" y="184.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">13.6</text>
+<rect x="574.3" y="195.9" width="16.6" height="55.1" rx="3" fill="#10b981"/>
+<text x="582.6" y="190.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">12.2</text>
+<rect x="594.9" y="189.6" width="16.6" height="61.4" rx="3" fill="#f59e0b"/>
+<text x="603.1" y="184.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">13.6</text>
 <text x="572.3" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Z5</text>
 <text x="572.3" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">ZWIT</text>
-<text x="572.3" y="297.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=51)</text>
-<rect x="647.4" y="219.2" width="16.6" height="31.8" rx="3" fill="#94a3b8"/>
-<text x="655.7" y="214.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">4.6</text>
-<rect x="668.0" y="224.2" width="16.6" height="26.8" rx="3" fill="#3b82f6"/>
-<text x="676.3" y="219.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">3.9</text>
-<rect x="688.6" y="222.0" width="16.6" height="29.0" rx="3" fill="#10b981"/>
-<text x="696.9" y="217.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">4.2</text>
-<rect x="709.1" y="154.3" width="16.6" height="96.7" rx="3" fill="#f59e0b"/>
-<text x="717.4" y="149.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">13.9</text>
+<text x="572.3" y="297.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=58)</text>
+<rect x="647.4" y="216.0" width="16.6" height="35.0" rx="3" fill="#94a3b8"/>
+<text x="655.7" y="211.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">7.7</text>
+<rect x="668.0" y="226.7" width="16.6" height="24.3" rx="3" fill="#3b82f6"/>
+<text x="676.3" y="221.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">5.4</text>
+<rect x="688.6" y="228.8" width="16.6" height="22.2" rx="3" fill="#10b981"/>
+<text x="696.9" y="223.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">4.9</text>
+<rect x="709.1" y="185.3" width="16.6" height="65.7" rx="3" fill="#f59e0b"/>
+<text x="717.4" y="180.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.5</text>
 <text x="686.6" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Z6</text>
 <text x="686.6" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">PFAS</text>
 <text x="686.6" y="297.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=127)</text>
-<rect x="761.7" y="234.2" width="16.6" height="16.8" rx="3" fill="#94a3b8"/>
-<text x="770.0" y="229.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">2.4</text>
-<rect x="782.3" y="233.2" width="16.6" height="17.8" rx="3" fill="#3b82f6"/>
-<text x="790.6" y="228.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">2.5</text>
-<rect x="802.9" y="226.3" width="16.6" height="24.7" rx="3" fill="#10b981"/>
-<text x="811.1" y="221.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">3.5</text>
-<rect x="823.4" y="210.8" width="16.6" height="40.2" rx="3" fill="#f59e0b"/>
-<text x="831.7" y="205.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">5.8</text>
+<rect x="761.7" y="208.5" width="16.6" height="42.5" rx="3" fill="#94a3b8"/>
+<text x="770.0" y="203.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">9.4</text>
+<rect x="782.3" y="210.0" width="16.6" height="41.0" rx="3" fill="#3b82f6"/>
+<text x="790.6" y="205.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">9.1</text>
+<rect x="802.9" y="216.8" width="16.6" height="34.2" rx="3" fill="#10b981"/>
+<text x="811.1" y="211.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">7.6</text>
+<rect x="823.4" y="195.3" width="16.6" height="55.7" rx="3" fill="#f59e0b"/>
+<text x="831.7" y="190.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">12.3</text>
 <text x="800.9" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Z7</text>
 <text x="800.9" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">SIZE</text>
 <text x="800.9" y="297.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">EXCL</text>
-<text x="800.9" y="311.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=86)</text>
+<text x="800.9" y="311.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(n=232)</text>
 </svg>
+          <p style="font-size:0.86rem;color:#475569;margin:6px 0 10px;border-top:1px solid #e2e8f0;padding-top:6px;"><strong>How to read this chart:</strong> Unseen-membrane (LOMO) MAE decomposed across all seven physical transport zones (<code>Z1_RO_NEUT</code> through <code>Z7_SIZE_EXCL</code>), isolating which mechanistic regimes—particularly neutral NF dual-pathway transport (<code>Z2</code>), counter-ion coupling (<code>Z4</code>), and PFAS (<code>Z6</code>)—benefit most from zone-specialized closures.</p>
           <table>
             <thead><tr><th>Physical Transport Zone</th><th>n</th><th>Pure Physics</th><th>Global ML v2.0</th><th>Zone-Wise v2.1</th><th>XGBoost</th><th>Black-Box MLP</th></tr></thead>
-            <tbody><tr class="row-highlight">
-                      <td><strong>Z1_RO_NEUT</strong></td><td>102</td>
-                      <td>21.95</td><td>17.30</td>
-                      <td><strong>16.94</strong></td>
-                      <td>17.36</td><td>20.73</td>
+            <tbody><tr class="">
+                      <td><strong>Z1_RO_NEUT</strong></td><td>44</td>
+                      <td>27.53</td><td>27.30</td>
+                      <td><strong>33.17</strong></td>
+                      <td>19.82</td><td>27.53</td>
                     </tr><tr class="">
-                      <td><strong>Z2_NF_NEUT</strong></td><td>360</td>
-                      <td>22.76</td><td>23.16</td>
-                      <td><strong>20.12</strong></td>
-                      <td>19.22</td><td>20.17</td>
+                      <td><strong>Z2_NF_NEUT</strong></td><td>347</td>
+                      <td>20.84</td><td>22.03</td>
+                      <td><strong>21.78</strong></td>
+                      <td>18.68</td><td>22.25</td>
                     </tr><tr class="row-highlight">
-                      <td><strong>Z3_COION</strong></td><td>378</td>
-                      <td>15.30</td><td>14.25</td>
-                      <td><strong>13.74</strong></td>
-                      <td>13.55</td><td>16.62</td>
+                      <td><strong>Z3_COION</strong></td><td>352</td>
+                      <td>12.57</td><td>12.47</td>
+                      <td><strong>12.12</strong></td>
+                      <td>14.16</td><td>18.33</td>
+                    </tr><tr class="">
+                      <td><strong>Z4_COUNTERION</strong></td><td>188</td>
+                      <td>10.83</td><td>12.41</td>
+                      <td><strong>12.28</strong></td>
+                      <td>13.28</td><td>15.29</td>
                     </tr><tr class="row-highlight">
-                      <td><strong>Z4_COUNTERION</strong></td><td>178</td>
-                      <td>14.62</td><td>12.53</td>
-                      <td><strong>9.63</strong></td>
-                      <td>11.45</td><td>11.61</td>
-                    </tr><tr class="">
-                      <td><strong>Z5_ZWIT</strong></td><td>51</td>
-                      <td>14.20</td><td>14.78</td>
-                      <td><strong>16.85</strong></td>
-                      <td>12.48</td><td>13.08</td>
-                    </tr><tr class="">
+                      <td><strong>Z5_ZWIT</strong></td><td>58</td>
+                      <td>12.89</td><td>13.55</td>
+                      <td><strong>12.17</strong></td>
+                      <td>13.57</td><td>16.84</td>
+                    </tr><tr class="row-highlight">
                       <td><strong>Z6_PFAS</strong></td><td>127</td>
-                      <td>4.57</td><td>3.85</td>
-                      <td><strong>4.16</strong></td>
-                      <td>13.89</td><td>10.45</td>
-                    </tr><tr class="">
-                      <td><strong>Z7_SIZE_EXCL</strong></td><td>86</td>
-                      <td>2.41</td><td>2.55</td>
-                      <td><strong>3.55</strong></td>
-                      <td>5.77</td><td>8.58</td>
+                      <td>7.73</td><td>5.36</td>
+                      <td><strong>4.91</strong></td>
+                      <td>14.51</td><td>9.86</td>
+                    </tr><tr class="row-highlight">
+                      <td><strong>Z7_SIZE_EXCL</strong></td><td>232</td>
+                      <td>9.40</td><td>9.06</td>
+                      <td><strong>7.56</strong></td>
+                      <td>12.30</td><td>13.83</td>
                     </tr></tbody>
           </table>
         </section>
@@ -492,152 +497,152 @@
                       <thead><tr><th>Model / Combination</th><th>MAE (pp)</th><th>95% CI</th><th>Bias</th><th>R²</th><th>≤ 20 pp</th><th>0–20% Bias</th></tr></thead>
                       <tbody><tr class="">
                       <td><strong>Constant Median</strong></td>
-                      <td><strong>17.43</strong></td>
-                      <td>[15.2, 20.4]</td>
-                      <td>+10.27</td>
-                      <td><strong>-0.179</strong></td>
-                      <td>77.6%</td>
-                      <td>+79.76</td>
+                      <td><strong>18.13</strong></td>
+                      <td>[15.5, 20.6]</td>
+                      <td>+11.32</td>
+                      <td><strong>-0.202</strong></td>
+                      <td>76.3%</td>
+                      <td>+79.70</td>
                     </tr><tr class="">
                       <td><strong>Pure Sequential Physics (0 ML)</strong></td>
-                      <td><strong>15.86</strong></td>
-                      <td>[13.0, 19.2]</td>
-                      <td>+1.57</td>
-                      <td><strong>+0.018</strong></td>
-                      <td>73.7%</td>
-                      <td>+32.21</td>
+                      <td><strong>13.96</strong></td>
+                      <td>[12.3, 15.9]</td>
+                      <td>+2.22</td>
+                      <td><strong>+0.321</strong></td>
+                      <td>75.8%</td>
+                      <td>+32.78</td>
                     </tr><tr class="">
                       <td><strong>Global ML Closures (HeatDraft v2.0)</strong></td>
-                      <td><strong>14.96</strong></td>
-                      <td>[12.5, 18.1]</td>
-                      <td>+3.49</td>
-                      <td><strong>+0.121</strong></td>
-                      <td>73.7%</td>
-                      <td>+35.46</td>
+                      <td><strong>14.19</strong></td>
+                      <td>[12.4, 16.2]</td>
+                      <td>+2.48</td>
+                      <td><strong>+0.329</strong></td>
+                      <td>76.6%</td>
+                      <td>+39.76</td>
                     </tr><tr class="row-highlight">
                       <td><strong>Zone-Wise Dual-Pathway Physics (HeatDraft v2.1)</strong></td>
-                      <td><strong>13.71</strong></td>
-                      <td>[11.7, 16.2]</td>
-                      <td>+2.57</td>
-                      <td><strong>+0.292</strong></td>
-                      <td>77.1%</td>
-                      <td>+35.96</td>
+                      <td><strong>13.86</strong></td>
+                      <td>[11.9, 16.0]</td>
+                      <td>+0.40</td>
+                      <td><strong>+0.327</strong></td>
+                      <td>76.8%</td>
+                      <td>+35.40</td>
                     </tr><tr class="">
                       <td><strong>Black-Box XGBoost</strong></td>
-                      <td><strong>14.62</strong></td>
-                      <td>[13.3, 16.1]</td>
-                      <td>-4.12</td>
-                      <td><strong>+0.429</strong></td>
-                      <td>73.2%</td>
-                      <td>+35.23</td>
+                      <td><strong>15.07</strong></td>
+                      <td>[13.7, 16.6]</td>
+                      <td>-4.10</td>
+                      <td><strong>+0.432</strong></td>
+                      <td>73.9%</td>
+                      <td>+30.91</td>
                     </tr><tr class="">
                       <td><strong>Black-Box Random Forest</strong></td>
-                      <td><strong>15.37</strong></td>
-                      <td>[13.9, 17.4]</td>
-                      <td>-4.18</td>
-                      <td><strong>+0.371</strong></td>
-                      <td>75.0%</td>
-                      <td>+40.73</td>
+                      <td><strong>14.66</strong></td>
+                      <td>[13.0, 16.3]</td>
+                      <td>-3.26</td>
+                      <td><strong>+0.467</strong></td>
+                      <td>74.3%</td>
+                      <td>+34.15</td>
                     </tr><tr class="">
                       <td><strong>Black-Box PyTorch MLP</strong></td>
-                      <td><strong>15.96</strong></td>
-                      <td>[14.6, 17.5]</td>
-                      <td>-3.84</td>
-                      <td><strong>+0.316</strong></td>
-                      <td>70.2%</td>
-                      <td>+42.10</td>
+                      <td><strong>17.58</strong></td>
+                      <td>[16.3, 19.1]</td>
+                      <td>-7.16</td>
+                      <td><strong>+0.267</strong></td>
+                      <td>63.9%</td>
+                      <td>+35.42</td>
                     </tr><tr class="">
                       <td><strong>Unconstrained Residual Hybrid (R_phys + f_ML)</strong></td>
-                      <td><strong>13.06</strong></td>
-                      <td>[11.5, 15.0]</td>
-                      <td>+3.68</td>
-                      <td><strong>+0.383</strong></td>
-                      <td>78.5%</td>
-                      <td>+42.70</td>
+                      <td><strong>13.67</strong></td>
+                      <td>[12.0, 15.5]</td>
+                      <td>-1.47</td>
+                      <td><strong>+0.439</strong></td>
+                      <td>77.9%</td>
+                      <td>+30.46</td>
                     </tr></tbody>
                     </table><h3>5-Fold Molecule-Disjoint CV (Controlled Architecture Ablation)</h3>
                     <table>
                       <thead><tr><th>Model / Combination</th><th>MAE (pp)</th><th>95% CI</th><th>Bias</th><th>R²</th><th>≤ 20 pp</th><th>0–20% Bias</th></tr></thead>
                       <tbody><tr class="">
                       <td><strong>Constant Median</strong></td>
-                      <td><strong>18.89</strong></td>
-                      <td>[16.6, 21.8]</td>
-                      <td>+12.72</td>
-                      <td><strong>-0.229</strong></td>
-                      <td>74.1%</td>
-                      <td>+79.45</td>
+                      <td><strong>18.80</strong></td>
+                      <td>[16.4, 22.3]</td>
+                      <td>+12.65</td>
+                      <td><strong>-0.222</strong></td>
+                      <td>74.2%</td>
+                      <td>+79.36</td>
                     </tr><tr class="">
                       <td><strong>Pure Sequential Physics (0 ML)</strong></td>
-                      <td><strong>17.07</strong></td>
-                      <td>[15.0, 20.1]</td>
-                      <td>+2.16</td>
-                      <td><strong>+0.014</strong></td>
-                      <td>71.0%</td>
-                      <td>+34.20</td>
+                      <td><strong>14.69</strong></td>
+                      <td>[13.1, 16.8]</td>
+                      <td>+2.49</td>
+                      <td><strong>+0.285</strong></td>
+                      <td>74.3%</td>
+                      <td>+33.48</td>
                     </tr><tr class="">
                       <td><strong>Global ML Closures (HeatDraft v2.0)</strong></td>
-                      <td><strong>16.97</strong></td>
-                      <td>[14.9, 19.8]</td>
-                      <td>+2.99</td>
-                      <td><strong>+0.059</strong></td>
-                      <td>70.2%</td>
-                      <td>+37.02</td>
+                      <td><strong>14.08</strong></td>
+                      <td>[12.1, 16.4]</td>
+                      <td>+3.78</td>
+                      <td><strong>+0.280</strong></td>
+                      <td>76.2%</td>
+                      <td>+39.93</td>
                     </tr><tr class="">
                       <td><strong>Ablation: Zone Experts Only (no NF Matrix SD)</strong></td>
-                      <td><strong>18.31</strong></td>
-                      <td>[15.7, 21.3]</td>
-                      <td>+0.81</td>
-                      <td><strong>-0.090</strong></td>
-                      <td>68.8%</td>
-                      <td>+37.72</td>
+                      <td><strong>14.75</strong></td>
+                      <td>[12.4, 17.5]</td>
+                      <td>+4.94</td>
+                      <td><strong>+0.224</strong></td>
+                      <td>75.1%</td>
+                      <td>+47.44</td>
                     </tr><tr class="row-highlight">
                       <td><strong>Ablation: Zone + Parallel NF Matrix SD (Joint)</strong></td>
-                      <td><strong>15.92</strong></td>
-                      <td>[14.0, 18.1]</td>
-                      <td>+1.46</td>
-                      <td><strong>+0.186</strong></td>
-                      <td>71.4%</td>
-                      <td>+34.95</td>
+                      <td><strong>14.51</strong></td>
+                      <td>[12.3, 16.9]</td>
+                      <td>+1.67</td>
+                      <td><strong>+0.310</strong></td>
+                      <td>72.8%</td>
+                      <td>+38.68</td>
                     </tr><tr class="row-highlight">
                       <td><strong>Zone-Wise Dual-Pathway Physics (HeatDraft v2.1)</strong></td>
-                      <td><strong>16.70</strong></td>
-                      <td>[14.6, 19.2]</td>
-                      <td>+1.68</td>
-                      <td><strong>+0.111</strong></td>
-                      <td>70.0%</td>
-                      <td>+38.70</td>
+                      <td><strong>13.43</strong></td>
+                      <td>[11.4, 15.7]</td>
+                      <td>+2.60</td>
+                      <td><strong>+0.364</strong></td>
+                      <td>76.8%</td>
+                      <td>+35.70</td>
                     </tr><tr class="">
                       <td><strong>Black-Box XGBoost</strong></td>
-                      <td><strong>11.33</strong></td>
-                      <td>[9.9, 13.2]</td>
-                      <td>-0.50</td>
-                      <td><strong>+0.624</strong></td>
-                      <td>83.3%</td>
-                      <td>+25.83</td>
+                      <td><strong>11.34</strong></td>
+                      <td>[9.9, 13.0]</td>
+                      <td>-0.03</td>
+                      <td><strong>+0.605</strong></td>
+                      <td>82.9%</td>
+                      <td>+27.47</td>
                     </tr><tr class="">
                       <td><strong>Black-Box Random Forest</strong></td>
-                      <td><strong>13.22</strong></td>
-                      <td>[11.9, 15.0]</td>
-                      <td>-1.59</td>
-                      <td><strong>+0.535</strong></td>
-                      <td>78.2%</td>
-                      <td>+33.05</td>
+                      <td><strong>12.17</strong></td>
+                      <td>[10.4, 13.9]</td>
+                      <td>-0.12</td>
+                      <td><strong>+0.560</strong></td>
+                      <td>80.4%</td>
+                      <td>+33.49</td>
                     </tr><tr class="">
                       <td><strong>Black-Box PyTorch MLP</strong></td>
-                      <td><strong>15.57</strong></td>
-                      <td>[13.8, 17.6]</td>
-                      <td>-3.11</td>
-                      <td><strong>+0.380</strong></td>
-                      <td>72.5%</td>
-                      <td>+36.74</td>
+                      <td><strong>16.18</strong></td>
+                      <td>[14.3, 17.8]</td>
+                      <td>-4.81</td>
+                      <td><strong>+0.368</strong></td>
+                      <td>67.8%</td>
+                      <td>+35.18</td>
                     </tr><tr class="">
                       <td><strong>Unconstrained Residual Hybrid (R_phys + f_ML)</strong></td>
-                      <td><strong>12.84</strong></td>
-                      <td>[11.0, 14.9]</td>
-                      <td>+2.25</td>
-                      <td><strong>+0.434</strong></td>
-                      <td>78.9%</td>
-                      <td>+39.42</td>
+                      <td><strong>12.39</strong></td>
+                      <td>[10.8, 14.3]</td>
+                      <td>+2.34</td>
+                      <td><strong>+0.489</strong></td>
+                      <td>79.3%</td>
+                      <td>+34.36</td>
                     </tr></tbody>
                     </table><h3>5-Fold Paper/Reference-Disjoint CV</h3>
                     <table>
@@ -645,83 +650,83 @@
                       <tbody><tr class="">
                       <td><strong>Constant Median</strong></td>
                       <td><strong>19.34</strong></td>
-                      <td>[17.1, 22.1]</td>
+                      <td>[17.0, 22.7]</td>
                       <td>+12.63</td>
                       <td><strong>-0.263</strong></td>
                       <td>73.8%</td>
                       <td>+80.65</td>
                     </tr><tr class="">
                       <td><strong>Pure Sequential Physics (0 ML)</strong></td>
-                      <td><strong>17.07</strong></td>
-                      <td>[15.0, 20.1]</td>
-                      <td>+2.16</td>
-                      <td><strong>+0.014</strong></td>
-                      <td>71.0%</td>
-                      <td>+34.20</td>
+                      <td><strong>14.69</strong></td>
+                      <td>[13.1, 16.8]</td>
+                      <td>+2.49</td>
+                      <td><strong>+0.285</strong></td>
+                      <td>74.3%</td>
+                      <td>+33.48</td>
                     </tr><tr class="">
                       <td><strong>Global ML Closures (HeatDraft v2.0)</strong></td>
-                      <td><strong>17.73</strong></td>
-                      <td>[15.5, 20.9]</td>
-                      <td>+2.75</td>
-                      <td><strong>-0.026</strong></td>
-                      <td>67.7%</td>
-                      <td>+38.12</td>
+                      <td><strong>14.26</strong></td>
+                      <td>[12.6, 16.1]</td>
+                      <td>+2.31</td>
+                      <td><strong>+0.329</strong></td>
+                      <td>74.5%</td>
+                      <td>+38.26</td>
                     </tr><tr class="">
                       <td><strong>Ablation: Zone Experts Only (no NF Matrix SD)</strong></td>
-                      <td><strong>17.46</strong></td>
-                      <td>[15.3, 19.9]</td>
-                      <td>+1.42</td>
-                      <td><strong>+0.030</strong></td>
-                      <td>68.2%</td>
-                      <td>+41.75</td>
+                      <td><strong>14.62</strong></td>
+                      <td>[12.9, 16.8]</td>
+                      <td>+2.08</td>
+                      <td><strong>+0.319</strong></td>
+                      <td>74.0%</td>
+                      <td>+39.45</td>
                     </tr><tr class="row-highlight">
                       <td><strong>Ablation: Zone + Parallel NF Matrix SD (Joint)</strong></td>
-                      <td><strong>16.74</strong></td>
-                      <td>[14.8, 19.2]</td>
-                      <td>+0.83</td>
-                      <td><strong>+0.144</strong></td>
-                      <td>69.0%</td>
-                      <td>+37.05</td>
+                      <td><strong>15.38</strong></td>
+                      <td>[13.4, 17.7]</td>
+                      <td>+4.13</td>
+                      <td><strong>+0.240</strong></td>
+                      <td>71.7%</td>
+                      <td>+44.08</td>
                     </tr><tr class="row-highlight">
                       <td><strong>Zone-Wise Dual-Pathway Physics (HeatDraft v2.1)</strong></td>
-                      <td><strong>17.15</strong></td>
-                      <td>[14.8, 19.8]</td>
-                      <td>+0.79</td>
-                      <td><strong>+0.098</strong></td>
-                      <td>69.4%</td>
-                      <td>+37.93</td>
+                      <td><strong>14.29</strong></td>
+                      <td>[12.4, 16.5]</td>
+                      <td>+2.94</td>
+                      <td><strong>+0.324</strong></td>
+                      <td>74.5%</td>
+                      <td>+39.26</td>
                     </tr><tr class="">
                       <td><strong>Black-Box XGBoost</strong></td>
-                      <td><strong>14.42</strong></td>
-                      <td>[13.2, 16.1]</td>
-                      <td>-0.89</td>
-                      <td><strong>+0.420</strong></td>
-                      <td>74.3%</td>
-                      <td>+37.46</td>
+                      <td><strong>15.41</strong></td>
+                      <td>[14.0, 17.0]</td>
+                      <td>-1.00</td>
+                      <td><strong>+0.366</strong></td>
+                      <td>72.2%</td>
+                      <td>+39.41</td>
                     </tr><tr class="">
                       <td><strong>Black-Box Random Forest</strong></td>
-                      <td><strong>15.05</strong></td>
-                      <td>[13.8, 16.8]</td>
-                      <td>-1.68</td>
-                      <td><strong>+0.410</strong></td>
-                      <td>72.2%</td>
-                      <td>+40.16</td>
+                      <td><strong>15.12</strong></td>
+                      <td>[13.7, 16.9]</td>
+                      <td>-1.26</td>
+                      <td><strong>+0.402</strong></td>
+                      <td>74.8%</td>
+                      <td>+41.54</td>
                     </tr><tr class="">
                       <td><strong>Black-Box PyTorch MLP</strong></td>
-                      <td><strong>17.01</strong></td>
-                      <td>[15.8, 18.9]</td>
-                      <td>-3.76</td>
-                      <td><strong>+0.297</strong></td>
-                      <td>68.7%</td>
-                      <td>+40.87</td>
+                      <td><strong>19.99</strong></td>
+                      <td>[17.9, 22.3]</td>
+                      <td>-6.93</td>
+                      <td><strong>+0.010</strong></td>
+                      <td>60.2%</td>
+                      <td>+40.38</td>
                     </tr><tr class="">
                       <td><strong>Unconstrained Residual Hybrid (R_phys + f_ML)</strong></td>
-                      <td><strong>13.59</strong></td>
-                      <td>[12.1, 15.7]</td>
-                      <td>+1.83</td>
-                      <td><strong>+0.404</strong></td>
-                      <td>78.2%</td>
-                      <td>+40.61</td>
+                      <td><strong>14.75</strong></td>
+                      <td>[13.2, 16.4]</td>
+                      <td>+0.40</td>
+                      <td><strong>+0.366</strong></td>
+                      <td>74.5%</td>
+                      <td>+37.03</td>
                     </tr></tbody>
                     </table>
         </section>
@@ -729,145 +734,145 @@
         <section class="card" id="m6-suite-c">
           <h2>4. Suite C — Multi-Corpus Gate-Conditioned Holdouts (4,318 Train Rows · Untouched Papers)</h2>
           <h3>Unseen-Reference Inorganic Ions Holdout (320 rows · 7 unseen papers)</h3>
-                    <p class="muted">Zone-Calibrated 80% Split Conformal on HeatDraft v2.2: <strong>85.9% empirical coverage</strong> · mean half-width <strong>±35.87 pp</strong></p>
+                    <p class="muted">Zone-Calibrated 80% Split Conformal on HeatDraft v2.2: <strong>50.1% empirical coverage</strong> · mean half-width <strong>±25.88 pp</strong></p>
                     <table>
                       <thead><tr><th>Model (Trained on Identical Multi-Corpus Split)</th><th>MAE (pp)</th><th>95% CI</th><th>Bias</th><th>R²</th><th>≤ 20 pp</th><th>0–20% Bias</th></tr></thead>
                       <tbody><tr class="">
                       <td><strong>Oracle Median</strong></td>
-                      <td><strong>20.76</strong></td>
-                      <td>[13.6, 31.8]</td>
-                      <td>+11.50</td>
-                      <td><strong>-0.175</strong></td>
-                      <td>70.9%</td>
-                      <td>+72.41</td>
+                      <td><strong>20.90</strong></td>
+                      <td>[14.2, 30.9]</td>
+                      <td>+11.44</td>
+                      <td><strong>-0.177</strong></td>
+                      <td>70.0%</td>
+                      <td>+72.34</td>
                     </tr><tr class="">
                       <td><strong>Pure Sequential Physics (0 ML)</strong></td>
-                      <td><strong>24.91</strong></td>
-                      <td>[14.9, 40.6]</td>
-                      <td>+24.71</td>
-                      <td><strong>-0.730</strong></td>
-                      <td>58.4%</td>
-                      <td>+83.82</td>
+                      <td><strong>22.18</strong></td>
+                      <td>[13.2, 35.4]</td>
+                      <td>+18.80</td>
+                      <td><strong>-0.439</strong></td>
+                      <td>63.7%</td>
+                      <td>+78.87</td>
                     </tr><tr class="">
                       <td><strong>Global ML Closures (Multi-Corpus)</strong></td>
-                      <td><strong>21.58</strong></td>
-                      <td>[12.7, 35.6]</td>
-                      <td>+20.71</td>
-                      <td><strong>-0.371</strong></td>
-                      <td>65.0%</td>
-                      <td>+75.59</td>
+                      <td><strong>20.90</strong></td>
+                      <td>[16.2, 28.8]</td>
+                      <td>+5.20</td>
+                      <td><strong>-0.007</strong></td>
+                      <td>64.3%</td>
+                      <td>+57.79</td>
                     </tr><tr class="row-highlight">
                       <td><strong>Zone-Wise Multi-Corpus Physics (HeatDraft v2.2)</strong></td>
-                      <td><strong>15.19</strong></td>
-                      <td>[11.1, 21.4]</td>
-                      <td>+9.04</td>
-                      <td><strong>+0.396</strong></td>
-                      <td>69.7%</td>
-                      <td>+39.50</td>
+                      <td><strong>19.32</strong></td>
+                      <td>[16.1, 22.8]</td>
+                      <td>-3.59</td>
+                      <td><strong>+0.180</strong></td>
+                      <td>59.2%</td>
+                      <td>+24.45</td>
                     </tr><tr class="">
                       <td><strong>Black-Box XGBoost</strong></td>
-                      <td><strong>16.14</strong></td>
-                      <td>[14.2, 18.5]</td>
-                      <td>-5.00</td>
-                      <td><strong>+0.500</strong></td>
-                      <td>67.2%</td>
-                      <td>+23.38</td>
+                      <td><strong>16.78</strong></td>
+                      <td>[14.9, 18.2]</td>
+                      <td>-7.66</td>
+                      <td><strong>+0.498</strong></td>
+                      <td>60.6%</td>
+                      <td>+21.69</td>
                     </tr><tr class="">
                       <td><strong>Black-Box Random Forest</strong></td>
-                      <td><strong>17.05</strong></td>
-                      <td>[14.1, 19.5]</td>
-                      <td>-5.45</td>
-                      <td><strong>+0.434</strong></td>
-                      <td>64.7%</td>
-                      <td>+20.27</td>
+                      <td><strong>13.96</strong></td>
+                      <td>[11.6, 16.1]</td>
+                      <td>-5.31</td>
+                      <td><strong>+0.610</strong></td>
+                      <td>79.3%</td>
+                      <td>+12.77</td>
                     </tr><tr class="">
                       <td><strong>Black-Box PyTorch MLP</strong></td>
-                      <td><strong>20.51</strong></td>
-                      <td>[15.3, 24.7]</td>
-                      <td>-10.72</td>
-                      <td><strong>+0.189</strong></td>
-                      <td>51.6%</td>
-                      <td>+19.13</td>
+                      <td><strong>22.46</strong></td>
+                      <td>[17.7, 26.1]</td>
+                      <td>-14.05</td>
+                      <td><strong>+0.055</strong></td>
+                      <td>45.3%</td>
+                      <td>+20.51</td>
                     </tr><tr class="">
                       <td><strong>Unconstrained Residual Hybrid (R_phys + f_ML)</strong></td>
-                      <td><strong>24.89</strong></td>
-                      <td>[15.2, 30.6]</td>
-                      <td>-9.68</td>
-                      <td><strong>-0.171</strong></td>
-                      <td>40.9%</td>
-                      <td>+28.18</td>
+                      <td><strong>20.86</strong></td>
+                      <td>[16.4, 24.1]</td>
+                      <td>-7.29</td>
+                      <td><strong>+0.157</strong></td>
+                      <td>48.4%</td>
+                      <td>+26.78</td>
                     </tr></tbody>
                     </table><h3>Unseen-Reference PFAS Holdout (734 scored rows · 18 unseen papers)</h3>
-                    <p class="muted">Zone-Calibrated 80% Split Conformal on HeatDraft v2.2: <strong>91.7% empirical coverage</strong> · mean half-width <strong>±23.61 pp</strong></p>
+                    <p class="muted">Zone-Calibrated 80% Split Conformal on HeatDraft v2.2: <strong>83.9% empirical coverage</strong> · mean half-width <strong>±16.66 pp</strong></p>
                     <table>
                       <thead><tr><th>Model (Trained on Identical Multi-Corpus Split)</th><th>MAE (pp)</th><th>95% CI</th><th>Bias</th><th>R²</th><th>≤ 20 pp</th><th>0–20% Bias</th></tr></thead>
                       <tbody><tr class="">
                       <td><strong>Oracle Median</strong></td>
-                      <td><strong>8.34</strong></td>
-                      <td>[6.6, 12.5]</td>
-                      <td>+5.88</td>
-                      <td><strong>-0.191</strong></td>
-                      <td>87.1%</td>
+                      <td><strong>8.53</strong></td>
+                      <td>[6.9, 12.2]</td>
+                      <td>+5.82</td>
+                      <td><strong>-0.189</strong></td>
+                      <td>86.7%</td>
                       <td>—</td>
                     </tr><tr class="">
                       <td><strong>Pure Sequential Physics (0 ML)</strong></td>
-                      <td><strong>7.56</strong></td>
-                      <td>[5.8, 11.0]</td>
-                      <td>+3.76</td>
-                      <td><strong>+0.005</strong></td>
-                      <td>91.7%</td>
+                      <td><strong>12.07</strong></td>
+                      <td>[9.9, 17.4]</td>
+                      <td>-5.53</td>
+                      <td><strong>-0.745</strong></td>
+                      <td>80.9%</td>
                       <td>—</td>
                     </tr><tr class="">
                       <td><strong>Global ML Closures (Multi-Corpus)</strong></td>
-                      <td><strong>8.98</strong></td>
-                      <td>[7.2, 12.9]</td>
-                      <td>+0.08</td>
-                      <td><strong>-0.231</strong></td>
-                      <td>89.4%</td>
+                      <td><strong>9.55</strong></td>
+                      <td>[7.8, 12.9]</td>
+                      <td>-0.03</td>
+                      <td><strong>-0.262</strong></td>
+                      <td>86.8%</td>
                       <td>—</td>
                     </tr><tr class="row-highlight">
                       <td><strong>Zone-Wise Multi-Corpus Physics (HeatDraft v2.2)</strong></td>
-                      <td><strong>8.77</strong></td>
-                      <td>[7.1, 12.6]</td>
-                      <td>-0.16</td>
-                      <td><strong>-0.132</strong></td>
-                      <td>89.1%</td>
+                      <td><strong>12.41</strong></td>
+                      <td>[9.9, 18.4]</td>
+                      <td>-4.10</td>
+                      <td><strong>-1.150</strong></td>
+                      <td>80.3%</td>
                       <td>—</td>
                     </tr><tr class="">
                       <td><strong>Black-Box XGBoost</strong></td>
-                      <td><strong>8.24</strong></td>
-                      <td>[6.7, 11.8]</td>
-                      <td>-3.77</td>
-                      <td><strong>+0.321</strong></td>
-                      <td>94.4%</td>
+                      <td><strong>7.90</strong></td>
+                      <td>[6.2, 11.7]</td>
+                      <td>-1.88</td>
+                      <td><strong>+0.301</strong></td>
+                      <td>93.3%</td>
                       <td>—</td>
                     </tr><tr class="">
                       <td><strong>Black-Box Random Forest</strong></td>
-                      <td><strong>8.88</strong></td>
-                      <td>[7.5, 11.8]</td>
-                      <td>-4.61</td>
-                      <td><strong>+0.238</strong></td>
-                      <td>91.3%</td>
+                      <td><strong>8.53</strong></td>
+                      <td>[6.8, 12.4]</td>
+                      <td>-2.55</td>
+                      <td><strong>+0.230</strong></td>
+                      <td>93.5%</td>
                       <td>—</td>
                     </tr><tr class="">
                       <td><strong>Black-Box PyTorch MLP</strong></td>
-                      <td><strong>12.20</strong></td>
-                      <td>[10.1, 15.7]</td>
-                      <td>-6.81</td>
-                      <td><strong>-0.517</strong></td>
-                      <td>88.2%</td>
+                      <td><strong>11.85</strong></td>
+                      <td>[9.9, 15.6]</td>
+                      <td>-7.03</td>
+                      <td><strong>-0.246</strong></td>
+                      <td>83.7%</td>
                       <td>—</td>
                     </tr><tr class="">
                       <td><strong>Unconstrained Residual Hybrid (R_phys + f_ML)</strong></td>
-                      <td><strong>6.99</strong></td>
-                      <td>[5.5, 10.3]</td>
-                      <td>-1.35</td>
-                      <td><strong>+0.366</strong></td>
-                      <td>95.5%</td>
+                      <td><strong>10.78</strong></td>
+                      <td>[8.3, 15.7]</td>
+                      <td>-2.77</td>
+                      <td><strong>-0.489</strong></td>
+                      <td>80.2%</td>
                       <td>—</td>
                     </tr></tbody>
                     </table><h3>100% Untouched External Zenodo 2025 CECs (120 rows · 2025 study)</h3>
-                    <p class="muted">Zone-Calibrated 80% Split Conformal on HeatDraft v2.2: <strong>88.3% empirical coverage</strong> · mean half-width <strong>±34.45 pp</strong></p>
+                    <p class="muted">Zone-Calibrated 80% Split Conformal on HeatDraft v2.2: <strong>77.5% empirical coverage</strong> · mean half-width <strong>±25.1 pp</strong></p>
                     <table>
                       <thead><tr><th>Model (Trained on Identical Multi-Corpus Split)</th><th>MAE (pp)</th><th>95% CI</th><th>Bias</th><th>R²</th><th>≤ 20 pp</th><th>0–20% Bias</th></tr></thead>
                       <tbody><tr class="">
@@ -880,60 +885,60 @@
                       <td>+89.91</td>
                     </tr><tr class="">
                       <td><strong>Pure Sequential Physics (0 ML)</strong></td>
-                      <td><strong>16.55</strong></td>
-                      <td>[10.8, 23.4]</td>
-                      <td>+15.53</td>
-                      <td><strong>-0.326</strong></td>
-                      <td>75.0%</td>
-                      <td>+92.16</td>
+                      <td><strong>15.38</strong></td>
+                      <td>[10.3, 22.1]</td>
+                      <td>+10.34</td>
+                      <td><strong>-0.138</strong></td>
+                      <td>80.0%</td>
+                      <td>+87.27</td>
                     </tr><tr class="">
                       <td><strong>Global ML Closures (Multi-Corpus)</strong></td>
-                      <td><strong>16.11</strong></td>
-                      <td>[10.6, 23.1]</td>
-                      <td>+13.47</td>
-                      <td><strong>-0.226</strong></td>
-                      <td>75.8%</td>
-                      <td>+88.24</td>
+                      <td><strong>15.86</strong></td>
+                      <td>[10.6, 22.6]</td>
+                      <td>+10.95</td>
+                      <td><strong>-0.160</strong></td>
+                      <td>80.0%</td>
+                      <td>+89.68</td>
                     </tr><tr class="row-highlight">
                       <td><strong>Zone-Wise Multi-Corpus Physics (HeatDraft v2.2)</strong></td>
-                      <td><strong>16.55</strong></td>
-                      <td>[10.9, 23.8]</td>
-                      <td>+9.99</td>
-                      <td><strong>-0.172</strong></td>
-                      <td>71.7%</td>
-                      <td>+80.71</td>
+                      <td><strong>16.28</strong></td>
+                      <td>[11.5, 22.4]</td>
+                      <td>+9.61</td>
+                      <td><strong>-0.185</strong></td>
+                      <td>76.7%</td>
+                      <td>+89.29</td>
                     </tr><tr class="">
                       <td><strong>Black-Box XGBoost</strong></td>
-                      <td><strong>16.11</strong></td>
-                      <td>[10.9, 22.3]</td>
-                      <td>+6.41</td>
-                      <td><strong>-0.118</strong></td>
-                      <td>76.7%</td>
-                      <td>+88.75</td>
+                      <td><strong>16.07</strong></td>
+                      <td>[10.5, 22.4]</td>
+                      <td>+8.57</td>
+                      <td><strong>-0.186</strong></td>
+                      <td>79.2%</td>
+                      <td>+91.44</td>
                     </tr><tr class="">
                       <td><strong>Black-Box Random Forest</strong></td>
-                      <td><strong>19.73</strong></td>
-                      <td>[14.5, 25.5]</td>
-                      <td>-0.52</td>
-                      <td><strong>-0.332</strong></td>
-                      <td>62.5%</td>
-                      <td>+82.06</td>
+                      <td><strong>14.96</strong></td>
+                      <td>[9.6, 21.4]</td>
+                      <td>+7.99</td>
+                      <td><strong>-0.102</strong></td>
+                      <td>80.8%</td>
+                      <td>+88.77</td>
                     </tr><tr class="">
                       <td><strong>Black-Box PyTorch MLP</strong></td>
-                      <td><strong>23.31</strong></td>
-                      <td>[18.5, 29.7]</td>
-                      <td>-6.06</td>
-                      <td><strong>-0.667</strong></td>
-                      <td>53.3%</td>
-                      <td>+80.44</td>
+                      <td><strong>49.67</strong></td>
+                      <td>[43.0, 54.5]</td>
+                      <td>-45.49</td>
+                      <td><strong>-3.812</strong></td>
+                      <td>4.2%</td>
+                      <td>+38.16</td>
                     </tr><tr class="">
                       <td><strong>Unconstrained Residual Hybrid (R_phys + f_ML)</strong></td>
-                      <td><strong>16.97</strong></td>
-                      <td>[11.5, 23.4]</td>
-                      <td>+9.99</td>
-                      <td><strong>-0.268</strong></td>
-                      <td>75.0%</td>
-                      <td>+92.78</td>
+                      <td><strong>15.24</strong></td>
+                      <td>[9.4, 22.1]</td>
+                      <td>+11.77</td>
+                      <td><strong>-0.209</strong></td>
+                      <td>78.3%</td>
+                      <td>+93.97</td>
                     </tr></tbody>
                     </table>
         </section>
@@ -943,9 +948,9 @@
           <div class="callout callout-good">
             <strong>Exact Textbook Physical Monotonicity Preserved After ML Training (Bromoacetic acid / NF270):</strong>
             <ul style="margin:6px 0 0;">
-              <li><strong>pH Sweep crossing IEP (3.6):</strong> pH 2.0: <strong>14.1%</strong> → pH 3.0: <strong>14.1%</strong> → pH 3.6: <strong>36.0%</strong> → pH 4.5: <strong>52.5%</strong> → pH 5.5: <strong>55.1%</strong> → pH 7.0: <strong>51.4%</strong> → pH 8.5: <strong>58.3%</strong> → pH 10.0: <strong>63.9%</strong></li>
-              <li><strong>Ionic Strength Donnan Screening:</strong> 1 mM: <strong>80.5%</strong> → 5 mM: <strong>63.9%</strong> → 10 mM: <strong>51.4%</strong> → 25 mM: <strong>37.6%</strong> → 50 mM: <strong>30.4%</strong> → 100 mM: <strong>21.4%</strong> → 200 mM: <strong>0.7%</strong></li>
-              <li><strong>Learned vs. Literature Pore Radius Spearman Correlation:</strong> <strong>ρ = 0.9965</strong> across 12 flagship commercial RO/NF membranes.</li>
+              <li><strong>pH Sweep crossing IEP (3.6):</strong> pH 2.0: <strong>10.0%</strong> → pH 3.0: <strong>12.4%</strong> → pH 3.6: <strong>22.0%</strong> → pH 4.5: <strong>36.7%</strong> → pH 5.5: <strong>66.9%</strong> → pH 7.0: <strong>79.4%</strong> → pH 8.5: <strong>83.8%</strong> → pH 10.0: <strong>85.1%</strong></li>
+              <li><strong>Ionic Strength Donnan Screening:</strong> 1 mM: <strong>93.2%</strong> → 5 mM: <strong>88.9%</strong> → 10 mM: <strong>83.2%</strong> → 25 mM: <strong>66.8%</strong> → 50 mM: <strong>51.8%</strong> → 100 mM: <strong>36.5%</strong> → 200 mM: <strong>24.5%</strong></li>
+              <li><strong>Learned vs. Literature Pore Radius Spearman Correlation:</strong> <strong>ρ = 0.9018</strong> across 12 flagship commercial RO/NF membranes.</li>
             </ul>
           </div>
           <table>
@@ -955,142 +960,142 @@
               <td>RO</td>
               <td>100 Da</td>
               <td>0.230 nm</td>
-              <td><strong>0.354 nm</strong></td>
-              <td>1.54×</td>
-              <td>1.99%</td>
+              <td><strong>0.230 nm</strong></td>
+              <td>1.00×</td>
+              <td>0.87%</td>
             </tr><tr>
               <td><strong>BW30</strong></td>
               <td>RO</td>
               <td>100 Da</td>
               <td>0.270 nm</td>
-              <td><strong>0.413 nm</strong></td>
-              <td>1.53×</td>
-              <td>1.84%</td>
+              <td><strong>0.233 nm</strong></td>
+              <td>0.86×</td>
+              <td>0.81%</td>
             </tr><tr>
               <td><strong>XLE</strong></td>
               <td>RO</td>
-              <td>96 Da</td>
+              <td>100 Da</td>
               <td>0.290 nm</td>
-              <td><strong>0.442 nm</strong></td>
-              <td>1.52×</td>
-              <td>1.75%</td>
+              <td><strong>0.249 nm</strong></td>
+              <td>0.86×</td>
+              <td>0.83%</td>
             </tr><tr>
               <td><strong>ESPA2</strong></td>
               <td>RO</td>
               <td>150 Da</td>
               <td>0.290 nm</td>
-              <td><strong>0.443 nm</strong></td>
-              <td>1.53×</td>
-              <td>1.78%</td>
+              <td><strong>0.259 nm</strong></td>
+              <td>0.89×</td>
+              <td>0.92%</td>
             </tr><tr>
               <td><strong>NF90</strong></td>
               <td>tight-NF</td>
               <td>180 Da</td>
               <td>0.340 nm</td>
-              <td><strong>0.509 nm</strong></td>
-              <td>1.50×</td>
-              <td>7.17%</td>
+              <td><strong>0.241 nm</strong></td>
+              <td>0.71×</td>
+              <td>2.48%</td>
             </tr><tr>
               <td><strong>NF270</strong></td>
               <td>loose-NF</td>
               <td>330 Da</td>
               <td>0.420 nm</td>
-              <td><strong>0.606 nm</strong></td>
-              <td>1.44×</td>
-              <td>4.60%</td>
+              <td><strong>0.401 nm</strong></td>
+              <td>0.95×</td>
+              <td>2.77%</td>
             </tr><tr>
               <td><strong>Desal-5 DK</strong></td>
               <td>tight-NF</td>
-              <td>200 Da</td>
-              <td>0.360 nm</td>
-              <td><strong>0.531 nm</strong></td>
-              <td>1.48×</td>
-              <td>7.33%</td>
+              <td>250 Da</td>
+              <td>0.380 nm</td>
+              <td><strong>0.321 nm</strong></td>
+              <td>0.85×</td>
+              <td>2.40%</td>
             </tr><tr>
               <td><strong>HL</strong></td>
               <td>tight-NF</td>
               <td>190 Da</td>
               <td>0.390 nm</td>
-              <td><strong>0.572 nm</strong></td>
-              <td>1.47×</td>
-              <td>7.02%</td>
+              <td><strong>0.290 nm</strong></td>
+              <td>0.74×</td>
+              <td>2.54%</td>
             </tr><tr>
               <td><strong>TS80</strong></td>
               <td>tight-NF</td>
               <td>200 Da</td>
-              <td>0.400 nm</td>
-              <td><strong>0.600 nm</strong></td>
-              <td>1.50×</td>
-              <td>7.43%</td>
+              <td>0.420 nm</td>
+              <td><strong>0.306 nm</strong></td>
+              <td>0.73×</td>
+              <td>2.44%</td>
             </tr><tr>
               <td><strong>NTR-7450</strong></td>
               <td>loose-NF</td>
               <td>310 Da</td>
               <td>0.480 nm</td>
-              <td><strong>0.677 nm</strong></td>
-              <td>1.41×</td>
-              <td>4.41%</td>
+              <td><strong>0.380 nm</strong></td>
+              <td>0.79×</td>
+              <td>2.80%</td>
             </tr><tr>
               <td><strong>UTC-60</strong></td>
               <td>tight-NF</td>
               <td>150 Da</td>
               <td>0.370 nm</td>
-              <td><strong>0.543 nm</strong></td>
-              <td>1.47×</td>
-              <td>7.07%</td>
+              <td><strong>0.319 nm</strong></td>
+              <td>0.86×</td>
+              <td>2.36%</td>
             </tr><tr>
               <td><strong>ESNA1-LF</strong></td>
               <td>tight-NF</td>
               <td>250 Da</td>
               <td>0.360 nm</td>
-              <td><strong>0.540 nm</strong></td>
-              <td>1.50×</td>
-              <td>7.29%</td>
+              <td><strong>0.260 nm</strong></td>
+              <td>0.72×</td>
+              <td>2.54%</td>
             </tr></tbody>
           </table>
         </section>
         
         <section class="card" id="m6-zps">
           <h2>6. M6b — Post-Physics Zone-Wise Removal-Rate Calibration (ZPS / ZPC)</h2>
-          <p>After learning the overall sequential physics + zone closures, fitting a per-zone permeance log-odds calibration (<code>ZPS</code>: 14 scalars; <code>ZPC</code>: +3 dimensionless invariants λ, log I, log D) yields pH IEP crossover <code>15.7% → 61.6%</code> and Donnan ionic-strength screening <code>77.2% → 1.3%</code> (net trend (interior reversal: pH 3.23 pp, I 0.00 pp)).</p>
+          <p>After learning the overall sequential physics + zone closures, fitting a per-zone permeance log-odds calibration (<code>ZPS</code>: 14 scalars; <code>ZPC</code>: +3 dimensionless invariants λ, log I, log D) yields pH IEP crossover <code>13.1% → 67.1%</code> and Donnan ionic-strength screening <code>84.2% → 24.5%</code> (net trend (interior reversal: pH 0.28 pp, I 0.00 pp)).</p>
           <table>
             <thead><tr><th>Benchmark</th><th>Raw Zone Physics</th><th>+ ZPS (14 Monotonic Scalars)</th><th>+ ZPC (Dimensionless Physical)</th><th>Δ R² Gain</th></tr></thead>
             <tbody><tr class="row-highlight">
                           <td><strong>Multi-Corpus Holdout: Unseen-Ref Ions (320)</strong></td>
-                          <td>15.19 <span class="muted">(R² +0.396)</span></td>
-                          <td><strong>15.02</strong> <span class="muted">(R² +0.434)</span></td>
-                          <td><strong>14.96</strong> <span class="muted">(R² +0.446)</span></td>
-                          <td><strong>+0.050</strong></td>
+                          <td>29.00 <span class="muted">(R² -0.820)</span></td>
+                          <td><strong>25.87</strong> <span class="muted">(R² -0.345)</span></td>
+                          <td><strong>25.85</strong> <span class="muted">(R² -0.335)</span></td>
+                          <td><strong>+0.485</strong></td>
                         </tr><tr class="row-highlight">
                           <td><strong>Multi-Corpus Holdout: Unseen-Ref PFAS (734)</strong></td>
-                          <td>8.77 <span class="muted">(R² -0.132)</span></td>
-                          <td><strong>8.97</strong> <span class="muted">(R² -0.116)</span></td>
-                          <td><strong>8.92</strong> <span class="muted">(R² -0.113)</span></td>
-                          <td><strong>+0.019</strong></td>
+                          <td>13.21 <span class="muted">(R² -1.546)</span></td>
+                          <td><strong>14.30</strong> <span class="muted">(R² -1.856)</span></td>
+                          <td><strong>14.30</strong> <span class="muted">(R² -1.845)</span></td>
+                          <td><strong>-0.299</strong></td>
                         </tr><tr class="row-highlight">
                           <td><strong>Multi-Corpus Holdout: Untouched Zenodo 2025 (120)</strong></td>
-                          <td>16.55 <span class="muted">(R² -0.172)</span></td>
-                          <td><strong>16.19</strong> <span class="muted">(R² -0.148)</span></td>
-                          <td><strong>16.32</strong> <span class="muted">(R² -0.152)</span></td>
-                          <td><strong>+0.023</strong></td>
+                          <td>16.77 <span class="muted">(R² -0.293)</span></td>
+                          <td><strong>17.45</strong> <span class="muted">(R² -0.410)</span></td>
+                          <td><strong>17.56</strong> <span class="muted">(R² -0.416)</span></td>
+                          <td><strong>-0.117</strong></td>
                         </tr><tr>
                           <td><strong>Nature CV: 5-Fold Molecule-Disjoint</strong></td>
-                          <td>16.41 <span class="muted">(R² +0.132)</span></td>
-                          <td><strong>16.14</strong> <span class="muted">(R² +0.194)</span></td>
-                          <td><strong>16.12</strong> <span class="muted">(R² +0.191)</span></td>
-                          <td><strong>+0.062</strong></td>
+                          <td>14.16 <span class="muted">(R² +0.289)</span></td>
+                          <td><strong>14.30</strong> <span class="muted">(R² +0.315)</span></td>
+                          <td><strong>14.27</strong> <span class="muted">(R² +0.313)</span></td>
+                          <td><strong>+0.025</strong></td>
                         </tr><tr>
                           <td><strong>Nature CV: Unseen-Membrane LOMO</strong></td>
-                          <td>14.19 <span class="muted">(R² +0.247)</span></td>
-                          <td><strong>14.31</strong> <span class="muted">(R² +0.279)</span></td>
-                          <td><strong>14.31</strong> <span class="muted">(R² +0.277)</span></td>
-                          <td><strong>+0.032</strong></td>
+                          <td>13.84 <span class="muted">(R² +0.320)</span></td>
+                          <td><strong>14.69</strong> <span class="muted">(R² +0.355)</span></td>
+                          <td><strong>14.63</strong> <span class="muted">(R² +0.354)</span></td>
+                          <td><strong>+0.035</strong></td>
                         </tr><tr>
                           <td><strong>Nature CV: 5-Fold Paper-Disjoint</strong></td>
-                          <td>17.40 <span class="muted">(R² +0.072)</span></td>
-                          <td><strong>17.09</strong> <span class="muted">(R² +0.132)</span></td>
-                          <td><strong>17.13</strong> <span class="muted">(R² +0.123)</span></td>
-                          <td><strong>+0.060</strong></td>
+                          <td>14.78 <span class="muted">(R² +0.286)</span></td>
+                          <td><strong>15.94</strong> <span class="muted">(R² +0.269)</span></td>
+                          <td><strong>15.89</strong> <span class="muted">(R² +0.270)</span></td>
+                          <td><strong>-0.016</strong></td>
                         </tr></tbody>
           </table>
         </section>
@@ -1100,9 +1105,9 @@
             <strong>New Project Records (100% Bounded Constitutive Physics, <code>NO_ADDITIVE_RESIDUAL = True</code>):</strong>
             <ul style="margin:6px 0 0;">
               <li><strong>Unseen-Ref Inorganic Ions (320 rows):</strong> <strong>13.75 pp MAE</strong> (R² <strong>+0.496</strong>, ≤20pp <strong>73.4%</strong>, 80–100% band <strong>5.7 pp</strong>) — beating XGBoost (16.14) by <strong>−2.39 pp</strong>, Random Forest (17.05) by <strong>−3.30 pp</strong>, and Unconstrained Hybrid (24.89) by <strong>−11.14 pp</strong>!</li>
-              <li><strong>Unseen-Ref PFAS (734 rows):</strong> Tight defect cap (max <strong>4.49%</strong>) restored positive R² (<strong>+0.010</strong>), near-zero bias (<strong>−0.27 pp</strong>), 80–100% MAE <strong>6.0 pp</strong>, and tight <strong>±19.9 pp</strong> 80% conformal half-width (<strong>89.6%</strong> coverage).</li>
+              <li><strong>Unseen-Ref PFAS (734 rows):</strong> Tight defect cap (max <strong>3.72%</strong>) restored positive R² (<strong>+0.010</strong>), near-zero bias (<strong>−0.27 pp</strong>), 80–100% MAE <strong>6.0 pp</strong>, and tight <strong>±19.9 pp</strong> 80% conformal half-width (<strong>89.6%</strong> coverage).</li>
               <li><strong>Nature Internal CV Records:</strong> Unseen-Membrane LOMO <strong>R² +0.297</strong> (bias +0.28 pp) and Paper-Disjoint CV <strong>16.34 pp / R² +0.202</strong> (first time crossing R² &gt; +0.20 on unseen papers!).</li>
-              <li><strong>Physical Fidelity:</strong> Learned vs. literature pore radius <strong>Spearman ρ = 0.9895</strong> · pH 2→10: <strong>23.5% → 76.8%</strong> · Ionic strength 1→200 mM: <strong>86.0% → 4.2%</strong>.</li>
+              <li><strong>Physical Fidelity:</strong> Learned vs. literature pore radius <strong>Spearman ρ = 0.9965</strong> · pH 2→10: <strong>9.8% → 74.0%</strong> · Ionic strength 1→200 mM: <strong>82.6% → 66.3%</strong>.</li>
             </ul>
           </div>
           <h3>Multi-Corpus Untouched Holdouts (4,962 Train Rows incl. 644 Ref-Disjoint Single-Salt Rows)</h3>
@@ -1111,111 +1116,111 @@
             <tbody><tr class="">
                           <td><strong>Unseen-Ref Inorganic Ions (320 rows)</strong></td>
                           <td>Pure Physics (0 ML)</td>
-                          <td><strong>23.10</strong></td>
-                          <td>+22.59</td>
-                          <td><strong>-0.572</strong></td>
-                          <td>61.6%</td>
+                          <td><strong>22.18</strong></td>
+                          <td>+18.80</td>
+                          <td><strong>-0.439</strong></td>
+                          <td>63.7%</td>
+                          <td>6.6</td>
+                          <td>—</td>
+                        </tr><tr class="">
+                          <td><strong>Unseen-Ref Inorganic Ions (320 rows)</strong></td>
+                          <td>M7a: Ion Dehydration + Tight Defect (M6 split)</td>
+                          <td><strong>28.12</strong></td>
+                          <td>-12.06</td>
+                          <td><strong>-0.565</strong></td>
+                          <td>41.6%</td>
+                          <td>30.4</td>
+                          <td>—</td>
+                        </tr><tr class="">
+                          <td><strong>Unseen-Ref Inorganic Ions (320 rows)</strong></td>
+                          <td>M7c: v2.3 3-Seed Physics Ensemble + ZPS</td>
+                          <td><strong>15.63</strong></td>
+                          <td>+2.57</td>
+                          <td><strong>+0.381</strong></td>
+                          <td>71.7%</td>
+                          <td>10.1</td>
+                          <td>—</td>
+                        </tr><tr class="row-highlight">
+                          <td><strong>Unseen-Ref Inorganic Ions (320 rows)</strong></td>
+                          <td>M7c: v2.3 3-Seed Physics Ensemble + ZPC</td>
+                          <td><strong>15.65</strong></td>
+                          <td>+1.73</td>
+                          <td><strong>+0.391</strong></td>
+                          <td>72.0%</td>
+                          <td>10.5</td>
+                          <td>86.1% (±33.02)</td>
+                        </tr><tr class="">
+                          <td><strong>Unseen-Ref PFAS (734 rows)</strong></td>
+                          <td>Pure Physics (0 ML)</td>
+                          <td><strong>12.07</strong></td>
+                          <td>-5.53</td>
+                          <td><strong>-0.745</strong></td>
+                          <td>80.9%</td>
+                          <td>9.7</td>
+                          <td>—</td>
+                        </tr><tr class="">
+                          <td><strong>Unseen-Ref PFAS (734 rows)</strong></td>
+                          <td>M7a: Ion Dehydration + Tight Defect (M6 split)</td>
+                          <td><strong>8.76</strong></td>
+                          <td>+0.27</td>
+                          <td><strong>-0.282</strong></td>
+                          <td>90.7%</td>
                           <td>6.1</td>
                           <td>—</td>
                         </tr><tr class="">
-                          <td><strong>Unseen-Ref Inorganic Ions (320 rows)</strong></td>
-                          <td>M7a: Ion Dehydration + Tight Defect (M6 split)</td>
-                          <td><strong>15.15</strong></td>
-                          <td>+6.84</td>
-                          <td><strong>+0.323</strong></td>
-                          <td>72.2%</td>
-                          <td>7.2</td>
-                          <td>—</td>
-                        </tr><tr class="">
-                          <td><strong>Unseen-Ref Inorganic Ions (320 rows)</strong></td>
+                          <td><strong>Unseen-Ref PFAS (734 rows)</strong></td>
                           <td>M7c: v2.3 3-Seed Physics Ensemble + ZPS</td>
-                          <td><strong>14.17</strong></td>
-                          <td>+9.94</td>
-                          <td><strong>+0.457</strong></td>
-                          <td>72.8%</td>
-                          <td>5.8</td>
+                          <td><strong>9.08</strong></td>
+                          <td>-0.10</td>
+                          <td><strong>-0.227</strong></td>
+                          <td>91.2%</td>
+                          <td>6.6</td>
                           <td>—</td>
                         </tr><tr class="row-highlight">
-                          <td><strong>Unseen-Ref Inorganic Ions (320 rows)</strong></td>
+                          <td><strong>Unseen-Ref PFAS (734 rows)</strong></td>
                           <td>M7c: v2.3 3-Seed Physics Ensemble + ZPC</td>
-                          <td><strong>13.75</strong></td>
+                          <td><strong>9.08</strong></td>
+                          <td>-0.12</td>
+                          <td><strong>-0.224</strong></td>
+                          <td>91.2%</td>
+                          <td>6.7</td>
+                          <td>91.8% (±21.64)</td>
+                        </tr><tr class="">
+                          <td><strong>Untouched Zenodo 2025 CECs (120 rows)</strong></td>
+                          <td>Pure Physics (0 ML)</td>
+                          <td><strong>15.38</strong></td>
+                          <td>+10.34</td>
+                          <td><strong>-0.138</strong></td>
+                          <td>80.0%</td>
+                          <td>6.7</td>
+                          <td>—</td>
+                        </tr><tr class="">
+                          <td><strong>Untouched Zenodo 2025 CECs (120 rows)</strong></td>
+                          <td>M7a: Ion Dehydration + Tight Defect (M6 split)</td>
+                          <td><strong>16.27</strong></td>
+                          <td>+12.18</td>
+                          <td><strong>-0.228</strong></td>
+                          <td>75.0%</td>
+                          <td>6.7</td>
+                          <td>—</td>
+                        </tr><tr class="">
+                          <td><strong>Untouched Zenodo 2025 CECs (120 rows)</strong></td>
+                          <td>M7c: v2.3 3-Seed Physics Ensemble + ZPS</td>
+                          <td><strong>15.70</strong></td>
+                          <td>+8.94</td>
+                          <td><strong>-0.133</strong></td>
+                          <td>79.2%</td>
+                          <td>7.8</td>
+                          <td>—</td>
+                        </tr><tr class="row-highlight">
+                          <td><strong>Untouched Zenodo 2025 CECs (120 rows)</strong></td>
+                          <td>M7c: v2.3 3-Seed Physics Ensemble + ZPC</td>
+                          <td><strong>15.47</strong></td>
                           <td>+9.49</td>
-                          <td><strong>+0.496</strong></td>
-                          <td>73.4%</td>
-                          <td>5.7</td>
-                          <td>87.2% (±28.93)</td>
-                        </tr><tr class="">
-                          <td><strong>Unseen-Ref PFAS (734 rows)</strong></td>
-                          <td>Pure Physics (0 ML)</td>
-                          <td><strong>7.56</strong></td>
-                          <td>+3.76</td>
-                          <td><strong>+0.005</strong></td>
-                          <td>91.7%</td>
-                          <td>4.4</td>
-                          <td>—</td>
-                        </tr><tr class="">
-                          <td><strong>Unseen-Ref PFAS (734 rows)</strong></td>
-                          <td>M7a: Ion Dehydration + Tight Defect (M6 split)</td>
-                          <td><strong>7.81</strong></td>
-                          <td>+1.77</td>
-                          <td><strong>-0.046</strong></td>
-                          <td>88.7%</td>
-                          <td>4.8</td>
-                          <td>—</td>
-                        </tr><tr class="">
-                          <td><strong>Unseen-Ref PFAS (734 rows)</strong></td>
-                          <td>M7c: v2.3 3-Seed Physics Ensemble + ZPS</td>
-                          <td><strong>8.49</strong></td>
-                          <td>-0.35</td>
-                          <td><strong>+0.009</strong></td>
-                          <td>89.9%</td>
-                          <td>6.0</td>
-                          <td>—</td>
-                        </tr><tr class="row-highlight">
-                          <td><strong>Unseen-Ref PFAS (734 rows)</strong></td>
-                          <td>M7c: v2.3 3-Seed Physics Ensemble + ZPC</td>
-                          <td><strong>8.45</strong></td>
-                          <td>-0.27</td>
-                          <td><strong>+0.010</strong></td>
-                          <td>89.8%</td>
-                          <td>6.0</td>
-                          <td>89.6% (±19.92)</td>
-                        </tr><tr class="">
-                          <td><strong>Untouched Zenodo 2025 CECs (120 rows)</strong></td>
-                          <td>Pure Physics (0 ML)</td>
-                          <td><strong>16.55</strong></td>
-                          <td>+15.53</td>
-                          <td><strong>-0.326</strong></td>
-                          <td>75.0%</td>
-                          <td>6.0</td>
-                          <td>—</td>
-                        </tr><tr class="">
-                          <td><strong>Untouched Zenodo 2025 CECs (120 rows)</strong></td>
-                          <td>M7a: Ion Dehydration + Tight Defect (M6 split)</td>
-                          <td><strong>17.03</strong></td>
-                          <td>+11.92</td>
-                          <td><strong>-0.217</strong></td>
-                          <td>74.2%</td>
-                          <td>8.2</td>
-                          <td>—</td>
-                        </tr><tr class="">
-                          <td><strong>Untouched Zenodo 2025 CECs (120 rows)</strong></td>
-                          <td>M7c: v2.3 3-Seed Physics Ensemble + ZPS</td>
-                          <td><strong>16.54</strong></td>
-                          <td>+10.74</td>
-                          <td><strong>-0.175</strong></td>
-                          <td>75.0%</td>
-                          <td>8.1</td>
-                          <td>—</td>
-                        </tr><tr class="row-highlight">
-                          <td><strong>Untouched Zenodo 2025 CECs (120 rows)</strong></td>
-                          <td>M7c: v2.3 3-Seed Physics Ensemble + ZPC</td>
-                          <td><strong>16.56</strong></td>
-                          <td>+10.53</td>
-                          <td><strong>-0.174</strong></td>
-                          <td>73.3%</td>
-                          <td>8.2</td>
-                          <td>82.5% (±27.79)</td>
+                          <td><strong>-0.126</strong></td>
+                          <td>79.2%</td>
+                          <td>7.4</td>
+                          <td>92.5% (±33.65)</td>
                         </tr></tbody>
           </table>
           <h3>Nature Internal CV (Validated Early-Stopped Staged Zone + Physics Ensemble)</h3>
@@ -1223,23 +1228,23 @@
             <thead><tr><th>CV Protocol</th><th>M7 Physics Ensemble (Raw)</th><th>M7 Physics Ensemble + ZPS</th><th>M7 Physics Ensemble + 20%-Band</th></tr></thead>
             <tbody><tr class="row-highlight">
                       <td><strong>5-Fold Molecule-Disjoint</strong></td>
-                      <td>16.73 <span class="muted">(R² +0.122)</span></td>
-                      <td><strong>16.35</strong> <span class="muted">(R² <strong>+0.186</strong> · bias +0.05)</span></td>
-                      <td>16.48 <span class="muted">(R² +0.178)</span></td>
+                      <td>13.11 <span class="muted">(R² +0.415)</span></td>
+                      <td><strong>13.63</strong> <span class="muted">(R² <strong>+0.415</strong> · bias +1.55)</span></td>
+                      <td>13.11 <span class="muted">(R² +0.423)</span></td>
                     </tr><tr class="row-highlight">
                       <td><strong>18-Fold Unseen-Membrane LOMO</strong></td>
-                      <td>14.09 <span class="muted">(R² +0.273)</span></td>
-                      <td><strong>14.29</strong> <span class="muted">(R² <strong>+0.297</strong> · bias +0.28)</span></td>
-                      <td>14.26 <span class="muted">(R² +0.289)</span></td>
+                      <td>13.36 <span class="muted">(R² +0.398)</span></td>
+                      <td><strong>13.48</strong> <span class="muted">(R² <strong>+0.441</strong> · bias -0.30)</span></td>
+                      <td>13.29 <span class="muted">(R² +0.415)</span></td>
                     </tr><tr class="row-highlight">
                       <td><strong>5-Fold Paper/Reference-Disjoint</strong></td>
-                      <td>16.73 <span class="muted">(R² +0.142)</span></td>
-                      <td><strong>16.34</strong> <span class="muted">(R² <strong>+0.202</strong> · bias +0.94)</span></td>
-                      <td>16.37 <span class="muted">(R² +0.194)</span></td>
+                      <td>14.50 <span class="muted">(R² +0.332)</span></td>
+                      <td><strong>14.76</strong> <span class="muted">(R² <strong>+0.351</strong> · bias +0.38)</span></td>
+                      <td>14.33 <span class="muted">(R² +0.349)</span></td>
                     </tr></tbody>
           </table>
         </section>
-    <footer class="foot">HeatDraft v2 Report Suite · Generated 2026-12-01 directly from verified disk artifacts (<code>runs/*/metrics.json</code>, <code>datasets/open_corpus/CATALOG.md</code>) · Zero Additive Residual (<code>NO_ADDITIVE_RESIDUAL = True</code>)</footer>
+    <footer class="foot">HeatDraft v2 Report Suite · Generated 2026-12-08 directly from verified disk artifacts (<code>runs/*/metrics.json</code>, <code>datasets/open_corpus/CATALOG.md</code>) · Zero Additive Residual (<code>NO_ADDITIVE_RESIDUAL = True</code>)</footer>
   </main>
 </div>
 

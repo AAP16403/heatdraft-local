@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102229">
+<title>HeatDraft — Project Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #15252a;
+    --muted: #637276;
+    --paper: #f3f2ea;
+    --card: #fffefa;
+    --night: #102229;
+    --night-2: #19333a;
+    --line: #d9dfd8;
+    --mint: #b8ef8b;
+    --aqua: #87d9cf;
+    --amber: #f2b96f;
+    --lav: #c5b8f2;
+    --coral: #f18d78;
+    --shadow: 0 18px 50px rgba(28, 45, 44, .08);
+    --serif: "Fraunces", Georgia, "Times New Roman", serif;
+    --sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.62 var(--sans); }
+  a { color: inherit; }
+  .reading-progress { position: fixed; top: 0; left: 0; z-index: 31; width: 100%; height: 3px; pointer-events: none; background: rgba(184,239,139,.12); }
+  .reading-progress span { display: block; width: 100%; height: 100%; background: linear-gradient(90deg,var(--mint),var(--aqua)); box-shadow: 0 0 12px rgba(135,217,207,.6); transform: scaleX(0); transform-origin: left center; }
+  .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 12px clamp(18px, 5vw, 76px); color: #e9f0e9; background: rgba(16,34,41,.96); border-bottom: 1px solid rgba(255,255,255,.09); backdrop-filter: blur(14px); }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-size: .9rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .brand-mark { display: inline-grid; place-items: center; width: 27px; height: 27px; color: var(--night); background: var(--mint); border-radius: 50%; font: 700 14px var(--serif); }
+  .top-links { display: flex; min-width: 0; max-width: 74vw; flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-end; gap: 5px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .top-links::-webkit-scrollbar { display: none; }
+  .top-links a { flex: 0 0 auto; color: #c7d4cf; text-decoration: none; padding: 7px 11px; border: 1px solid transparent; border-radius: 99px; font-size: .74rem; font-weight: 650; white-space: nowrap; scroll-snap-align: center; transition: color .22s ease, background .22s ease, border-color .22s ease, transform .22s ease; }
+  .top-links a:hover, .top-links a[aria-current="location"] { color: var(--night); border-color: rgba(184,239,139,.45); background: var(--mint); }
+  .top-links a:hover { transform: translateY(-1px); }
+  .top-links .portal-link { border-color: rgba(199,212,207,.23); }
+  a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+  .hero { position: relative; overflow: hidden; padding: clamp(56px, 8vw, 108px) clamp(22px, 8vw, 124px) 54px; color: #f4f4e9; background: radial-gradient(circle at 79% 27%, rgba(135,217,207,.18), transparent 26%), radial-gradient(circle at 13% 110%, rgba(184,239,139,.14), transparent 35%), linear-gradient(130deg, #102229 0%, #19333a 62%, #1b3e43 100%); }
+  .hero::before { content: ""; position: absolute; inset: 0; opacity: .2; pointer-events: none; background-image: linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px); background-size: 48px 48px; mask-image: linear-gradient(90deg, transparent, #000 60%); }
+  .hero-inner { position: relative; z-index: 1; max-width: 1320px; margin: auto; }
+  .hero-kicker, .eyebrow { font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+  .hero-kicker { display: flex; align-items: center; gap: 11px; color: var(--mint); }
+  .hero-kicker::before { content: ""; width: 31px; height: 1px; background: var(--mint); }
+  h1 { max-width: 920px; margin: 20px 0 20px; font: 400 clamp(3rem, 7.2vw, 6.6rem)/.98 var(--serif); letter-spacing: -.055em; }
+  h1 em { color: var(--mint); font-weight: 400; }
+  .hero-copy { max-width: 700px; margin: 0; color: #c7d5d0; font-size: clamp(1rem, 1.5vw, 1.2rem); }
+  .hero-equation { display: flex; flex-wrap: wrap; align-items: center; gap: 11px; margin-top: 35px; color: #f2f2e8; font: 1rem var(--serif); }
+  .hero-equation .node { padding: 7px 12px; border: 1px solid rgba(199,213,208,.25); border-radius: 99px; background: rgba(255,255,255,.04); }
+  .hero-equation .arrow { color: var(--mint); font: 1.25rem var(--sans); }
+  .hero-art { position: absolute; top: 50%; right: clamp(18px, 8vw, 130px); width: min(30vw, 390px); aspect-ratio: 1; transform: translateY(-43%); opacity: .83; }
+  .hero-art .ring { position: absolute; inset: 7%; border: 1px solid rgba(184,239,139,.35); border-radius: 50%; animation: orbit 24s linear infinite; }
+  .hero-art .ring:nth-child(2) { inset: 20%; border-color: rgba(135,217,207,.42); animation-direction: reverse; animation-duration: 18s; }
+  .hero-art .ring:nth-child(3) { inset: 34%; border-color: rgba(242,185,111,.44); animation-duration: 30s; }
+  .hero-art .core { position: absolute; inset: 43%; display: grid; place-items: center; color: var(--night); background: var(--mint); border-radius: 50%; box-shadow: 0 0 45px rgba(184,239,139,.4); font: 700 clamp(1.2rem,3vw,2rem) var(--serif); }
+  .hero-art .dot { position: absolute; width: 13px; height: 13px; border-radius: 50%; background: var(--aqua); box-shadow: 0 0 18px rgba(135,217,207,.6); }
+  .hero-art .dot.d1 { top: 12%; left: 25%; }.hero-art .dot.d2 { bottom: 14%; right: 17%; background: var(--amber); }.hero-art .dot.d3 { top: 48%; right: 4%; width: 8px; height: 8px; }
+  @keyframes orbit { to { transform: rotate(360deg); } }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 42px; color: #99ada7; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; }
+  .hero-meta strong { color: #e9f0e9; font-weight: 700; }
+  main { width: min(1220px, calc(100% - 40px)); margin: auto; }
+  section { padding: 76px 0; border-bottom: 1px solid var(--line); }
+  .section-head { display: grid; grid-template-columns: minmax(0, .8fr) minmax(240px, 1.2fr); align-items: end; gap: 26px; margin-bottom: 29px; }
+  .eyebrow { color: #54766d; }
+  h2 { margin: 8px 0 0; font: 400 clamp(2.1rem, 4vw, 3.6rem)/1.03 var(--serif); letter-spacing: -.04em; }
+  .section-head p { max-width: 590px; margin: 0; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 9px; margin: 20px 0 28px; }
+  .legend span, .tag { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; color: #34484a; background: rgba(255,255,255,.55); border: 1px solid var(--line); border-radius: 99px; font-size: .71rem; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+  .legend i { width: 8px; height: 8px; border-radius: 50%; background: var(--aqua); }
+  .legend .law i { background: #3c9388; }.legend .gate i { background: #d48c3e; }.legend .ml i { background: #8d70cc; }
+  .chain-wrap { padding: 24px; border: 1px solid #d4ddd4; border-radius: 22px; background: rgba(255,255,255,.48); box-shadow: var(--shadow); }
+  .chain { display: grid; grid-template-columns: repeat(5, minmax(110px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: chain -1; }
+  .chain[start="6"] { counter-reset: chain 4; }
+  .chain li { position: relative; display: flex; min-height: 115px; flex-direction: column; justify-content: space-between; padding: 13px 14px 15px; border: 1px solid #d6ded5; border-radius: 14px; background: linear-gradient(145deg, #fffefa, #fbfcf5); counter-increment: chain; box-shadow: 0 6px 16px rgba(28,45,44,.035); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+  .chain li:hover { transform: translateY(-4px); border-color: #9bc9b7; box-shadow: 0 14px 25px rgba(28,45,44,.11); }
+  .chain li::before { content: counter(chain, decimal-leading-zero); display: grid; place-items: center; width: 29px; height: 29px; color: #446b61; border: 1px solid #c8d9ce; border-radius: 50%; background: #f3f7ef; font: 600 .72rem var(--serif); letter-spacing: .02em; }
+  .chain:not([start="6"]) li:not(:last-child)::after { content: "⟶"; position: absolute; z-index: 2; top: 39%; right: -19px; width: 26px; color: #438c7e; text-shadow: 0 0 8px rgba(67,140,126,.22); background: var(--paper); text-align: center; font-size: 1.25rem; font-weight: 800; }
+  .chain[start="6"] { direction: rtl; }
+  .chain[start="6"] li { direction: ltr; }
+  .chain[start="6"] li:not(:last-child)::after { content: "⟵"; position: absolute; z-index: 2; top: 39%; left: -19px; width: 26px; color: #438c7e; text-shadow: 0 0 8px rgba(67,140,126,.22); background: var(--paper); text-align: center; font-size: 1.25rem; font-weight: 800; }
+  .chain b { font: 400 1.12rem/1.14 var(--serif); letter-spacing: -.015em; }
+  .chain small { color: #617477; font-size: .69rem; }
+  .chain .is-gate { border-top: 3px solid var(--amber); }.chain .is-ml { border-top: 3px solid var(--lav); }.chain .is-law { border-top: 3px solid var(--aqua); }
+  .chain .second-row-start { grid-column: 5; }
+  .turn { grid-column: 1 / -1; justify-self: stretch; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 7px; color: #66847b; font-size: .69rem; font-weight: 700; letter-spacing: .08em; text-align: center; text-transform: uppercase; }
+  .turn::before, .turn::after { content: ""; width: min(20%, 140px); height: 1px; background: linear-gradient(90deg, transparent, #abc9bb); }
+  .turn::after { transform: scaleX(-1); }
+  .branch-box { margin-top: 17px; padding: 19px 21px; border: 1px solid #c7d8ce; border-radius: 16px; background: #e7eee5; }
+  .branch-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 13px; }
+  .branch-title strong { font: 400 1.3rem var(--serif); }.branch-title span { color: var(--muted); font-size: .75rem; }
+  .branches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .branch { padding: 13px; border: 1px solid #cfdbd2; border-radius: 12px; background: rgba(255,255,255,.6); }
+  .branch b { display: block; color: #2d5652; font-size: .75rem; letter-spacing: .08em; }.branch span { display: block; margin-top: 3px; font: 1.02rem var(--serif); }
+  .chain-output { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 16px; color: #315954; font: 1.1rem var(--serif); }
+  .chain-output .line { width: 52px; height: 1px; background: #7ba197; }
+  .chain-note { margin: 16px 3px 0; color: var(--muted); font-size: .79rem; }
+  .explainer-panel { display: grid; grid-template-columns: minmax(220px,.78fr) minmax(0,1.22fr); align-items: center; gap: 22px; margin: 22px 0 0; padding: clamp(20px,3vw,29px); color: #edf5ed; border: 1px solid #314e4c; border-radius: 20px; background: radial-gradient(circle at 0 0,rgba(184,239,139,.11),transparent 38%), linear-gradient(140deg,#142d34,#203e3d); box-shadow: var(--shadow); }
+  .explainer-copy .eyebrow { color: var(--mint); }.explainer-copy h3 { margin: 7px 0 9px; font: 400 clamp(1.45rem,2.4vw,2rem)/1.08 var(--serif); }.explainer-copy p { margin: 0; color: #c2d1ca; font-size: .83rem; }
+  .explain-steps { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 9px; margin: 0; padding: 0; list-style: none; counter-reset: explain; }
+  .explain-steps li { position: relative; min-height: 100px; padding: 12px 10px; border: 1px solid #395654; border-radius: 11px; background: rgba(255,255,255,.04); counter-increment: explain; }
+  .explain-steps li::before { content: "0" counter(explain); display: block; margin-bottom: 7px; color: var(--mint); font: 600 .73rem var(--serif); }
+  .explain-steps li:not(:last-child)::after { content: "→"; position: absolute; z-index: 2; top: 38%; right: -13px; color: var(--mint); background: #1b373a; font-size: 1.15rem; }
+  .explain-steps b { display: block; color: #f1f3e8; font-size: .72rem; }.explain-steps span { display: block; margin-top: 3px; color: #adc0b8; font-size: .67rem; line-height: 1.4; }
+  .principles { display: grid; grid-template-columns: repeat(3,1fr); gap: 13px; margin-top: 21px; }
+  .principle { display: flex; gap: 13px; padding: 15px; border-left: 2px solid var(--aqua); background: rgba(255,255,255,.45); }
+  .principle:nth-child(2) { border-color: var(--lav); }.principle:nth-child(3) { border-color: var(--amber); }
+  .principle .glyph { color: #50867b; font: 1.55rem var(--serif); }.principle b { display: block; margin-bottom: 2px; font-size: .82rem; }.principle p { margin: 0; color: var(--muted); font-size: .76rem; }
+  .stage-list { position: relative; display: grid; gap: 18px; }
+  .stage-list::before { content: ""; position: absolute; top: 26px; bottom: 26px; left: 34px; width: 1px; background: linear-gradient(var(--aqua),#c9bbec,var(--amber)); }
+  .stage { position: relative; display: grid; grid-template-columns: 70px minmax(0,1fr); gap: 17px; scroll-margin-top: 90px; }
+  .stage-index { position: relative; z-index: 1; display: grid; place-items: center; align-self: start; width: 69px; height: 69px; color: #244440; background: var(--paper); border: 1px solid #adc7bb; border-radius: 50%; font: 400 1.3rem var(--serif); box-shadow: 0 0 0 7px var(--paper); }
+  .stage-card { min-width: 0; padding: clamp(19px,3vw,31px); border: 1px solid #dbe0d7; border-radius: 18px; background: var(--card); box-shadow: 0 8px 30px rgba(28,45,44,.035); }
+  .stage-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .stage-top h3 { margin: 0; font: 400 clamp(1.45rem,2.5vw,2rem)/1.1 var(--serif); letter-spacing: -.025em; }
+  .stage-subhead { margin: 20px 0 5px; color: #2f6559; font: 400 1.25rem var(--serif); }
+  .stage-kind { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stage-kind .tag { padding: 4px 8px; background: #f0f6f1; border-color: #dbe8de; font-size: .63rem; }
+  .stage-card > p { max-width: 900px; margin: 7px 0 15px; color: var(--muted); }
+  .say-this { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: start; gap: 10px; margin: 10px 0 15px; padding: 9px 12px; color: #375650; border-left: 2px solid #70b9a5; border-radius: 0 9px 9px 0; background: #edf4ed; font-size: .79rem; }
+  .say-this b { color: #4e8275; font-size: .62rem; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; }
+  .term-guide { margin: -6px 0 27px; border: 1px solid #d7e1d7; border-radius: 15px; background: rgba(255,255,255,.5); overflow: hidden; }
+  .term-guide summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 16px; color: #365b53; cursor: pointer; font-size: .8rem; font-weight: 750; list-style: none; }
+  .term-guide summary::-webkit-details-marker { display: none; }.term-guide summary::after { content: "+"; color: #438c7e; font: 1.2rem var(--serif); transition: transform .2s ease; }.term-guide[open] summary::after { content: "−"; transform: rotate(180deg); }
+  .term-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; padding: 0 14px 14px; }
+  .term-grid div { padding: 11px 12px; border: 1px solid #e0e6dd; border-radius: 10px; background: #fffefa; }.term-grid b { color: #37685b; font: 500 1rem var(--serif); }.term-grid p { margin: 4px 0 0; color: var(--muted); font-size: .72rem; line-height: 1.5; }
+  .equation-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin: 15px 0; }
+  .equation { min-width: 0; overflow: hidden; padding: 13px 15px; border: 1px solid #e2e7df; border-radius: 12px; background: #f6f7f0; }
+  .equation .eq-label { display: block; margin-bottom: 6px; color: #688078; font-size: .65rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .formula-text { display: block; color: #182d31; font: 500 clamp(.92rem, 1.35vw, 1.04rem)/1.65 "Cambria Math", "STIX Two Math", var(--serif); letter-spacing: .005em; overflow-wrap: anywhere; word-break: normal; }
+  .formula-text sub, .formula-text sup { font-size: .72em; line-height: 0; position: relative; vertical-align: baseline; }
+  .formula-text sub { bottom: -.28em; }.formula-text sup { top: -.42em; }
+  .equation small { color: #60736e; font-size: .72rem; line-height: 1.6; }
+  .note-line { position: relative; min-width: 0; margin: 12px 0 0; padding: 10px 12px 10px 31px; border-radius: 9px; color: #425b58; background: #edf4ed; font-size: .79rem; overflow-wrap: break-word; }
+  .note-line::before { content: "↳"; position: absolute; top: 10px; left: 12px; color: #50867b; font-weight: 900; }
+  .ml-note { background: #f2eefb; color: #5d4c7e; }.ml-note::before { color: #8d70cc; }
+  .gate-note { background: #fbf2e6; color: #77542d; }.gate-note::before { color: #d48c3e; }
+  .stage-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 15px; color: #46665f; font-size: .75rem; font-weight: 750; }
+  .stage-flow span { padding: 4px 8px; border: 1px solid #d9e3d9; border-radius: 99px; background: #f7f8f2; }
+  .stage-flow i { color: #6f9c8e; font-style: normal; font-size: 1rem; }
+  .route-lab { padding: 30px; color: #edf5ed; border-radius: 22px; background: var(--night); box-shadow: var(--shadow); }
+  .route-lab h3 { margin: 0; font: 400 1.75rem var(--serif); }.route-lab > p { max-width: 740px; color: #aebfba; font-size: .9rem; }
+  .route-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 14px; }
+  .route-tabs button { padding: 8px 12px; color: #c7d5cf; border: 1px solid #45605d; border-radius: 99px; background: transparent; font: 700 .74rem var(--sans); cursor: pointer; transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease; }
+  .route-tabs button:hover { border-color: #91b9a9; transform: translateY(-1px); }
+  .route-tabs button[aria-pressed="true"] { color: var(--night); border-color: var(--mint); background: var(--mint); box-shadow: 0 5px 16px rgba(184,239,139,.15); }
+  .route-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 58px; padding: 13px; border: 1px solid #344e50; border-radius: 12px; background: rgba(255,255,255,.04); }
+  .route-chain span { padding: 6px 10px; color: #eff4e9; border: 1px solid #4b6561; border-radius: 8px; font-size: .77rem; }
+  .route-chain b { color: var(--mint); font-size: 1.1rem; }.route-description { min-height: 28px; margin: 10px 2px 0 !important; color: #aebfba !important; font-size: .8rem !important; }
+  .route-map { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 14px; }
+  .route-card { padding: 15px; color: #d8e6df; border: 1px solid #314b4d; border-radius: 12px; background: #183037; transition: border-color .2s, transform .2s, background .2s; }
+  .route-card.active { border-color: var(--mint); background: #203e40; transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(184,239,139,.14); }
+  .route-card small { color: #95aea5; font-size: .63rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }.route-card b { display: block; margin: 5px 0; color: #f1f3e8; font: 400 1.1rem var(--serif); }.route-card p { margin: 0; color: #aebfba; font-size: .76rem; }
+  .data-flow { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); align-items: stretch; gap: 0; margin-top: 28px; }
+  .data-step { position: relative; padding: 15px 12px; border: 1px solid #d6dfd6; border-right: 0; background: rgba(255,255,255,.55); }
+  .data-step:first-child { border-radius: 12px 0 0 12px; }.data-step:last-child { border-right: 1px solid #d6dfd6; border-radius: 0 12px 12px 0; }
+  .data-step:not(:last-child)::after { content: "›"; position: absolute; z-index: 1; top: 39%; right: -9px; display: grid; place-items: center; width: 18px; height: 25px; color: #4c8a7e; background: var(--paper); font-size: 1.5rem; font-weight: 600; }
+  .data-step b { display: block; font: 400 1rem/1.15 var(--serif); }.data-step small { display: block; margin-top: 7px; color: var(--muted); font-size: .69rem; }
+  .data-stat { display: flex; flex-wrap: wrap; gap: 16px; margin: 18px 0 0; padding: 16px 18px; border-radius: 13px; color: #d8e6df; background: #1a343a; }
+  .data-stat strong { color: var(--mint); font: 400 1.4rem var(--serif); }.data-stat span { align-self: center; color: #bbcbc4; font-size: .78rem; }
+  .learning-loop { display: grid; grid-template-columns: minmax(0,1fr) 70px minmax(0,1fr) 70px minmax(0,1fr); align-items: center; margin-top: 26px; }
+  .loop-card { min-height: 145px; padding: 18px; border: 1px solid #d8dfd7; border-radius: 15px; background: var(--card); }
+  .loop-card .num { color: #6a8b81; font-size: .7rem; font-weight: 800; letter-spacing: .12em; }.loop-card h3 { margin: 7px 0; font: 400 1.28rem var(--serif); }.loop-card p { margin: 0; color: var(--muted); font-size: .78rem; }
+  .loop-arrow { text-align: center; color: #578e80; font-size: 1.8rem; }
+  .sensitivity { display: inline-block; margin-top: 9px; padding: 5px 8px; color: #5c4b7d; border-radius: 7px; background: #f1edfa; font: .83rem var(--serif); }
+  .scoreboard { display: grid; grid-template-columns: repeat(4,1fr); gap: 11px; margin-top: 22px; }
+  .score { padding: 17px; border: 1px solid #d9e0d7; border-radius: 14px; background: var(--card); }.score strong { display: block; color: #2d665c; font: 400 clamp(1.6rem,3vw,2.4rem)/1 var(--serif); letter-spacing: -.03em; }.score span { display: block; margin-top: 8px; color: #51645f; font-size: .72rem; }.score small { color: #87958e; font-size: .65rem; }
+  .evidence-note { margin: 12px 0 0; color: var(--muted); font-size: .73rem; }
+  .section-subhead { margin: 32px 0 12px; color: var(--ink); font: 400 1.55rem var(--serif); }
+  .milestones { display: grid; grid-template-columns: repeat(5,1fr); gap: 1px; overflow: hidden; border: 1px solid #d8dfd7; border-radius: 15px; background: #d8dfd7; }
+  .milestone { min-height: 124px; padding: 14px; background: #fbfbf5; }.milestone b { display: block; color: #4a7469; font: 400 1.15rem var(--serif); }.milestone span { display: block; margin: 5px 0; font-size: .78rem; font-weight: 800; }.milestone small { display: block; color: var(--muted); font-size: .69rem; }
+  .future { display: grid; grid-template-columns: minmax(0, .65fr) minmax(0,1.35fr); gap: 28px; align-items: start; padding: clamp(22px,4vw,40px); border: 1px solid #314e4c; border-radius: 20px; color: #eaf0e6; background: linear-gradient(140deg,#162f35,#203e3d); }
+  .future h2 { margin: 5px 0 10px; color: var(--mint); font: 400 clamp(1.8rem,3.3vw,2.6rem)/1.04 var(--serif); }.future p { margin: 0; color: #b5c8c0; font-size: .88rem; }
+  .future-list { display: grid; grid-template-columns: repeat(2,1fr); gap: 9px; margin: 0; padding: 0; list-style: none; }.future-list li { padding: 12px 13px; color: #d6e3dc; border: 1px solid #395654; border-radius: 10px; background: rgba(255,255,255,.035); font-size: .77rem; }.future-list b { display: block; margin-bottom: 3px; color: var(--amber); font-size: .68rem; letter-spacing: .07em; }
+  .source-rail { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }.source-rail a { padding: 7px 10px; color: #365c54; border: 1px solid #c8d8cd; border-radius: 99px; background: #fbfcf5; font-size: .73rem; text-decoration: none; }.source-rail a:hover { color: var(--night); border-color: var(--mint); background: var(--mint); }
+  footer { padding: 34px 20px 46px; color: #a8bab2; background: var(--night); text-align: center; font-size: .73rem; }.footer-mark { margin-bottom: 7px; color: var(--mint); font: 1.15rem var(--serif); }
+  .backtop { display: inline-block; margin: 13px 0 0; color: #d8e6df; text-decoration: none; border-bottom: 1px solid #638177; }
+  html.motion-ready [data-reveal] { opacity: 0; transform: translateY(14px); transition: opacity .55s ease, transform .65s cubic-bezier(.2,.7,.2,1); transition-delay: var(--reveal-delay,0ms); }
+  html.motion-ready [data-reveal].in-view { opacity: 1; transform: translateY(0); }
+  @media (max-width: 900px) {
+    .hero-art { display: none; }
+    .chain { grid-template-columns: repeat(5,minmax(90px,1fr)); }
+    .data-flow { grid-template-columns: repeat(4,1fr); gap: 4px; }.data-step, .data-step:first-child, .data-step:last-child { border: 1px solid #d6dfd6; border-radius: 10px; }.data-step::after { display: none !important; }
+    .milestones { grid-template-columns: repeat(3,1fr); }
+  }
+  @media (max-width: 650px) {
+    .topbar { align-items: flex-start; flex-direction: column; gap: 7px; padding: 10px 16px 9px; }.top-links { width: 100%; max-width: none; justify-content: flex-start; }
+    .hero { padding-top: 52px; }.hero-equation { font-size: .82rem; }
+    .section-head { grid-template-columns: 1fr; gap: 12px; }.chain-wrap { padding: 15px; }.chain, .chain[start="6"] { grid-template-columns: 1fr; gap: 12px; direction: ltr; }.chain li { min-height: 91px; gap: 7px; padding: 13px 15px 14px 58px; }.chain li::before { position: absolute; top: 50%; left: 15px; transform: translateY(-50%); width: 31px; height: 31px; }.chain:not([start="6"]) li:not(:last-child)::after, .chain[start="6"] li:not(:last-child)::after { content: "↓"; top: auto; right: 50%; bottom: -15px; left: auto; display: block; width: 24px; color: #438c7e; background: transparent; font-size: 1.15rem; line-height: 18px; transform: translateX(50%); }.chain .second-row-start { grid-column: auto; }.turn { grid-column: 1; min-height: 42px; padding: 6px 0; }.turn::before, .turn::after { width: 13%; }
+    .explainer-panel { grid-template-columns: 1fr; }.explain-steps { grid-template-columns: 1fr; gap: 8px; }.explain-steps li { min-height: 0; padding: 10px 12px 10px 53px; }.explain-steps li::before { position: absolute; top: 11px; left: 13px; }.explain-steps li:not(:last-child)::after { content: "↓"; top: auto; right: 50%; bottom: -14px; z-index: 2; }
+    .term-grid { grid-template-columns: 1fr; }
+    .branches { grid-template-columns: repeat(2,1fr); }.principles { grid-template-columns: 1fr; }
+    .stage-list::before { left: 21px; }.stage { grid-template-columns: 44px minmax(0,1fr); gap: 9px; }.stage-index { width: 43px; height: 43px; font-size: 1rem; box-shadow: 0 0 0 5px var(--paper); }.equation-grid { grid-template-columns: 1fr; }.stage-card { padding: 17px; }
+    .route-lab { padding: 20px; }.route-map { grid-template-columns: 1fr; }
+    .learning-loop { grid-template-columns: 1fr; gap: 7px; }.loop-card { min-height: auto; }.loop-arrow { transform: rotate(90deg); }.scoreboard { grid-template-columns: repeat(2,1fr); }.milestones { grid-template-columns: repeat(2,1fr); }.future { grid-template-columns: 1fr; }.future-list { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } html.motion-ready [data-reveal] { opacity: 1 !important; transform: none !important; } }
+  @media print { .topbar, .reading-progress, .route-tabs, .backtop { display: none !important; } html.motion-ready [data-reveal] { opacity: 1 !important; transform: none !important; } body { background: white; }.hero, .route-lab, .future, footer { print-color-adjust: exact; -webkit-print-color-adjust: exact; }.hero { padding: 36px; }.hero-art { display: none; } main { width: 100%; }.stage-card, .route-lab, .future { break-inside: avoid; } section { padding: 30px 0; } }
+</style>
+</head>
+<body>
+<div class="reading-progress" aria-hidden="true"><span id="reading-progress-fill"></span></div>
+<nav class="topbar" aria-label="Project navigation">
+  <a class="brand" href="#top"><span class="brand-mark">H</span> HeatDraft / Project Atlas</a>
+  <div class="top-links" aria-label="Atlas sections">
+    <a href="#map" data-nav-section="map">Flow map</a>
+    <a href="#routes" data-nav-section="routes">Choose route</a>
+    <a href="#equations" data-nav-section="equations">Equations</a>
+    <a href="#learning" data-nav-section="learning">Learning</a>
+    <a href="#data" data-nav-section="data">Data trail</a>
+    <a href="#evidence" data-nav-section="evidence">Results</a>
+    <a href="#frontier" data-nav-section="frontier">What’s next</a>
+    <a class="portal-link" href="index.html">Reports</a>
+  </div>
+</nav>
+<aside id="paper-corrections" role="note" style="margin:0;padding:12px 24px;background:#fff7e6;border-bottom:1px solid #e0b45c;color:#4a3410;font:14px/1.5 'Segoe UI',Arial,sans-serif">
+  <strong>Corrected on 2026-12-23.</strong> This report describes development results. The thesis paper (<a href="../paper/HeatDraft_v24_Manuscript.pdf">PDF</a>) takes precedence where they differ. Paired tests show that HeatDraft's lead on new membranes and new studies is within the uncertainty, that the same tree learners applied to the output are more accurate on new molecules, that the ion gain from the expanded pool is not statistically resolved, and that the PFAS error ranges from 9.2 to 17.4 pp over five random seeds. Fitted pore radii stay near the registry by design.
+</aside>
+<header class="hero" id="top">
+  <div class="hero-inner">
+    <div class="hero-kicker">A guided tour of the whole project</div>
+    <h1>From a molecule’s shape<br>to a membrane’s <em>answer.</em></h1>
+    <p class="hero-copy">HeatDraft estimates how much of a contaminant a reverse-osmosis or nanofiltration membrane holds back. It checks the experiment, describes the molecule, water and membrane, then follows equations suited to that case. Training can tune a few named settings within limits; each result keeps its uncertainty and calculation trail.</p>
+    <div class="hero-equation" aria-label="Conceptual project flow">
+      <span class="node">identity + water</span><span class="arrow">→</span><span class="node">molecular state</span><span class="arrow">→</span><span class="node">membrane physics</span><span class="arrow">→</span><span class="node">observed rejection</span><span class="arrow">→</span><span class="node">evidence + interval</span>
+    </div>
+    <div class="hero-meta"><span><strong>HeatDraft v2.4</strong> · coupled physics + bounded closures</span><span>Equation path · stages 0–9 · 27 core equations</span><span>Project record · Dec 2026</span></div>
+  </div>
+  <div class="hero-art" aria-hidden="true"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="core">H₂O</div><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i></div>
+</header>
+
+<main>
+  <section id="map">
+    <div class="section-head">
+      <div><div class="eyebrow">01 / The whole journey</div><h2>One prediction.<br>Ten linked stages.</h2></div>
+      <p>Each card is one question the model answers before moving on. If the evidence cannot support a reliable point estimate, it pauses and reports why. After Stage 5, it chooses transport equations suited to the molecule and membrane.</p>
+    </div>
+    <div class="legend" aria-label="Equation legend"><span class="law"><i></i>Physical law</span><span class="gate"><i></i>Condition / gate</span><span class="ml"><i></i>Learned setting · bounded</span></div>
+    <div class="chain-wrap">
+      <ol class="chain" aria-label="Stages zero through four">
+        <li class="is-gate"><b>Input &amp;<br>provenance</b><small>Stage 0 · Is this row usable?</small></li>
+        <li class="is-law"><b>Water &amp;<br>solute</b><small>Stage 1 · Temperature sets the scene</small></li>
+        <li class="is-law"><b>Charge &amp;<br>speciation</b><small>Stage 2 · What form is the molecule in?</small></li>
+        <li class="is-ml"><b>Membrane<br>state</b><small>Stage 3 · Pores, charge, dielectric</small></li>
+        <li class="is-law"><b>Water<br>flux loop</b><small>Stage 4 · Flow ↔ polarization ↔ osmosis</small></li>
+      </ol>
+      <div class="turn">then conditions choose the transport branch ↓</div>
+      <ol class="chain" start="6" aria-label="Stages five through nine">
+        <li class="is-gate"><b>Regime<br>router</b><small>Stage 5 · Select or abstain</small></li>
+        <li class="is-law"><b>Intrinsic<br>passage</b><small>Stage 6 · Dense, pore or charged path</small></li>
+        <li class="is-law"><b>Observed<br>rejection</b><small>Stage 7 · Concentration polarization</small></li>
+        <li class="is-gate"><b>Time &amp;<br>sorption</b><small>Stage 8 · Optional breakthrough</small></li>
+        <li class="is-ml"><b>Calibrate,<br>bound, explain</b><small>Stage 9 · Output + physics ledger</small></li>
+      </ol>
+      <div class="branch-box">
+        <div class="branch-title"><strong>Stage 6 opens into parallel physical worlds</strong><span>Branches predict passage first; the router mixes passage, never rejection.</span></div>
+        <div class="branches">
+          <div class="branch"><b>R1 · DENSE RO</b><span>Solution–diffusion</span></div>
+          <div class="branch"><b>R2 · NEUTRAL NF</b><span>Hindered pore + matrix</span></div>
+          <div class="branch"><b>R3–R6 · CHARGED / PFAS</b><span>Donnan + Born + ENP</span></div>
+          <div class="branch"><b>R7 · SIEVE / DEFECT</b><span>Passage floor</span></div>
+        </div>
+        <div class="chain-output"><span class="line"></span><span>R<sub>obs</sub> → calibrated estimate + conformal interval</span><span class="line"></span></div>
+      </div>
+      <p class="chain-note">The equation blueprint defines Stages 0–8 as the prediction engine. Stage 9 adds optional monotonic calibration, held-out split-conformal uncertainty, and a full per-row physics ledger.</p>
+    </div>
+    <div class="principles">
+      <div class="principle"><span class="glyph">∫</span><div><b>Exact laws stay exact</b><p>Water, transport and conservation equations remain the calculation backbone.</p></div></div>
+      <div class="principle"><span class="glyph">δ</span><div><b>Learning lives in closures</b><p>ML tunes bounded empirical parameters inside the physics graph.</p></div></div>
+      <div class="principle"><span class="glyph">↗</span><div><b>Uncertainty is part of the answer</b><p>Unsupported input states can abstain; eligible predictions carry calibrated intervals.</p></div></div>
+    </div>
+    <div class="explainer-panel" data-reveal>
+      <div class="explainer-copy"><div class="eyebrow">A short version you can reuse</div><h3>Explain HeatDraft in one breath</h3><p>“HeatDraft predicts how much of a dissolved contaminant a membrane holds back. It checks the experiment, describes the water, molecule and membrane, selects suitable transport rules, then reports a prediction with its uncertainty and calculation trail.”</p></div>
+      <ol class="explain-steps" aria-label="Five plain-language steps">
+        <li><b>Check the evidence</b><span>Is the molecule and experiment record usable?</span></li>
+        <li><b>Set the scene</b><span>Describe the water, molecule and membrane.</span></li>
+        <li><b>Choose the physics</b><span>Match the transport rules to this case.</span></li>
+        <li><b>Follow the path</b><span>Estimate passage and surface buildup.</span></li>
+        <li><b>Report with reasons</b><span>Give the estimate, range and trace.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="routes">
+    <div class="section-head">
+      <div><div class="eyebrow">02 / Choose a route</div><h2>A molecule changes<br>the path through physics.</h2></div>
+      <p>Choose a case to see where it goes. These are teaching examples: real routing checks several conditions and may blend eligible passage estimates. The full rules are in <a href="../EQUATION_SEQUENCE.md">EQUATION_SEQUENCE.md</a>.</p>
+    </div>
+    <div class="route-lab">
+      <h3>Follow one molecule through the membrane</h3>
+      <p>At Stage 5, HeatDraft compares molecule size with pore size, checks the molecule’s charge and chemistry, and considers the membrane type. The selected path below shows how those clues lead to different transport rules.</p>
+      <div class="route-tabs" role="group" aria-label="Choose a molecule scenario">
+        <button type="button" data-route="ro" aria-pressed="true" aria-controls="route-chain route-description">Neutral solute · RO</button>
+        <button type="button" data-route="nf" aria-pressed="false" aria-controls="route-chain route-description">Neutral solute · NF</button>
+        <button type="button" data-route="ion" aria-pressed="false" aria-controls="route-chain route-description">Charged ion · NF</button>
+        <button type="button" data-route="pfas" aria-pressed="false" aria-controls="route-chain route-description">PFAS surfactant</button>
+        <button type="button" data-route="r7" aria-pressed="false" aria-controls="route-chain route-description">Large neutral · sieve</button>
+        <button type="button" data-route="r0" aria-pressed="false" aria-controls="route-chain route-description">Insufficient evidence</button>
+      </div>
+      <div class="route-chain" id="route-chain" aria-live="polite"></div>
+      <p class="route-description" id="route-description"></p>
+      <div class="route-map">
+        <div class="route-card active" data-card="ro"><small>R1 / Stage 6A</small><b>Dense RO · solution–diffusion</b><p>Estimates how a neutral molecule dissolves into and moves through the dense membrane material.</p></div>
+        <div class="route-card" data-card="nf"><small>R2 / Stage 6B</small><b>Neutral NF · hindered pore</b><p>Checks whether the molecule fits through pores and how their walls slow it; an extra membrane-material path may also apply.</p></div>
+        <div class="route-card" data-card="ion"><small>R3–R5 / Stages 6B–6C</small><b>Charged or zwitterionic transport</b><p>Combines molecule size, membrane charge and water’s electrical screening to estimate ion passage.</p></div>
+        <div class="route-card" data-card="pfas"><small>R6 / Stage 6C</small><b>PFAS · surfactant-aware path</b><p>Accounts for PFAS shape, its charged head, group formation in water and possible calcium bridging.</p></div>
+        <div class="route-card" data-card="sieve"><small>R7 / Stage 6</small><b>Sieve / defect floor</b><p>Checks whether a large neutral molecule can pass through the wider pores or defects in the membrane.</p></div>
+        <div class="route-card" data-card="abstain"><small>R0 / Stage 0 or 5</small><b>Abstain safely</b><p>If the molecule or evidence cannot be trusted, HeatDraft withholds a point estimate and records why.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="equations">
+    <div class="section-head">
+      <div><div class="eyebrow">03 / The equation chain</div><h2>Follow the quantities.<br>See what each stage contributes.</h2></div>
+      <p>Read each stage in order: first the plain-English explanation, then the equations, then any conditions that control when they apply. Formulas render locally, even when this page is opened without a network connection.</p>
+    </div>
+    <details class="term-guide" data-reveal>
+      <summary><span>New to membrane science? Open the quick word guide.</span></summary>
+      <div class="term-grid">
+        <div><b>Solute</b><p>A dissolved molecule or ion the membrane is being tested against.</p></div>
+        <div><b>Permeate</b><p>The water that passes through the membrane and is collected on the other side.</p></div>
+        <div><b>Concentration polarization</b><p>A temporary pile-up of solute beside the membrane; that local water can differ from the bulk feed.</p></div>
+        <div><b>Bounded closure</b><p>A small, data-tuned setting inside a physical equation. It can change only within stated limits.</p></div>
+        <div><b>Prediction interval</b><p>A calibrated range around the estimate that communicates uncertainty based on held-out examples.</p></div>
+        <div><b>Abstain (R0)</b><p>Decline to give a point estimate when the identity or evidence is not strong enough.</p></div>
+        <div><b>RO / NF</b><p>Reverse osmosis and nanofiltration: two pressure-driven ways of separating water with membranes.</p></div>
+        <div><b>pH</b><p>A measure of acidity; changing pH can change a molecule’s charge.</p></div>
+        <div><b>SMILES</b><p>A compact text string used by software to describe a molecule’s structure.</p></div>
+      </div>
+    </details>
+    <div class="stage-list">
+      <article class="stage" id="stage-0"><div class="stage-index">00</div><div class="stage-card">
+        <div class="stage-top"><h3>Start with a trustworthy row</h3><div class="stage-kind"><span class="tag">Gate</span><span class="tag">SI units</span></div></div>
+        <p>Normalize molecular identity and experimental units before any physics runs. Invalid identity or an identity-only record goes to R0 rather than receiving a guessed point prediction.</p>
+        <div class="say-this"><b>Say it simply</b><span>We first check that we know which molecule was tested and that the experiment’s numbers make sense together.</span></div>
+        <div class="equation-grid">
+          <div class="equation"><span class="eq-label">Identity check</span>$$|MW_{\mathrm{SMILES}}-MW_{\mathrm{reported}}|\leq \max(20\;\mathrm{Da},\;0.10\,MW_{\mathrm{reported}})$$</div>
+          <div class="equation"><span class="eq-label">Pressure · temperature · permeability</span>$$\Delta P[\mathrm{Pa}]=10^5P[\mathrm{bar}],\quad T[\mathrm K]=T[^{\circ}\mathrm C]+273.15,\quad A_{25}=A_{\mathrm{LMH/bar}}\,2.77778\times10^{-12}$$</div>
+          <div class="equation"><span class="eq-label">Consistent concentration + surface energy units</span>$$I[\mathrm{mol/m^3}]=I[\mathrm{mM}],\qquad \gamma_m[\mathrm{J/m^2}]=10^{-3}\gamma_m[\mathrm{mJ/m^2}]$$</div>
+          <div class="equation"><span class="eq-label">Completeness contract</span>$$T0\;\text{full measured},\quad T1\;\text{measured + registry},\quad T2\;\text{measured + priors};\quad T3\;\text{identity-only}\to R0$$</div>
+        </div>
+        <div class="note-line gate-note">In this shorthand, T0 means fully measured conditions; T1 adds registry data; T2 allows documented estimates for eligible missing values; T3 has identity only and abstains. Every accepted value keeps its source record, and physical bounds are checked.</div>
+        <div class="stage-flow"><span>row + molecular identity</span><i>→</i><span>validated SI state</span><i>→</i><span>Stage 1</span></div>
+      </div></article>
+
+      <article class="stage" id="stage-1"><div class="stage-index">01</div><div class="stage-card">
+        <div class="stage-top"><h3>Let temperature set the water state</h3><div class="stage-kind"><span class="tag">Physical law</span></div></div>
+        <p>Temperature and salinity alter water viscosity and density; viscosity then influences molecular diffusion, hydration radius, the membrane’s effective thickness and water permeability.</p>
+        <div class="say-this"><b>Say it simply</b><span>Warmth and salt change how water and dissolved molecules move, so we set those conditions before calculating transport.</span></div>
+        <div class="equation-grid">
+          <div class="equation"><span class="eq-label">Water viscosity</span>$$\mu(T)=\mu_{25}\exp\!\left[\frac{E_\mu}{R}\left(\frac1T-\frac1{298.15}\right)\right]$$</div>
+          <div class="equation"><span class="eq-label">Water density</span>$$\rho(T,S)=\rho_0\left[1-\beta_T(T-298.15)+\gamma_S S\right]$$</div>
+          <div class="equation"><span class="eq-label">Bulk water dielectric · used by electrostatics</span>$$\varepsilon_b(T)=78.36\exp[-4.58\times10^{-3}(T-298.15)]$$</div>
+          <div class="equation"><span class="eq-label">Hayduk–Laudie fallback diffusion</span>$$D_{\mathrm{HL}}(T)=\frac{1.326\times10^{-14}}{\mu_{\mathrm{cP}}(T)^{1.14}V_{b,\mathrm{cm^3/mol}}^{0.589}}$$</div>
+          <div class="equation"><span class="eq-label">Temperature-scaled reported diffusivity</span>$$D_\infty(T)=D_{25}\frac{T\mu_{25}}{298.15\,\mu(T)}$$</div>
+          <div class="equation"><span class="eq-label">Stokes–Einstein hydrated radius</span>$$r_s=\frac{k_BT}{6\pi\mu(T)D_\infty(T)}$$</div>
+          <div class="equation"><span class="eq-label">Smooth, polymer-specific permeability correction</span>$$w_T=\operatorname{sigmoid}\!\left(\frac{T-298.15}{2}\right),\quad k_{\mathrm{TCF}}=(1-w_T)k_{\mathrm{cold}}+w_Tk_{\mathrm{warm}},\quad A(T)=A_{25}e^{k_{\mathrm{TCF}}(1/298.15-1/T)}$$</div>
+          <div class="equation"><span class="eq-label">Molecular shape signal</span>$$r_{\mathrm{width}}=d_{\min}/2,\qquad \alpha_{\mathrm{shape}}=d_{\max}/d_{\min}$$</div>
+          <div class="equation"><span class="eq-label">C¹ orientation ramp toward molecular width</span>$$u=\operatorname{clip}\!\left(\frac{\alpha_{\mathrm{shape}}-1.25}{1.25},0,1\right),\quad g=\mathbf{1}_{\mathrm{proj}}u^2(3-2u),\quad r_{\mathrm{eff}}=(1-0.35g)r_s+0.35g\min(r_{\min,\mathrm{proj}},r_s)$$</div>
+          <div class="equation"><span class="eq-label">PFAS micelle scale</span>$$\log_{10}(\mathrm{CMC}[\mathrm{mol/m^3}])=4.5-0.45n_{\mathrm{CF_2}},\quad l_{\mathrm{tail}}=0.154+0.1265(n_{\mathrm{CF_2}}+1)\;\mathrm{nm},\quad r_{\mathrm{mic}}=1.5l_{\mathrm{tail}}$$</div>
+          <div class="equation"><span class="eq-label">Continuous PFAS monomer fraction</span>$$x=\frac{c_f}{\mathrm{CMC}},\quad u_c=\operatorname{clip}\!\left(\frac{x-0.1}{0.9},0,1\right),\quad f_{\mathrm{mono}}=\begin{cases}1-0.15u_c^2(3-2u_c)&x\leq1\\0.85/x&x>1\end{cases}$$</div>
+          <div class="equation"><span class="eq-label">PFAS adjusted entry radius</span>$$r_{\mathrm{eff,out}}=f_{\mathrm{mono}}r_{\mathrm{eff}}+(1-f_{\mathrm{mono}})\max(r_{\mathrm{mic}},r_{\mathrm{eff}})$$</div>
+        </div>
+        <div class="note-line">When reported diffusivity passes the project’s consistency checks, it is temperature-scaled; otherwise the Hayduk–Laudie estimate is used. The ramp is zero for near-spheres and turns on between aspect ratio 1.25–2.50. The TCF transition is smooth and material-specific: polyamide 3020/2640 K, SPES 2700/2400 K, cellulose acetate 2500/2200 K, and regenerated cellulose 2400/2100 K (cold/warm); at 25°C the correction is exactly 1. PFAS monomer fraction ramps continuously from 1 toward 0.85 by the CMC, then follows mass-action micellization.</div>
+        <div class="stage-flow"><span>T · salinity</span><i>→</i><span>μ, ρ, D∞, r<sub>s</sub>, A(T)</span><i>→</i><span>Stages 2–4</span></div>
+      </div></article>
+
+      <article class="stage" id="stage-2"><div class="stage-index">02</div><div class="stage-card">
+        <div class="stage-top"><h3>Resolve the molecule’s changing charge</h3><div class="stage-kind"><span class="tag">Physical law</span><span class="tag">Condition</span></div></div>
+        <p>Acid–base equilibria depend on pH, ionic strength and temperature. The resulting charge distribution feeds pore electrostatics and determines which transport regimes are plausible.</p>
+        <div class="say-this"><b>Say it simply</b><span>pH can change a molecule’s charge. We estimate the mix of forms that may be present instead of assuming one form.</span></div>
+        <div class="equation-grid">
+          <div class="equation"><span class="eq-label">Davies activity correction · when I &gt; 20 mM</span>$$\mathrm{p}K_a'=\mathrm{p}K_a+(2z_{\mathrm{acid}}-1)A_{\mathrm{DH}}(T)\left(\frac{\sqrt{I_M}}{1+\sqrt{I_M}}-0.3I_M\right),\quad A_{\mathrm{DH}}(T)=0.509\left(\frac{78.36\times298.15}{\varepsilon_b(T)T}\right)^{3/2}$$</div>
+          <div class="equation"><span class="eq-label">van ’t Hoff temperature shift · when ΔH° is known</span>$$\mathrm{p}K_a(T)=\mathrm{p}K_a(298)+\frac{\Delta H^\circ}{2.303R}\left(\frac1T-\frac1{298.15}\right)$$</div>
+          <div class="equation"><span class="eq-label">Multiprotic species fractions</span>$$\alpha_j(\mathrm{pH})=\frac{\prod_{k\le j}10^{\mathrm{pH}-\mathrm{p}K_{a,k}}}{\sum_{n=0}^{m}\prod_{k\le n}10^{\mathrm{pH}-\mathrm{p}K_{a,k}}}$$</div>
+          <div class="equation"><span class="eq-label">Mean charge · RMS charge · zwitterion fraction</span>$$\bar z=\sum_jz_j\alpha_j,\quad z_{\mathrm{rms}}=\sqrt{\sum_jz_j^2\alpha_j},\quad f_{\mathrm{zw}}=\alpha_{(+,-)}$$</div>
+          <div class="equation"><span class="eq-label">Debye screening length</span>$$\lambda_D=\sqrt{\frac{\varepsilon_b\varepsilon_0RT}{2F^2I}}$$</div>
+          <div class="equation"><span class="eq-label">Distribution coefficient · fallback</span>$$\log D(\mathrm{pH})=\log K_{ow}+\log_{10}\!\left(\alpha_{\mathrm{neutral}}+10^{-3}(1-\alpha_{\mathrm{neutral}})\right)$$</div>
+          <div class="equation"><span class="eq-label">Measured logD anchors</span>$$\text{Use logD}_{5.5}\text{ / logD}_{7.4}\text{ anchors when supplied; otherwise extrapolate the HH neutral-fraction shift.}$$</div>
+        </div>
+        <div class="stage-flow"><span>pH · I · T · pK<sub>a</sub></span><i>→</i><span>α<sub>j</sub>, z̄, z<sub>rms</sub>, λ<sub>D</sub>, log D</span><i>→</i><span>Stage 3 + router</span></div>
+      </div></article>
+
+      <article class="stage" id="stage-3"><div class="stage-index">03</div><div class="stage-card">
+        <div class="stage-top"><h3>Give the membrane its own physical state</h3><div class="stage-kind"><span class="tag">Physical law</span><span class="tag">Bounded closure</span></div></div>
+        <p>Pore radius, pore-size spread, surface charge and confined dielectric describe the membrane. The solute contributes a separate effective entry size; the two are brought together only in the transport calculation.</p>
+        <div class="say-this"><b>Say it simply</b><span>We describe the membrane separately from the molecule, then compare their properties in the transport step.</span></div>
+        <div class="equation-grid">
+          <div class="equation"><span class="eq-label">Pressure compaction</span>$$\mathrm{strain}=\operatorname{clip}\!\left(\frac{\Delta P}{E_{\mathrm{comp}}},0,0.20\right),\qquad r_p(\Delta P)=r_{p,\mathrm{eff}}(1-\mathrm{strain})$$</div>
+          <div class="equation"><span class="eq-label">Hydraulic effective thickness · uncompacted pore basis</span>$$\frac{\Delta x}{\varepsilon}=\frac{r_{p,0}^2}{8\mu(T)A(T)}$$</div>
+          <div class="equation"><span class="eq-label">Balanced amphoteric pH modulation</span>$$f_a=\operatorname{sigmoid}[\ln10(\mathrm{pH}-\mathrm{p}K_{\mathrm{COOH}})],\quad f_b=\operatorname{sigmoid}[\ln10(\mathrm{p}K_{\mathrm{NH_2}}-\mathrm{pH})],\quad X_{d,\mathrm{pH}}=X_{\mathrm{mag}}\operatorname{clip}\!\left(\frac{n(\mathrm{pH})}{\max(|n(7)|,0.60s)},-1,1\right)$$</div>
+          <div class="equation"><span class="eq-label">Calcium bridging · negative sites only</span>$$\theta_{\mathrm{Ca}}=\frac{K_{\mathrm{Ca}}[\mathrm{Ca}^{2+}]}{1+K_{\mathrm{Ca}}[\mathrm{Ca}^{2+}]},\quad X_{d,\mathrm{eff}}=X_{d,\mathrm{pH}}\left(1-\mathbf{1}_{X_d<0}\theta_{\mathrm{Ca}}\right)$$</div>
+          <div class="equation"><span class="eq-label">Confined pore dielectric</span>$$\varepsilon_p=\varepsilon_b-2(\varepsilon_b-\varepsilon^*)\frac d{r_p}+(\varepsilon_b-\varepsilon^*)\left(\frac d{r_p}\right)^2$$</div>
+          <div class="equation"><span class="eq-label">Measured ζ anchor · Grahame relation</span>$$\sigma_s=\sqrt{8\varepsilon_b\varepsilon_0RTI}\sinh\!\left(\frac{F\zeta}{2RT}\right),\quad X_{d,\mathrm{Grahame}}=\frac{2\sigma_s}{Fr_p}$$</div>
+        </div>
+        <div class="note-line ml-note">Here n(pH)=f<sub>a</sub>(IEP)f<sub>b</sub>(pH)−f<sub>b</sub>(IEP)f<sub>a</sub>(pH) and s=max(f<sub>a</sub>(IEP),f<sub>b</sub>(IEP)); the curve is zero at the IEP and remains bounded. The Grahame magnitude is anchored at a 10 mM reference electrolyte, then pH modulation and Ca²⁺/Mg²⁺ bridging are applied. The confined-water layer is d = 0.28 nm, with d/r<sub>p</sub> capped at 1. Bounded ML closures refine membrane-only pore size and spread, membrane charge parameters, confined dielectric and solute-only hydration; the pore-size closure excludes solute identity and pressure.</div>
+        <div class="stage-flow"><span>membrane registry + surface data</span><i>→</i><span>r<sub>p</sub>, X<sub>d</sub>, ε<sub>p</sub>, Δx/ε</span><i>→</i><span>Stages 4 + 6</span></div>
+      </div></article>
+
+      <article class="stage" id="stage-4"><div class="stage-index">04</div><div class="stage-card">
+        <div class="stage-top"><h3>Close the feedback between water flow and concentration</h3><div class="stage-kind"><span class="tag">Physical law</span><span class="tag">Bounded closure</span></div></div>
+        <p>Cell geometry and flow establish mass transfer. When water flux is not measured, the engine iterates water flux, membrane-surface concentration polarization and osmotic pressure together.</p>
+        <div class="say-this"><b>Say it simply</b><span>Water can push solute toward the membrane. We repeat the linked flow and buildup calculations until they agree.</span></div>
+        <div class="equation-grid">
+          <div class="equation"><span class="eq-label">Hydrodynamic groups</span>$$\mathrm{Re}=\frac{\rho u d_h}{\mu},\qquad \mathrm{Sc}=\frac{\mu}{\rho D_\infty}$$</div>
+          <div class="equation"><span class="eq-label">Mass transfer coefficient</span>$$k_{mt}=\gamma_k\frac{\mathrm{Sh}\,D_\infty(T)}{d_h}$$</div>
+          <div class="equation"><span class="eq-label">Selected Sherwood relation</span>$$\mathrm{Sh}=\begin{cases}1.85(\mathrm{Re}\,\mathrm{Sc}\,d_h/L)^{1/3}&\text{cross-flow}\\0.065\,\mathrm{Re}^{0.875}\mathrm{Sc}^{0.25}&\text{spacer / spiral}\\0.23(\omega r_{\mathrm{cell}}^2/\nu)^{0.567}\mathrm{Sc}^{0.33}&\text{stirred cell}\end{cases}$$</div>
+          <div class="equation"><span class="eq-label">Smooth flat-sheet laminar → turbulent transition</span>$$w_{\mathrm{turb}}=\operatorname{sigmoid}\!\left(\frac{\mathrm{Re}-2100}{200}\right),\quad \mathrm{Sh}_{\mathrm{flat}}=(1-w_{\mathrm{turb}})\,1.85\left(\frac{\mathrm{ReSc}d_h}{L}\right)^{1/3}+w_{\mathrm{turb}}\,0.023\,\mathrm{Re}^{0.8}\mathrm{Sc}^{0.33}$$</div>
+          <div class="equation"><span class="eq-label">Water flux · when not measured</span>$$J_w=\max\!\left(0,A(T)\left[\Delta P-\sigma_{\mathrm{salt}}(\pi_m-\pi_p)\right]\right)$$</div>
+          <div class="equation"><span class="eq-label">Osmotic polarization · I &gt; 5 mol/m³</span>$$\pi_b=\phi_{\mathrm{osm}}\left(\sum_i c_i\right)RT,\qquad \pi_m=\pi_b\exp(J_w/k_{mt})$$</div>
+          <div class="equation"><span class="eq-label">Low-ionic-strength branch</span>$$I\leq5\;\mathrm{mol/m^3}:\qquad \Delta\pi=0$$</div>
+          <div class="equation"><span class="eq-label">Measured flux takes the direct route</span>$$\text{if }J_{w,\mathrm{meas}}\text{ exists: }J_w=J_{w,\mathrm{meas}}$$</div>
+        </div>
+        <div class="note-line">For cross-flow flat sheets, the implementation smoothly transitions from Lévêque to Dittus–Boelter around Re = 2100; spacer modules and stirred cells use their own correlations and characteristic lengths. A bounded γ<sub>k</sub> multiplier covers unrecorded cell hydrodynamics. Class-specific salt reflection priors are 0.92 (RO), 0.55 (tight NF), and 0.25 (loose NF). The unmeasured-flux path uses differentiable, damped Picard iteration.</div>
+        <div class="stage-flow"><span>geometry · speed · T · concentration</span><i>→</i><span>k<sub>mt</sub> ↔ CP ↔ Δπ ↔ J<sub>w</sub></span><i>→</i><span>Stage 5</span></div>
+      </div></article>
+
+      <article class="stage" id="stage-5"><div class="stage-index">05</div><div class="stage-card">
+        <div class="stage-top"><h3>Let physical conditions select the transport model</h3><div class="stage-kind"><span class="tag">Gate</span><span class="tag">Soft mixture</span></div></div>
+        <p>The router does not ask one equation to explain every membrane and solute. It reads the state built so far, selects eligible transport paths, and abstains when evidence is too weak.</p>
+        <div class="say-this"><b>Say it simply</b><span>A decision step picks the equations that fit this case. If the evidence is too weak, HeatDraft says so instead of guessing.</span></div>
+        <div class="equation-grid">
+          <div class="equation"><span class="eq-label">Dimensionless routing coordinates</span>$$\lambda=\frac{r_{\mathrm{eff}}}{r_p},\qquad \xi=\frac{\lambda_D}{r_p},\qquad \tau=\frac{t_{\mathrm{meas}}}{t_{\mathrm{bt}}}$$</div>
+          <div class="equation"><span class="eq-label">Eligible branch weights</span>$$w_k=\operatorname{softmax}\!\left(\frac{g_k}{T_{\mathrm{route}}}\right),\qquad P_{\mathrm{int}}=\sum_k w_kP_{\mathrm{int},k}$$</div>
+        </div>
+        <div class="equation-grid">
+          <div class="equation"><span class="eq-label">R0 · abstain</span>Invalid identity, Tier T3, or severe OOD → stop point prediction.</div>
+          <div class="equation"><span class="eq-label">R1 · dense RO</span>RO, near-neutral charge (|z̄| &lt; 0.1), λ &lt; 0.8 → Stage 6A.</div>
+          <div class="equation"><span class="eq-label">R2 · neutral NF</span>NF and |z̄| &lt; 0.1 → Stage 6B.</div>
+          <div class="equation"><span class="eq-label">R3 · charged DSPM-DE</span>$$|\bar z|\geq0.1\quad\text{and}\quad\xi>0.1\quad\to\quad6B+6C$$</div>
+          <div class="equation"><span class="eq-label">R4 · hydrophobic sorption</span>$$|\bar z|<0.3,\quad\log D>2,\quad\tau<5\quad\to\quad\text{base route}+8$$</div>
+          <div class="equation"><span class="eq-label">R5 · zwitterion</span>$$f_{\mathrm{zw}}>0.5\quad\to\quad6B+\text{Born on }z_{\mathrm{rms}}$$</div>
+          <div class="equation"><span class="eq-label">R6 · PFAS surfactant</span>OECD PFAS with n<sub>CF₂</sub> ≥ 1 → surfactant-aware 6C path.</div>
+          <div class="equation"><span class="eq-label">R7 · sieve / defect floor</span>Neutral non-PFAS with λ &gt; 1.2 after PSD → defect-passage floor.</div>
+        </div>
+        <div class="note-line gate-note">Physical threshold centres are fixed. Soft weights can blend eligible intrinsic passages; they never blend rejections. Hard eligibility masks keep inactive pathways out of the mixture.</div>
+        <div class="stage-flow"><span>λ · ξ · z̄ · z<sub>rms</sub> · log D · membrane class</span><i>→</i><span>R0–R7</span><i>→</i><span>Stage 6 physics</span></div>
+      </div></article>
+
+      <article class="stage" id="stage-6"><div class="stage-index">06</div><div class="stage-card">
+        <div class="stage-top"><h3>Calculate intrinsic passage along the selected path</h3><div class="stage-kind"><span class="tag">Physical law</span><span class="tag">Bounded closure</span></div></div>
+        <p>Stage 6 contains three transport families. Each computes how much solute passes through the membrane before the external concentration-polarization layer changes the measured rejection.</p>
+        <div class="say-this"><b>Say it simply</b><span>This step estimates how much solute can cross the membrane itself, before accounting for buildup outside it.</span></div>
+        <h4 class="stage-subhead">6A · Dense RO / solution–diffusion</h4>
+        <div class="equation-grid">
+          <div class="equation"><span class="eq-label">LSER membrane partition</span>$$\log_{10}K_m=c+eE+sS+aA+bB+vV+\Delta_{\mathrm{ML}}(\mathrm{mem},\theta_c,\log D)$$</div>
+          <div class="equation"><span class="eq-label">Free-volume solute diffusion</span>$$D_m=D_\infty(T)\exp\!\left(-\beta_{\mathrm{fv}}V_{\mathrm{mol}}^{2/3}\right)\exp(\Delta_{\mathrm{ML}})$$</div>
+          <div class="equation"><span class="eq-label">Permeability and passage</span>$$B=\frac{D_mK_m}{\delta_m},\qquad P_{\mathrm{int},R1}=\frac{B}{J_w+B},\qquad R_{\mathrm{int},R1}=\frac{J_w}{J_w+B}$$</div>
+        </div>
+        <h4 class="stage-subhead">6B · Neutral NF / hindered pores + matrix path</h4>
+        <div class="equation-grid">
+          <div class="equation"><span class="eq-label">Ferry steric partition</span>$$\Phi_s(\lambda)=(1-\lambda)^2\qquad (\lambda&lt;1)$$</div>
+          <div class="equation"><span class="eq-label">Pore hindrance and reflection</span>$$K_d=\frac{H(\lambda)}{\Phi_s},\quad K_c=\frac{1+3.867\lambda-1.907\lambda^2-0.834\lambda^3}{1+1.867\lambda-0.741\lambda^2},\quad \sigma=1-\Phi_sK_c$$</div>
+          <div class="equation"><span class="eq-label">Dechadilok–Deen diffusion hindrance</span>$$H(\lambda)=1+\frac98\lambda\ln\lambda-1.56034\lambda+0.528155\lambda^2+1.91521\lambda^3-2.81903\lambda^4+0.270788\lambda^5+1.10115\lambda^6-0.435933\lambda^7$$</div>
+          <div class="equation"><span class="eq-label">Corrected Spiegler–Kedem pore passage</span>$$P_s=\frac{\Phi_{\mathrm{tot}}K_dD_\infty}{\Delta x/\varepsilon},\quad F=e^{-(1-\sigma)J_w/P_s},\quad P_{\mathrm{pore}}=\frac{1-\sigma}{1-\sigma F}$$</div>
+          <div class="equation"><span class="eq-label">Parallel NF polymer-matrix pathway</span>$$P_{\mathrm{int},R2}=1-(1-P_{\mathrm{pore}})(1-f_{\mathrm{mat}}P_{\mathrm{mat}}),\quad P_{\mathrm{mat}}=\frac{B_{\mathrm{NF}}}{J_w+B_{\mathrm{NF}}}$$</div>
+          <div class="equation"><span class="eq-label">Pore-size distribution</span>$$\langle P\rangle=\frac{\int P(r)\,Q(r)\,p(r)\,dr}{\int Q(r)\,p(r)\,dr},\qquad Q(r)\propto r^4$$</div>
+        </div>
+        <div class="note-line">The pore-size distribution is flow-weighted with exact Hagen–Poiseuille r⁴ weighting. The implementation also evaluates the confined Born dielectric at each pore node. The NF matrix pathway uses f<sub>mat</sub> ∈ [0, 0.98] and bounded B<sub>NF</sub> ∈ [10<sup>−9.5</sup>, 10<sup>−2.0</sup>] m/s.</div>
+        <h4 class="stage-subhead">6C · Charged, zwitterionic and PFAS transport</h4>
+        <div class="equation-grid">
+          <div class="equation"><span class="eq-label">Co-ion Donnan exclusion · z̄X<sub>d</sub> &gt; 0</span>$$\Phi_D=\exp\!\left[-|\bar z|\,\operatorname{asinh}\!\left(\frac{|X_d|}{2I}\right)\right]$$</div>
+          <div class="equation"><span class="eq-label">Two-interface Donnan factor</span>$$L_D=-\bar z\,\operatorname{asinh}\!\left(\frac{X_d}{2I}\right),\quad \Phi_{D,\mathrm{eff}}=\begin{cases}e^{L_D}&L_D\leq0\\1+\beta_{\mathrm{ci}}\tanh(L_D/\beta_{\mathrm{ci}})&L_D>0\end{cases}$$</div>
+          <div class="equation"><span class="eq-label">Ion dehydration signal</span>$$h_{\mathrm{ion}}=\frac{z_{\mathrm{rms}}^2}{\max(r_s/(0.3\;\mathrm{nm}),\;0.5)}$$</div>
+          <div class="equation"><span class="eq-label">Born dielectric exclusion</span>$$\Delta W_B=\frac{z_{\mathrm{rms}}^2e^2}{8\pi\varepsilon_0r_s}\left(\frac1{\varepsilon_p}-\frac1{\varepsilon_b}\right),\quad \Phi_B=e^{-\Delta W_B/(k_BT)}$$</div>
+          <div class="equation"><span class="eq-label">Combined partition factors</span>$$\Phi_{\mathrm{tot}}=\Phi_s\,\Phi_{D,\mathrm{eff}}\,\Phi_B\,\Phi_{\mathrm{im}}\,\Phi_{\mathrm{aff}}$$</div>
+          <div class="equation"><span class="eq-label">Hindered transport Péclet number</span>$$Pe'=\frac{K_cJ_w(\Delta x/\varepsilon)}{K_dD_\infty(T)}$$</div>
+          <div class="equation"><span class="eq-label">Trace-limit intrinsic rejection</span>$$R_{\mathrm{int}}=1-\frac{K_c\Phi_{\mathrm{tot}}}{1-(1-K_c\Phi_{\mathrm{tot}})e^{-Pe'}}$$</div>
+          <div class="equation"><span class="eq-label">Parallel membrane defect floor</span>$$P_{\mathrm{int,eff}}=p_{\mathrm{def}}+(1-p_{\mathrm{def}})P_{\mathrm{int}}$$</div>
+          <div class="equation"><span class="eq-label">Image-force energy and low-I gate</span>$$\frac{\Delta W_{\mathrm{im}}}{k_BT}=-\frac{z_{\mathrm{rms}}^2\ell_B(T)}{2r_p}\alpha_{\mathrm{im}}\ln\!\left(1-e^{-r_p/\lambda_D}\right),\quad \ell_B(T)=\frac{e^2}{4\pi\varepsilon_0\varepsilon_b(T)k_BT},\quad \Phi_{\mathrm{im}}=e^{-\Delta W_{\mathrm{im}}/(k_BT)}$$</div>
+        </div>
+        <div class="note-line ml-note">Co-ion exclusion is exact on the negative-log side; the counter-ion branch saturates smoothly across the permeate-interface barrier. Image-force exclusion is gated toward active values below I = 10 mol/m³. β<sub>ci</sub> is bounded to [0.05, 1.40] (textbook value 0.60); defect passage is bounded to [5×10<sup>−4</sup>, 0.08] globally and is membrane-only. Weakly hydrated monovalent ions can contract r<sub>eff</sub> while strongly hydrated divalents retain more of their shell. Confined ε* is bounded to [6, 78]. ML stays inside named bounded closures and does not append a free-form rejection residual.</div>
+        <div class="stage-flow"><span>selected regime + pore/molecule state</span><i>→</i><span>P<sub>int</sub> or R<sub>int</sub></span><i>→</i><span>Stage 7</span></div>
+      </div></article>
+
+      <article class="stage" id="stage-7"><div class="stage-index">07</div><div class="stage-card">
+        <div class="stage-top"><h3>Move from the membrane to the measured signal</h3><div class="stage-kind"><span class="tag">Physical law</span></div></div>
+        <p>Concentration polarization enriches solute near the membrane surface. Film theory converts intrinsic membrane rejection into the steady-state observed rejection.</p>
+        <div class="say-this"><b>Say it simply</b><span>The water next to the membrane may hold extra solute, so the lab measurement can differ from passage inside the membrane.</span></div>
+        <div class="equation-grid">
+          <div class="equation"><span class="eq-label">Mixture of intrinsic routes</span>$$R_{\mathrm{int}}=1-\sum_k w_kP_{\mathrm{int},k}$$</div>
+          <div class="equation"><span class="eq-label">Film-theory observed rejection</span>$$R_{\mathrm{obs,ss}}=\frac{R_{\mathrm{int}}e^{-J_w/k_{mt}}}{1-R_{\mathrm{int}}\left(1-e^{-J_w/k_{mt}}\right)}$$</div>
+        </div>
+        <div class="stage-flow"><span>R<sub>int</sub> + J<sub>w</sub>/k<sub>mt</sub></span><i>→</i><span>R<sub>obs,ss</sub></span><i>→</i><span>optional Stage 8</span></div>
+      </div></article>
+
+      <article class="stage" id="stage-8"><div class="stage-index">08</div><div class="stage-card">
+        <div class="stage-top"><h3>Account for the memory of a hydrophobic membrane</h3><div class="stage-kind"><span class="tag">Conditional</span><span class="tag">Bounded closure</span></div></div>
+        <p>For eligible hydrophobic solutes, adsorption temporarily delays breakthrough. This branch activates only when logD &gt; 2, measurement time is present, and τ = t<sub>meas</sub>/t<sub>bt</sub> &lt; 5.</p>
+        <div class="say-this"><b>Say it simply</b><span>Some compounds briefly stick to a membrane. When the timing and chemistry are known, this step estimates that delay.</span></div>
+        <div class="equation-grid">
+          <div class="equation"><span class="eq-label">Langmuir affinity and capacity</span>$$\log_{10}K_L=a_L\log D(\mathrm{pH})+b_L+\Delta_{\mathrm{ML}},\qquad q_{\max}=q_{\max,0}e^{\Delta_{\mathrm{ML}}}$$</div>
+          <div class="equation"><span class="eq-label">Breakthrough time</span>$$t_{\mathrm{bt}}=\frac{q_{\max}m_{\mathrm{mem}}}{J_wA_mc_f}$$</div>
+          <div class="equation"><span class="eq-label">Time-dependent apparent rejection</span>$$R_{\mathrm{app}}(t)=1-(1-R_{\mathrm{obs,ss}})\left(1-e^{-t_{\mathrm{meas}}/t_{\mathrm{bt}}}\right)$$</div>
+        </div>
+        <div class="note-line gate-note">This branch changes the time-dependent apparent signal, not the steady-state transport laws. It is skipped when the required chemistry or timing evidence is absent.</div>
+        <div class="stage-flow"><span>steady-state R<sub>obs</sub> + sorption state</span><i>→</i><span>R<sub>app</sub>(t)</span><i>→</i><span>Stage 9</span></div>
+      </div></article>
+
+      <article class="stage" id="stage-9"><div class="stage-index">09</div><div class="stage-card">
+        <div class="stage-top"><h3>Calibrate monotonically, show uncertainty, preserve the trace</h3><div class="stage-kind"><span class="tag">Post-physics</span><span class="tag">Uncertainty</span></div></div>
+        <p>Optional zone-aware calibration adjusts the physics output while preserving monotonic order. Held-out, reference-disjoint calibration folds produce split-conformal intervals. Each row retains the variables, route weights, gate states and closure deltas needed to retrace its result.</p>
+        <div class="say-this"><b>Say it simply</b><span>We report an estimate with a range and a record of how the answer was made, so it can be checked later.</span></div>
+        <div class="equation-grid">
+          <div class="equation"><span class="eq-label">Zone-wise positive-slope calibration</span>$$\operatorname{logit}(R_{\mathrm{cal}})=\sum_{z=1}^{7}w_z\left(\alpha_z\operatorname{logit}(R_{\mathrm{final}})+b_z\right),\quad \alpha_z\in[0.45,2.20]$$</div>
+          <div class="equation"><span class="eq-label">Five-band monotone spline · 20% bands</span>$$R_{\mathrm{cal}}=S_{5\mathrm{band}}(R_{\mathrm{final}}),\qquad \frac{dS_{5\mathrm{band}}}{dR}>0$$<br><small>0–20 · 20–40 · 40–60 · 60–80 · 80–100%</small></div>
+          <div class="equation"><span class="eq-label">Reported point prediction</span>$$R_{\mathrm{pred}}=100\,R_{\mathrm{final}}\;[\%]\qquad (\text{or no point value for R0})$$</div>
+          <div class="equation"><span class="eq-label">Per-zone split-conformal interval</span>$$[R_{\mathrm{lo}},R_{\mathrm{hi}}]\quad\text{calibrated on held-out, reference-disjoint folds}$$</div>
+        </div>
+        <div class="note-line">The optional ZPC calibrator adds a bounded tanh term using physical invariants [λ, log(I/10), logD/3]. The ledger records intermediate state variables; active route and zone weights; ACTIVE_EXACT, INTERVAL_BOUNDED or ABSTAIN gate status; and the exact bounded closure deltas.</div>
+        <div class="stage-flow"><span>R<sub>final</sub></span><i>→</i><span>monotone calibration</span><i>→</i><span>point + interval + full physics ledger</span></div>
+      </div></article>
+    </div>
+  </section>
+
+  <section id="learning">
+    <div class="section-head">
+      <div><div class="eyebrow">04 / How the model learns</div><h2>Learning adjusts the<br>knobs. Physics makes the call.</h2></div>
+      <p>HeatDraft runs the physical equations, lets training data adjust a few named settings within limits, then runs the same equations again. The prediction still comes from the transport model.</p>
+    </div>
+    <div class="learning-loop" aria-label="HeatDraft learning loop">
+      <div class="loop-card"><span class="num">01 / EXACT PHYSICS</span><h3>Run the state forward</h3><p>Water, chemistry, membrane and transport laws create the current rejection and expose how it responds to closure parameters.</p><span class="sensitivity">∂R / ∂δ</span></div>
+      <div class="loop-arrow" aria-hidden="true">→</div>
+      <div class="loop-card"><span class="num">02 / BOUNDED LEARNING</span><h3>Refine named closures</h3><p>Coupled trees, confidence gating and fold-safe membrane priors adjust only eligible empirical parameters within physical bounds.</p><span class="sensitivity">δ → δ + bounded ΔML</span></div>
+      <div class="loop-arrow" aria-hidden="true">→</div>
+      <div class="loop-card"><span class="num">03 / EXACT PHYSICS AGAIN</span><h3>Recompute the prediction</h3><p>The modified physical state passes back through the same equation graph. No additive black-box residual is placed on rejection.</p><span class="sensitivity">Rpred = Rphysics(δ)</span></div>
+    </div>
+    <div class="principles">
+      <div class="principle"><span class="glyph">0</span><div><b>No black-box correction</b><p>The model does not simply add a learned number to the final rejection.</p></div></div>
+      <div class="principle"><span class="glyph">∂</span><div><b>Learning follows physical sensitivity</b><p>Training checks how a small change to each allowed setting changes the prediction.</p></div></div>
+      <div class="principle"><span class="glyph">↔</span><div><b>Keep test answers separate</b><p>Held-out examples stay out of the training step used to evaluate or calibrate them.</p></div></div>
+    </div>
+  </section>
+
+  <section id="data">
+    <div class="section-head">
+      <div><div class="eyebrow">05 / The evidence pipeline</div><h2>From scattered studies<br>to a comparable test.</h2></div>
+      <p>Published experiments arrive in different formats and units. This pipeline makes molecule identity, test conditions, sources and evaluation groups consistent before a model is scored.</p>
+    </div>
+    <div class="data-flow" aria-label="Data and evidence pipeline">
+      <div class="data-step"><b>Gather<br>experiments</b><small>Published studies on contaminants, membranes and water treatment</small></div>
+      <div class="data-step"><b>Put in one<br>format</b><small>Align measurements, units and paper details</small></div>
+      <div class="data-step"><b>Identify<br>the materials</b><small>Check each molecule and record membrane properties</small></div>
+      <div class="data-step"><b>Check<br>each record</b><small>Keep validity, completeness and source history</small></div>
+      <div class="data-step"><b>Hold out<br>whole groups</b><small>Test on unseen molecules, membranes or papers</small></div>
+      <div class="data-step"><b>Compare<br>on equal terms</b><small>Give each model the same test cases and inputs</small></div>
+      <div class="data-step"><b>Audit<br>the results</b><small>Check error, uncertainty and physical trends</small></div>
+    </div>
+    <div class="data-stat"><strong>21 directories</strong><span>of open-access corpus material</span><strong>183 tables</strong><span>cataloged in the project report</span><strong>227.2 MB</strong><span>reported downloaded corpus volume</span></div>
+    <div class="note-line" style="margin-top:14px">Keeping a whole paper or membrane out tests whether the model transfers to a genuinely new source or material. A matched comparison gives every model the same test cases. Those checks answer different questions from a random row split.</div>
+  </section>
+
+  <section id="evidence">
+    <div class="section-head">
+      <div><div class="eyebrow">06 / What the project reports</div><h2>Good performance is a result.<br>Boundaries are part of it.</h2></div>
+      <p>These scores describe specific tests, not every possible membrane or molecule. Each card names what was held out so you can see what kind of transfer the score measures.</p>
+    </div>
+    <div class="scoreboard">
+      <div class="score"><strong>13.28 pp</strong><span>Average prediction error<br>when each membrane is held out</span><small>19-fold test · macro-5 MAE: 18.62 pp</small></div>
+      <div class="score"><strong>13.39 pp</strong><span>Average prediction error<br>when whole papers are held out</span><small>5-fold test · macro-5 MAE: 20.45 pp</small></div>
+      <div class="score"><strong>ρ = 0.9965</strong><span>Learned pore sizes closely match<br>the literature ranking</span><small>12-membrane physical audit</small></div>
+      <div class="score"><strong>0.00 pp</strong><span>No interior reversals in the<br>reported pH / salt trend check</span><small>Monotonicity audit</small></div>
+    </div>
+    <p class="evidence-note"><b>How to read these:</b> “pp” means percentage points of rejection. MAE is the average size of the prediction error; lower is better. Macro-5 MAE gives equal weight to five rejection ranges so common cases do not dominate the score.</p>
+    <p class="evidence-note">Values above are reproduced from the project’s README and roadmap scorecard. They are not a promise for every membrane, solute or operating regime. In the project’s own external evaluations, fair tree baselines retain an advantage on some unseen ion and PFAS tasks; low-rejection outliers remain difficult for all tested model families.</p>
+    <h3 class="section-subhead">The build, one milestone at a time</h3>
+    <div class="milestones" aria-label="HeatDraft project milestone sequence">
+      <div class="milestone"><b>M0</b><span>Freeze the contract</span><small>Equation sequence, v1 archive, scaffold.</small></div>
+      <div class="milestone"><b>M1</b><span>Build the evidence base</span><small>Chemical schema and membrane registry.</small></div>
+      <div class="milestone"><b>M2</b><span>Make physics stand alone</span><small>Sequential SI engine, no learned closures.</small></div>
+      <div class="milestone"><b>M3</b><span>Add bounded learning</span><small>ML refines selected empirical closures.</small></div>
+      <div class="milestone"><b>M4</b><span>Make uncertainty explicit</span><small>PFAS protocol, conformal output, CLI.</small></div>
+      <div class="milestone"><b>M5</b><span>Widen the evidence</span><small>Open corpora and academic gating.</small></div>
+      <div class="milestone"><b>M6</b><span>Specialize by regime</span><small>Zone physics and OOF calibration.</small></div>
+      <div class="milestone"><b>M7</b><span>Strengthen ion transport</span><small>Partial dehydration and mixed-salt work.</small></div>
+      <div class="milestone"><b>M8</b><span>Test the comparisons</span><small>Matched baselines and five-band recovery.</small></div>
+      <div class="milestone"><b>M9</b><span>Couple learning to physics</span><small>Autograd sensitivities + tree closures.</small></div>
+      <div class="milestone"><b>M9b</b><span>Scale across corpora</span><small>Expanded training set and data-scarcity learning curve.</small></div>
+    </div>
+    <p class="evidence-note">Milestone status and benchmark values reflect documentation in this checkout, dated 2026-12-01. The report is an explanatory view; the linked roadmap and metrics artifacts remain the source records.</p>
+  </section>
+
+  <section id="frontier">
+    <div class="future">
+      <div><div class="eyebrow" style="color:var(--mint)">07 / M10 · The next physics</div><h2>When the model reaches a boundary, the boundary becomes the research question.</h2><p>The remaining gap is not solved by adding another free correction. It points toward missing membrane and mixture physics that can be represented, measured and tested directly.</p></div>
+      <ul class="future-list">
+        <li><b>P-001</b>Model several dissolved salts together, including the voltage they create across a membrane.</li>
+        <li><b>P-002</b>Measure membrane pores and check them against water flow and salt rejection.</li>
+        <li><b>P-003 / P-004</b>Test how ions stick to pore walls and how pores swell with pH and salt.</li>
+        <li><b>P-005–P-012</b>Improve neutral-molecule partitioning, organic fouling and scale-up from lab cells to modules.</li>
+      </ul>
+    </div>
+    <div class="source-rail" aria-label="Project source documents">
+      <a href="../EQUATION_SEQUENCE.md">Equation blueprint</a>
+      <a href="../README.md">Project README</a>
+      <a href="../ROADMAP.md">Milestone roadmap</a>
+      <a href="../PROBLEMS_AUDIT.md">Physics gaps &amp; audit</a>
+      <a href="Equations_and_Gating_Report.html">Detailed equations &amp; gates</a>
+      <a href="HeatDraft_v2_Technical_Report.html">Technical report</a>
+      <a href="index.html">Report portal</a>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="footer-mark">A model is a chain of reasons.</div>
+  <div>HeatDraft v2.4 · sequential membrane transport physics · bounded empirical closures · uncertainty-aware reporting</div>
+  <a class="backtop" href="#top">Return to the beginning ↑</a>
+</footer>
+<script>
+(() => {
+  const mathCommands = {
+    alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', varepsilon: 'ε', zeta: 'ζ', eta: 'η', theta: 'θ',
+    kappa: 'κ', lambda: 'λ', mu: 'μ', nu: 'ν', xi: 'ξ', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'φ', varphi: 'φ',
+    chi: 'χ', psi: 'ψ', omega: 'ω', Delta: 'Δ', Gamma: 'Γ', Lambda: 'Λ', Omega: 'Ω', Phi: 'Φ', Sigma: 'Σ', Pi: 'Π',
+    infty: '∞', times: '×', cdot: '·', pm: '±', leq: '≤', le: '≤', geq: '≥', ge: '≥', neq: '≠', approx: '≈', sim: '∼',
+    to: '→', rightarrow: '→', leftarrow: '←', iff: '↔', in: '∈', notin: '∉', propto: '∝', circ: '°',
+    sum: 'Σ', prod: 'Π', int: '∫', partial: '∂', nabla: '∇', ell: 'ℓ', cdots: '…', ldots: '…', langle: '⟨', rangle: '⟩', mid: '|',
+    exp: 'exp', log: 'log', ln: 'ln', max: 'max', min: 'min', sigmoid: 'sigmoid', softmax: 'softmax', clip: 'clip',
+    sinh: 'sinh', tanh: 'tanh', asinh: 'asinh', operatorname: '', mathrm: '', text: '', mathbf: '', mathit: ''
+  };
+
+  function readGroup(source, start) {
+    let i = start;
+    while (i < source.length && /\s/.test(source[i])) i++;
+    if (source[i] === '\\') {
+      const command = source.slice(i + 1).match(/^([A-Za-z]+|.)/);
+      if (command) return { value: source.slice(i, i + command[1].length + 1), end: i + command[1].length + 1 };
+    }
+    if (source[i] !== '{') return { value: source[i] || '', end: Math.min(i + 1, source.length) };
+    let depth = 1;
+    let value = '';
+    for (i += 1; i < source.length; i++) {
+      const ch = source[i];
+      if (ch === '{') depth++;
+      if (ch === '}') depth--;
+      if (depth === 0) return { value, end: i + 1 };
+      value += ch;
+    }
+    return { value, end: source.length };
+  }
+
+  function readableMath(source) {
+    const subscript = { '0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉','+':'₊','-':'₋','=':'₌','a':'ₐ','e':'ₑ','h':'ₕ','i':'ᵢ','j':'ⱼ','k':'ₖ','l':'ₗ','m':'ₘ','n':'ₙ','o':'ₒ','p':'ₚ','r':'ᵣ','s':'ₛ','t':'ₜ','u':'ᵤ','v':'ᵥ','x':'ₓ' };
+    const superscript = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻','=':'⁼','(':'⁽',')':'⁾','n':'ⁿ','i':'ⁱ' };
+    const compactScript = (value, alphabet) => Array.from(value).every(char => alphabet[char]) ? Array.from(value, char => alphabet[char]).join('') : null;
+    let out = '';
+    for (let i = 0; i < source.length;) {
+      const ch = source[i];
+      if (ch === '\\') {
+        if (source[i + 1] === '\\') { out += '; '; i += 2; continue; }
+        const match = source.slice(i + 1).match(/^([A-Za-z]+|.)/);
+        if (!match) { i++; continue; }
+        const command = match[1];
+        i += command.length + 1;
+        if (command === 'frac') {
+          const numerator = readGroup(source, i); i = numerator.end;
+          const denominator = readGroup(source, i); i = denominator.end;
+          out += '(' + readableMath(numerator.value) + ') / (' + readableMath(denominator.value) + ')';
+        } else if (command === 'sqrt') {
+          let index = '';
+          while (i < source.length && /\s/.test(source[i])) i++;
+          if (source[i] === '[') {
+            const close = source.indexOf(']', i + 1);
+            if (close >= 0) { index = source.slice(i + 1, close); i = close + 1; }
+          }
+          const radicand = readGroup(source, i); i = radicand.end;
+          out += index ? 'root(' + index + ', ' + readableMath(radicand.value) + ')' : '√(' + readableMath(radicand.value) + ')';
+        } else if (command === 'mathrm' || command === 'text' || command === 'operatorname' || command === 'mathbf' || command === 'mathit') {
+          const group = readGroup(source, i); i = group.end;
+          out += readableMath(group.value);
+        } else if (command === 'begin' || command === 'end') {
+          const group = readGroup(source, i); i = group.end;
+          out += group.value === 'cases' ? (command === 'begin' ? 'cases { ' : ' }') : '';
+        } else if (command === 'bar' || command === 'overline') {
+          const group = readGroup(source, i); i = group.end;
+          out += Array.from(readableMath(group.value)).map(letter => /[A-Za-z]/.test(letter) ? letter + '\u0304' : letter).join('');
+        } else if (command === 'left' || command === 'right' || command === 'displaystyle' || command === 'mathrm') {
+          // These commands change typesetting, not the mathematical meaning.
+        } else if (command === ',' || command === ';' || command === ':' || command === '!' || command === 'quad' || command === 'qquad' || command === ' ') {
+          out += ' ';
+        } else if (command === '{' || command === '}' || command === '_' || command === '%' || command === '&') {
+          out += command;
+        } else {
+          out += Object.prototype.hasOwnProperty.call(mathCommands, command) ? mathCommands[command] : command;
+        }
+        continue;
+      }
+      if (ch === '_' || ch === '^') {
+        const group = readGroup(source, i + 1);
+        i = group.end;
+        const part = readableMath(group.value);
+        const compact = compactScript(part, ch === '_' ? subscript : superscript);
+        if (part === '°' && ch === '^') out += '°';
+        else if (compact) out += compact;
+        else if (ch === '_' && part.startsWith('(') && part.endsWith(')')) out += '_' + part;
+        else out += ch === '_' ? '_(' + part + ')' : '^(' + part + ')';
+        continue;
+      }
+      if (ch === '&') { out += ' if '; i++; continue; }
+      if (ch === '{') { const group = readGroup(source, i); out += readableMath(group.value); i = group.end; continue; }
+      if (ch !== '}') out += ch;
+      i++;
+    }
+    return out.replace(/[ \t\r\n]+/g, ' ').replace(/\s+([,.;:)\]])/g, '$1').replace(/([(\[] )/g, '$1').trim();
+  }
+
+  function appendMathText(parent, source) {
+    let i = 0;
+    let text = '';
+    const flush = () => {
+      if (text) parent.appendChild(document.createTextNode(text));
+      text = '';
+    };
+    while (i < source.length) {
+      const kind = source[i];
+      if ((kind === '_' || kind === '^') && source[i + 1] === '(') {
+        let depth = 1;
+        let end = i + 2;
+        for (; end < source.length; end++) {
+          if (source[end] === '(') depth++;
+          if (source[end] === ')' && --depth === 0) break;
+        }
+        if (depth === 0) {
+          flush();
+          const script = document.createElement(kind === '_' ? 'sub' : 'sup');
+          appendMathText(script, source.slice(i + 2, end));
+          parent.appendChild(script);
+          i = end + 1;
+          continue;
+        }
+      }
+      text += source[i++];
+    }
+    flush();
+  }
+
+  function renderFormulaText() {
+    document.querySelectorAll('.equation').forEach(card => {
+      const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) if (walker.currentNode.nodeValue.includes('$$')) nodes.push(walker.currentNode);
+      nodes.forEach(node => {
+        const parts = node.nodeValue.split('$$');
+        const fragment = document.createDocumentFragment();
+        parts.forEach((part, index) => {
+          if (!part) return;
+          if (index % 2 === 1) {
+            const formula = document.createElement('span');
+            formula.className = 'formula-text';
+            formula.setAttribute('role', 'math');
+            const accessibleFormula = readableMath(part);
+            appendMathText(formula, accessibleFormula);
+            formula.setAttribute('aria-label', accessibleFormula);
+            fragment.appendChild(formula);
+          } else {
+            fragment.appendChild(document.createTextNode(part));
+          }
+        });
+        node.parentNode.replaceChild(fragment, node);
+      });
+    });
+  }
+
+  renderFormulaText();
+
+  const routes = {
+    ro: {
+      chain: ['Identity + SI', 'Bulk state', 'Neutral solute', 'R1 · dense RO', '6A · solution–diffusion', '7 · film theory', '9 · interval + ledger'],
+      description: 'For a neutral molecule in dense RO, the model estimates how it dissolves into and moves through the membrane. The later film step accounts for solute buildup at the surface.',
+      cards: ['ro']
+    },
+    nf: {
+      chain: ['Identity + SI', 'Bulk state', 'Neutral solute', 'R2 · NF pore path', '6B · pore + matrix', '7 · film theory', '9 · interval + ledger'],
+      description: 'For neutral molecules in NF, the model checks pore fit and how pore walls slow movement. A second path through the membrane material can also contribute when enabled.',
+      cards: ['nf']
+    },
+    ion: {
+      chain: ['Identity + SI', 'Bulk state', 'Speciation + λD', 'R3 / R4 / R5', '6B + 6C · charge + Born', '7 · film theory', '9 · interval + ledger'],
+      description: 'For charged molecules, the model combines size, membrane charge and salt screening. It also checks the energy cost of entering pore water; zwitterions use their full charge spread.',
+      cards: ['ion']
+    },
+    pfas: {
+      chain: ['Identity + SI', 'Bulk state', 'PFAS chemistry', 'R6 · surfactant route', '6C · PFAS-aware transport', '7 · film theory', '9 · interval + ledger'],
+      description: 'The PFAS path includes molecular orientation, the charged head group, changes as PFAS gathers into groups in water, and possible calcium bridging.',
+      cards: ['pfas']
+    },
+    r7: {
+      chain: ['Identity + SI', 'Bulk state', 'Neutral solute', 'R7 · sieve / defect', '6 · passage floor', '7 · film theory', '9 · interval + ledger'],
+      description: 'For a large neutral non-PFAS molecule, the model checks whether wider pores or membrane defects allow a small amount of passage.',
+      cards: ['sieve']
+    },
+    r0: {
+      chain: ['Input record', 'Stage 0 / 5 gate', 'R0 · abstain', 'No point estimate', 'Interval-only support'],
+      description: 'When the molecule cannot be identified or the experiment falls outside the supported evidence, HeatDraft withholds a point estimate and records the reason.',
+      cards: ['abstain']
+    }
+  };
+  const buttons = Array.from(document.querySelectorAll('[data-route]'));
+  const chain = document.getElementById('route-chain');
+  const description = document.getElementById('route-description');
+  const cards = Array.from(document.querySelectorAll('[data-card]'));
+  function selectRoute(key) {
+    const route = routes[key];
+    if (!route) return;
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.route === key)));
+    chain.replaceChildren();
+    route.chain.forEach((label, index) => {
+      if (index) {
+        const arrow = document.createElement('b');
+        arrow.textContent = '→';
+        arrow.setAttribute('aria-hidden', 'true');
+        chain.appendChild(arrow);
+      }
+      const item = document.createElement('span');
+      item.textContent = label;
+      chain.appendChild(item);
+    });
+    description.textContent = route.description;
+    cards.forEach(card => card.classList.toggle('active', route.cards.includes(card.dataset.card)));
+  }
+  buttons.forEach(button => button.addEventListener('click', () => selectRoute(button.dataset.route)));
+  selectRoute('ro');
+
+  const chapterLinks = Array.from(document.querySelectorAll('[data-nav-section]'));
+  const chapterSections = chapterLinks.map(link => document.getElementById(link.dataset.navSection)).filter(Boolean);
+  const tabRail = document.querySelector('.top-links');
+  const progressFill = document.getElementById('reading-progress-fill');
+  const topbar = document.querySelector('.topbar');
+  let readingUpdatePending = false;
+
+  function setCurrentChapter(id) {
+    let currentLink = null;
+    chapterLinks.forEach(link => {
+      const isCurrent = link.dataset.navSection === id;
+      if (isCurrent) currentLink = link;
+      if (isCurrent) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    if (!currentLink || !tabRail || tabRail.scrollWidth <= tabRail.clientWidth) return;
+    const railRect = tabRail.getBoundingClientRect();
+    const linkRect = currentLink.getBoundingClientRect();
+    if (linkRect.left < railRect.left || linkRect.right > railRect.right) {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const centerOffset = linkRect.left - railRect.left + linkRect.width / 2 - railRect.width / 2;
+      tabRail.scrollBy({ left: centerOffset, behavior: reducedMotion ? 'auto' : 'smooth' });
+    }
+  }
+
+  function updateReadingUI() {
+    readingUpdatePending = false;
+    const documentHeight = document.documentElement.scrollHeight;
+    const scrollRange = Math.max(0, documentHeight - window.innerHeight);
+    const progress = scrollRange ? Math.max(0, Math.min(1, window.scrollY / scrollRange)) : 0;
+    if (progressFill) progressFill.style.transform = `scaleX(${progress})`;
+
+    const readingLine = (topbar ? topbar.getBoundingClientRect().bottom : 0) + 28;
+    let activeSection = null;
+    chapterSections.forEach(section => {
+      if (section.getBoundingClientRect().top <= readingLine) activeSection = section;
+    });
+    if (window.scrollY + window.innerHeight >= documentHeight - 4) activeSection = chapterSections[chapterSections.length - 1] || null;
+    setCurrentChapter(activeSection ? activeSection.id : '');
+  }
+
+  function scheduleReadingUpdate() {
+    if (readingUpdatePending) return;
+    readingUpdatePending = true;
+    window.requestAnimationFrame(updateReadingUI);
+  }
+
+  chapterLinks.forEach(link => link.addEventListener('click', () => setCurrentChapter(link.dataset.navSection)));
+  window.addEventListener('scroll', scheduleReadingUpdate, { passive: true });
+  window.addEventListener('resize', scheduleReadingUpdate, { passive: true });
+  window.addEventListener('load', scheduleReadingUpdate, { once: true });
+  scheduleReadingUpdate();
+
+  const revealTargets = Array.from(document.querySelectorAll('.chain-wrap,.principle,.explainer-panel,.term-guide,.route-lab,.stage,.loop-card,.data-step,.data-stat,.score,.milestone,.future'));
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('motion-ready');
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('in-view');
+        revealObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.02, rootMargin: '0px 0px -24px 0px' });
+    revealTargets.forEach((element, index) => {
+      element.dataset.reveal = '';
+      element.style.setProperty('--reveal-delay', `${(index % 5) * 45}ms`);
+      revealObserver.observe(element);
+    });
+  } else {
+    revealTargets.forEach(element => element.classList.add('in-view'));
+  }
+
+})();
+</script>
+</body>
+</html>

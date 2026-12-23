@@ -1,6 +1,6 @@
 # SOTA Literature Matrix & Empirical Bias Evidence Reference
 
-*Working reference file for manuscript drafting — keeps all citations, corpus statistics, and diagnostic numbers synchronized across sections.*
+*Historical development notes. The revised [manuscript](HeatDraft_v24_Manuscript.md) contains the checked citations, benchmark counts and interpretations used in the paper.*
 
 ---
 

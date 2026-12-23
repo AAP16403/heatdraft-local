@@ -213,6 +213,9 @@
     <a class="nav-pill" href="Open_Corpus_Catalog_Report.html">Open Corpus</a>
     <a class="nav-pill" href="Roadmap_and_Engineering_Report.html">Roadmap</a>
 </header>
+<aside id="paper-corrections" role="note" style="margin:0;padding:12px 24px;background:#fff7e6;border-bottom:1px solid #e0b45c;color:#4a3410;font:14px/1.5 'Segoe UI',Arial,sans-serif">
+  <strong>Corrected on 2026-12-23.</strong> This report describes development results. The thesis paper (<a href="../paper/HeatDraft_v24_Manuscript.pdf">PDF</a>) takes precedence where they differ. Paired tests show that HeatDraft's lead on new membranes and new studies is within the uncertainty, that the same tree learners applied to the output are more accurate on new molecules, that the ion gain from the expanded pool is not statistically resolved, and that the PFAS error ranges from 9.2 to 17.4 pp over five random seeds. Fitted pore radii stay near the registry by design.
+</aside>
 <main class="wide">
   
     <header class="hero">
@@ -233,18 +236,18 @@
       </div>
       <div class="kpi">
         <div class="label">Unseen-Membrane LOMO</div>
-        <div class="val">14.52 pp</div>
-        <div class="note">R² +0.156 (vs 15.69 pure physics, 17.43 median)</div>
+        <div class="val">13.81 pp</div>
+        <div class="note">R² +0.332 (vs 13.96 pure physics, 18.13 median)</div>
       </div>
       <div class="kpi">
         <div class="label">External PFAS Eval</div>
-        <div class="val">8.28 pp</div>
-        <div class="note">2167 scored rows · Oracle PFAS median: 8.84 pp</div>
+        <div class="val">11.05 pp</div>
+        <div class="note">1801 scored rows · Oracle PFAS median: 8.30 pp</div>
       </div>
       <div class="kpi">
         <div class="label">OOD Inorganic Ions</div>
-        <div class="val">21.52 pp</div>
-        <div class="note">941 salts/ions · Oracle median: 24.69 pp</div>
+        <div class="val">23.53 pp</div>
+        <div class="note">941 salts/ions · Oracle median: 24.84 pp</div>
       </div>
       <div class="kpi">
         <div class="label">Open Corpus Acquired</div>
@@ -290,6 +293,11 @@
           <h3>7. Roadmap (M0–M9), Bugs Fixed &amp; Verification Suite</h3>
           <p>Complete milestone status (M0–M9), legacy physics bugs fixed (ED-1, ED-2, ED-6, N11, N18, two-interface Donnan), automated pytest verification ledger, and open research bottlenecks.</p>
         </a>
+        <a class="report-card" href="HeatDraft_Project_Atlas.html">
+          <span class="badge b-blue">Project Atlas</span>
+          <h3>8. HeatDraft Project Atlas</h3>
+          <p>Interactive visual map of the full HeatDraft architecture, datasets, milestone progression (M0–M9b), and verified benchmark ledger.</p>
+        </a>
       </div>
     </section>
     <section class="card">
@@ -314,50 +322,51 @@
 <line x1="58" y1="70.0" x2="858" y2="70.0" stroke="#e2e8f0" stroke-dasharray="3,3"/>
 <text x="50" y="74.0" font-size="11" text-anchor="end" fill="#64748b">30</text>
 <text x="16" y="160.5" font-size="11" fill="#475569" transform="rotate(-90 16 160.5)" text-anchor="middle">MAE (pp)</text>
-<rect x="82.4" y="197.7" width="34.4" height="53.3" rx="3" fill="#94a3b8"/>
-<text x="99.6" y="192.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">8.8</text>
-<rect x="120.8" y="196.1" width="34.4" height="54.9" rx="3" fill="#3b82f6"/>
-<text x="138.0" y="191.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">9.1</text>
-<rect x="159.2" y="201.0" width="34.4" height="50.0" rx="3" fill="#10b981"/>
-<text x="176.4" y="196.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">8.3</text>
+<rect x="82.4" y="200.9" width="34.4" height="50.1" rx="3" fill="#94a3b8"/>
+<text x="99.6" y="195.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">8.3</text>
+<rect x="120.8" y="189.9" width="34.4" height="61.1" rx="3" fill="#3b82f6"/>
+<text x="138.0" y="184.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">10.1</text>
+<rect x="159.2" y="184.3" width="34.4" height="66.7" rx="3" fill="#10b981"/>
+<text x="176.4" y="179.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">11.1</text>
 <text x="138.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Tomsovic 2026 PFAS</text>
 <text x="138.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(2,167 rows, unseen)</text>
-<rect x="242.4" y="102.0" width="34.4" height="149.0" rx="3" fill="#94a3b8"/>
-<text x="259.6" y="97.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">24.7</text>
-<rect x="280.8" y="85.5" width="34.4" height="165.5" rx="3" fill="#3b82f6"/>
-<text x="298.0" y="80.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">27.4</text>
-<rect x="319.2" y="121.2" width="34.4" height="129.8" rx="3" fill="#10b981"/>
-<text x="336.4" y="116.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">21.5</text>
+<rect x="242.4" y="101.1" width="34.4" height="149.9" rx="3" fill="#94a3b8"/>
+<text x="259.6" y="96.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">24.8</text>
+<rect x="280.8" y="105.2" width="34.4" height="145.8" rx="3" fill="#3b82f6"/>
+<text x="298.0" y="100.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">24.2</text>
+<rect x="319.2" y="109.0" width="34.4" height="142.0" rx="3" fill="#10b981"/>
+<text x="336.4" y="104.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">23.5</text>
 <text x="298.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">ES&amp;T 2023 Inorganic Ions</text>
 <text x="298.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(941 rows, 100% OOD)</text>
-<rect x="402.4" y="141.0" width="34.4" height="110.0" rx="3" fill="#94a3b8"/>
-<text x="419.6" y="136.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">18.2</text>
-<rect x="440.8" y="145.2" width="34.4" height="105.8" rx="3" fill="#3b82f6"/>
-<text x="458.0" y="140.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">17.5</text>
-<rect x="479.2" y="153.4" width="34.4" height="97.6" rx="3" fill="#10b981"/>
-<text x="496.4" y="148.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.2</text>
+<rect x="402.4" y="141.4" width="34.4" height="109.6" rx="3" fill="#94a3b8"/>
+<text x="419.6" y="136.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">18.2</text>
+<rect x="440.8" y="151.6" width="34.4" height="99.4" rx="3" fill="#3b82f6"/>
+<text x="458.0" y="146.6" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.5</text>
+<rect x="479.2" y="163.3" width="34.4" height="87.7" rx="3" fill="#10b981"/>
+<text x="496.4" y="158.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.5</text>
 <text x="458.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">ES&amp;T 2024 TrOCs Full</text>
 <text x="458.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(2,112 rows, real T/u/Jw)</text>
 <rect x="562.4" y="157.1" width="34.4" height="93.9" rx="3" fill="#94a3b8"/>
 <text x="579.6" y="152.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.6</text>
-<rect x="600.8" y="151.1" width="34.4" height="99.9" rx="3" fill="#3b82f6"/>
-<text x="618.0" y="146.1" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.6</text>
-<rect x="639.2" y="151.7" width="34.4" height="99.3" rx="3" fill="#10b981"/>
-<text x="656.4" y="146.7" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">16.5</text>
+<rect x="600.8" y="158.2" width="34.4" height="92.8" rx="3" fill="#3b82f6"/>
+<text x="618.0" y="153.2" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.4</text>
+<rect x="639.2" y="159.9" width="34.4" height="91.1" rx="3" fill="#10b981"/>
+<text x="656.4" y="154.9" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">15.1</text>
 <text x="618.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">Zenodo 2025 CECs</text>
 <text x="618.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(120 rows, unseen)</text>
-<rect x="722.4" y="186.3" width="34.4" height="64.7" rx="3" fill="#94a3b8"/>
-<text x="739.6" y="181.3" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">10.7</text>
-<rect x="760.8" y="169.4" width="34.4" height="81.6" rx="3" fill="#3b82f6"/>
-<text x="778.0" y="164.4" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">13.5</text>
-<rect x="799.2" y="165.0" width="34.4" height="86.0" rx="3" fill="#10b981"/>
-<text x="816.4" y="160.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">14.3</text>
+<rect x="722.4" y="188.5" width="34.4" height="62.5" rx="3" fill="#94a3b8"/>
+<text x="739.6" y="183.5" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">10.4</text>
+<rect x="760.8" y="136.8" width="34.4" height="114.2" rx="3" fill="#3b82f6"/>
+<text x="778.0" y="131.8" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">18.9</text>
+<rect x="799.2" y="147.0" width="34.4" height="104.0" rx="3" fill="#10b981"/>
+<text x="816.4" y="142.0" font-size="10.5" font-weight="600" text-anchor="middle" fill="#1e293b">17.2</text>
 <text x="778.0" y="269.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">ES&amp;T 2024 Unseen Mols</text>
 <text x="778.0" y="283.0" font-size="11" font-weight="600" text-anchor="middle" fill="#334155">(615 rows, no E-V)</text>
 </svg>
+      <p style="font-size:0.86rem;color:#475569;margin:6px 0 0;border-top:1px solid #e2e8f0;padding-top:6px;"><strong>How to read this chart:</strong> Grouped bars compare zero-shot mean absolute error (MAE, lower is better) across independent open datasets for an Oracle dataset median baseline, untuned Pure Sequential Physics, and bounded ML empirical closures trained strictly on organic TrOCs with zero retraining on the target corpora.</p>
     </section>
     
-  <footer class="foot">HeatDraft v2 Report Suite · Generated 2026-12-01 directly from verified disk artifacts (<code>runs/*/metrics.json</code>, <code>datasets/open_corpus/CATALOG.md</code>) · Zero Additive Residual (<code>NO_ADDITIVE_RESIDUAL = True</code>)</footer>
+  <footer class="foot">HeatDraft v2 Report Suite · Generated 2026-12-08 directly from verified disk artifacts (<code>runs/*/metrics.json</code>, <code>datasets/open_corpus/CATALOG.md</code>) · Zero Additive Residual (<code>NO_ADDITIVE_RESIDUAL = True</code>)</footer>
 </main>
 
 </body>

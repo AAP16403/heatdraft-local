@@ -12,11 +12,20 @@ _LAZY_CAL_EXPORTS = {
     "fit_zone_calibrator",
 }
 
+_LAZY_COUPLED_EXPORTS = {
+    "CoupledAutogradTreeEngine",
+    "ParameterOverrideClosures",
+    "fit_predict_coupled_tree_ensemble",
+}
+
 
 def __getattr__(name: str):
     if name in _LAZY_CAL_EXPORTS:
         from heatdraft.closures import zone_calibrator
         return getattr(zone_calibrator, name)
+    if name in _LAZY_COUPLED_EXPORTS:
+        from heatdraft.closures import coupled_tree_closures
+        return getattr(coupled_tree_closures, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
@@ -30,4 +39,7 @@ __all__ = [
     "compute_20pct_band_diagnostics",
     "fit_zone_calibrator",
     "fit_monotone_band_calibrator",
+    "CoupledAutogradTreeEngine",
+    "ParameterOverrideClosures",
+    "fit_predict_coupled_tree_ensemble",
 ]
