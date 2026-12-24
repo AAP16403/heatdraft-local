@@ -12,6 +12,7 @@
 |---|---|---|
 | **Exhaustive Problem Audit (`294` issues)** | [`PROBLEMS_AUDIT.md`](PROBLEMS_AUDIT.md) | Complete line-cited register of all `294` issues across 11 dimensions + 4-Wave Fix Plan & clean verification |
 | **Plain-language pages** | [`reports/index.html`](reports/index.html) | What the model does, how it was tested and where it fails, for readers without a technical background |
+| **Project Atlas** | [`reports/share/`](reports/share/) | The whole project on one page: a self-contained HTML file and a PDF (built by `heatdraft.eval.build_atlas`) |
 | **Technical HTML reports** | [`reports/technical/index.html`](reports/technical/index.html) | Development reports: benchmarks, 20%-band forensics, equations and gating, corpus catalog, roadmap, Project Atlas |
 | **Equation Blueprint (SI, Stages 0–9)** | [`EQUATION_SEQUENCE.md`](EQUATION_SEQUENCE.md) | Frozen SI physical `[LAW]` equations, `[GATE]` conditions, and bounded `[EMP -> ML]` closures |
 | **Living Milestone Roadmap** | [`ROADMAP.md`](ROADMAP.md) | M0–M9 verified benchmark log and remaining fundamental membrane-physics targets (`P-001`–`P-012`) |
