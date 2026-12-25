@@ -23,6 +23,7 @@ AB_AMPHOTERIC: int = 4
 AB_DIACID: int = 5
 AB_DIBASIC: int = 6
 AB_INORGANIC: int = 7
+AB_AMPHOLYTE_NEUTRAL: int = 8  # weak base and weaker acid: uncharged between the two pKa values (sulfonamides)
 
 ACID_BASE_TYPE_MAP: dict[str, int] = {
     "unknown": AB_UNKNOWN,
@@ -33,6 +34,7 @@ ACID_BASE_TYPE_MAP: dict[str, int] = {
     "diacid": AB_DIACID,
     "dibasic": AB_DIBASIC,
     "inorganic_ion": AB_INORGANIC,
+    "ampholyte_neutral": AB_AMPHOLYTE_NEUTRAL,
 }
 
 
@@ -108,7 +110,7 @@ def _eval_speciation_at_ph(
     is_inorg = ab == AB_INORGANIC
     is_acid_cls = ab == AB_ACID
     is_base_cls = ab == AB_BASE
-    is_ampho_cls = ab == AB_AMPHOTERIC
+    is_ampho_cls = (ab == AB_AMPHOTERIC) | (ab == AB_AMPHOLYTE_NEUTRAL)
     is_diacid_cls = ab == AB_DIACID
     is_dibasic_cls = ab == AB_DIBASIC
 
@@ -165,7 +167,7 @@ def _eval_speciation_at_ph(
     a0, a1, a2 = e0 / denom, e1 / denom, e2 / denom
 
     # Amphoteric (+1, 0/zw, -1) with exact zwitterion z_rms^2 = 2.0 (two unit poles, P-029!)
-    is_zw_pair = use_ampho_2 & (pka_lo < 6.5) & (pka_hi > 5.5)
+    is_zw_pair = use_ampho_2 & (pka_lo < 6.5) & (pka_hi > 5.5) & (ab != AB_AMPHOLYTE_NEUTRAL)
     f_zw_2 = torch.where(is_zw_pair, a1, torch.zeros_like(a1))
     z_bar_ampho = a0 - a2
     z2_ampho = a0 * 1.0 + a1 * torch.where(is_zw_pair, torch.full_like(a1, 2.0), torch.zeros_like(a1)) + a2 * 1.0

@@ -45,13 +45,13 @@ footer{max-width:760px;margin:auto;padding:0 24px 48px;font-size:14.5px;color:va
 
 <h2>What we found</h2>
 <ul>
-<li><strong>The physics alone is a good start.</strong> Without learning anything from the measurements, the calculation missed by 14.7 percentage points on average. Always guessing the middle value missed by about 19.</li>
-<li><strong>Learning helped somewhat.</strong> On studies the model had never seen, the average miss fell to 13.6 points. That was the lowest of the methods we compared, but the lead over the best alternatives is too small to be certain.</li>
-<li><strong>For new substances on well-studied membranes, learning directly was better.</strong> A standard method, XGBoost, missed by 11.3 points and HeatDraft by 12.9.</li>
-<li><strong>It is good at ranking membranes.</strong> Given two membranes that clearly differ for the same substance, HeatDraft named the better one in 82% of cases. For membranes it had never seen, the physics without learning was better still.</li>
+<li><strong>The physics alone is a good start.</strong> Without learning anything from the measurements, the calculation missed by 14.6 percentage points on average. Always guessing the middle value missed by about 19.</li>
+<li><strong>Adjusting the physics helped a little.</strong> On studies the model had never seen, the average miss fell to 13.8 points. The gain is too small to be certain. For new substances it was larger and reliable: 12.6 points.</li>
+<li><strong>Correcting the final answer worked at least as well.</strong> We gave the same learning method the simpler task of correcting the predicted percentage. It missed by 13.2 points on new studies and 11.0 on new substances. So the answer to our question is mostly no.</li>
+<li><strong>It does not rank membranes better than the data sheet.</strong> Given two membranes that clearly differ for the same substance, HeatDraft named the better one in 82% of cases. Simply choosing the membrane with the smaller cut-off (the size limit stated by the manufacturer) was right in 84%.</li>
 <li><strong>Part of the error is in the measurements.</strong> When two laboratories test the same substance and membrane under nearly the same conditions, their results sometimes differ widely. No model that sees only those conditions can match both.</li>
 </ul>
-<div class="box"><p><strong>In short:</strong> use HeatDraft to compare membranes and to decide what to measure. Its individual predictions, which miss by about 13 points on average, do not replace a test.</p></div>
+<div class="box"><p><strong>In short:</strong> HeatDraft gives a first estimate and shows which effect is behind it, which helps to decide what to measure. Its individual predictions miss by about 14 points on average for new studies and do not replace a test.</p></div>
 
 <h2>Where to go next</h2>
 <ul>

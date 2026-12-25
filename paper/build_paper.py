@@ -94,7 +94,7 @@ def main():
         t = re.sub(r"\$\$(.+?)\$\$", lambda m: "\n\n" + keep(m[1].strip(), True) + "\n\n", t, flags=re.S)
         t = re.sub(r"(?<!\\)\$(.+?)(?<!\\)\$", lambda m: keep(m[1], False), t)
         t = re.sub(r"FENCE(\d+)FENCE", lambda m: fences[int(m[1])], t)
-        t = re.sub(r"<!--/?T\d-->", "", t)
+        t = re.sub(r"<!--/?TS?\d+-->", "", t)
         h = markdown.markdown(t, extensions=["tables", "fenced_code", "sane_lists"])
         h = re.sub(r"<(/?)h3", r"<\1h4", h); h = re.sub(r"<(/?)h2", r"<\1h3", h); h = re.sub(r"<(/?)h1", r"<\1h2", h)
 

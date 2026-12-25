@@ -241,7 +241,7 @@ def _infer_membrane_from_inputs(
     a_lmh_bar: float,
     mwco_da: float = float("nan"),
     rp_nm_meas: float = float("nan"),
-    material_hint: str = "aromatic_pa",
+    material_hint: str = "mpd_pa",
 ) -> dict[str, Any]:
     """Infer membrane class & structural priors STRICTLY from input metadata (ZERO target-label leakage!)."""
     # 1. Exact commercial membrane match when present (strictly check match_src == "registry"!)
@@ -509,7 +509,7 @@ def load_open_membrane_db_nacl() -> pd.DataFrame:
         rep = entry.get("report") or {}
         ref = str(rep.get("reference") or rep.get("title") or f"omd_{idx}").strip()
         chem_str = " ".join(entry.get("chemistry") or []).lower()
-        mat = "ca" if "cellulose" in chem_str else ("aromatic_pa" if "polyamide" in chem_str else "unknown")
+        mat = "ca" if "cellulose" in chem_str else ("mpd_pa" if "polyamide" in chem_str else "unknown")
         mode_raw = str(d.get("filtrationMode") or "").lower()
         cell = "dead_end" if "dead" in mode_raw else ("crossflow_flat" if "cross" in mode_raw else "unknown")
         mem_info = _infer_membrane_from_inputs(str(entry.get("name") or ""), a_lmh, material_hint=mat)
@@ -572,7 +572,7 @@ def load_loose_nf_corpus() -> pd.DataFrame:
         flux_si = (flux_lmh / 3.6e6) if (math.isfinite(flux_lmh) and 0.1 <= flux_lmh <= 1000.0) else float("nan")
         a_lmh_bar = (flux_lmh / p_bar) if (math.isfinite(flux_lmh) and flux_lmh > 0.1) else 15.0
         sub_str = str(r["substrate"] or "").lower()
-        mat = "pes" if "pes" in sub_str else ("pip_pa" if "pip" in sub_str else "unknown")
+        mat = "pip_pa" if "pip" in sub_str else "unknown"
         mname = f"looseNF_{str(r['substrate'] or 'sub').strip()}_{str(r['filler'] or idx).strip()[:24]}"
         rp_use = rp_nm if (math.isfinite(rp_nm) and 0.25 <= rp_nm <= 2.5) else 0.58
         mem_info = _infer_membrane_from_inputs(mname, a_lmh_bar, mwco_da=700.0, rp_nm_meas=rp_use, material_hint=mat)
@@ -713,7 +713,7 @@ def load_omd_srnf_aqueous() -> pd.DataFrame:
         ref = str(r.get("report.reference") or r.get("report.title") or f"omd_srnf_{idx}").strip()
         mname = str(r.get("commercialName") or r.get("name") or f"omd_aq_{idx}").strip()
         chem = str(r.get("chemistry") or "").lower()
-        mat = "aromatic_pa" if "polyamide" in chem else ("pes" if "pes" in chem else "unknown")
+        mat = "mpd_pa" if "polyamide" in chem else "unknown"
         mode_raw = str(r.get("testConditions.filtrationMode") or "").lower()
         cell = "dead_end" if "dead" in mode_raw else ("crossflow_flat" if "cross" in mode_raw else "unknown")
         mem_info = _infer_membrane_from_inputs(mname, a_lmh, mwco_da=mwco, material_hint=mat)

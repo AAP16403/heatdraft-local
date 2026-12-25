@@ -48,11 +48,11 @@ def fig_membrane():
         cav.append(np.r_[rng.uniform(-W, W), rng.uniform(-0.2, D), rng.uniform(zb - 3.1, zb - 0.35), rng.uniform(0.28, 0.62)])
     cav = np.array(cav)
     support = minus(sup_block, spheres(cav[:, :3], cav[:, 3], smooth=0.05))
-    # feed solutes: density rises exponentially toward the wall (film theory, ratio 4 at the wall)
+    # feed solutes: density rises exponentially toward the wall (film theory, ratio 7 at the wall)
     pts = []
-    while len(pts) < 150:
+    while len(pts) < 118:
         p = np.r_[rng.uniform(-W, W), rng.uniform(0, D), 0.42 + rng.uniform(0, 5.2)]
-        if rng.uniform() < (1 + 3 * np.exp(-(p[2] - 0.42) / 0.9)) / 4 and all(np.linalg.norm(p - q) > 0.66 for q in pts):
+        if rng.uniform() < (1 + 6 * np.exp(-(p[2] - 0.42) / 0.75)) / 7 and all(np.linalg.norm(p - q) > 0.66 for q in pts):
             pts.append(p)
     pts = np.array(pts)
     perm = np.array([[-3.2, 0.6, -6.4], [1.1, 0.3, -7.0], [3.9, 1.2, -6.2]])
@@ -67,9 +67,27 @@ def fig_membrane():
     parts += [dict(sdf=a, color=BLUE) for a in ar]
     cam = Camera([0.6, 1.6, -0.9], -68, 17, 38, 24, (1900, 1300))
     img = render(parts, cam, eps=2e-3, far=80, amb=0.6)
-    fig, ax = plt.subplots(figsize=(7.3, 5.0))
-    fig.subplots_adjust(0, 0, 1, 1)
+    fig = plt.figure(figsize=(8.6, 4.7))
+    ax = fig.add_axes([0, 0, 0.79, 1])
     show(ax, img)
+    # b: concentration along the same vertical direction
+    q = fig.add_axes([0.835, 0.16, 0.16, 0.70])
+    zf = np.linspace(0, 1, 60)
+    film = np.exp(np.log(2.4) * (1 - zf))
+    q.axhspan(0, 1, color="#8fc3ea", alpha=0.28, lw=0)
+    q.axhspan(-1, 0, color="#c9a878", alpha=0.55, lw=0)
+    q.plot([1, 1], [1, 2.1], color="#e2703a", lw=2)
+    q.plot(film, zf, color="#e2703a", lw=2)
+    q.plot([1.05, 0.55], [0, -1], color="#e2703a", lw=2)
+    q.plot([0.45, 0.45], [-1, -2.1], color="#e2703a", lw=2)
+    q.set(xlim=(0, 2.7), ylim=(-2.1, 2.1), xticks=[0.45, 1, 2.4], xticklabels=["$c_p$", "$c_b$", "$c_m$"], yticks=[1.55, 0.5, -0.5, -1.55])
+    q.set_yticklabels(["bulk", "film", "layer", "permeate"], fontsize=8.4)
+    q.tick_params(length=0)
+    q.set_xlabel("Concentration", fontsize=8.8)
+    for sp in ("top", "right"):
+        q.spines[sp].set_visible(False)
+    q.set_title("b", loc="left", fontsize=9.6, fontweight="semibold")
+    fig.text(0.012, 0.95, "a", fontsize=9.6, fontweight="semibold")
     kw = dict(ha="left", size=9.5)
     lab(ax, cam, [W, 0, 4.6], "Bulk feed, $c_b$", (215, -30), **kw)
     lab(ax, cam, [W, 0.0, 1.35], "Film layer: $c$ rises from $c_b$ to $c_m$\nat the wall; $k_{mt}$ sets its thickness", (215, -40), **kw)
@@ -166,14 +184,14 @@ def fig_mechanisms():
     c = C(parts=[dict(sdf=halfpore(rp), color=PA),
                  dict(sdf=spheres(np.r_[wall, top], np.full(30, 0.062)), color=RED),
                  dict(sdf=spheres(cat, np.full(5, 0.12)), color=BLUE),
-                 dict(sdf=spheres([[-0.1, 0, 1.6]], [0.24]), color=RED)])
+                 dict(sdf=spheres([[-0.1, 0, 1.6]], [0.24]), color=hexrgb("#7a4bb5"))])
     # d: ordered water shell at true ratio for r_p = 0.42 nm, d = 0.28 nm
     k = rp / 0.42
     shell = inter(zcyl([0, 0], rp, -1.0, 1.0), halfspace([0, -1, 0], 0.0), lambda p: -zcyl([0, 0], (0.42 - 0.28) * k)(p))
     free = inter(zcyl([0, 0], 0.14 * k, -1.0, 1.0), halfspace([0, -1, 0], 0.03))
     dd = C(parts=[dict(sdf=halfpore(rp), color=PA), dict(sdf=shell, color=hexrgb("#5b8fc9"), alpha=0.55),
                   dict(sdf=free, color=hexrgb("#bfe2f7")),
-                  dict(sdf=spheres([[0, 0, 1.55]], [0.24]), color=RED)])
+                  dict(sdf=spheres([[0, 0, 1.55]], [0.24]), color=hexrgb("#7a4bb5"))])
     text = (("a  Steric access", "centre confined to $r_p - r_e$\n$\\Phi_s=(1-\\lambda)^2$"),
             ("b  Pore-size spread", "velocity $\\propto r^2$, flow $\\propto r^4$\nwide pores carry the solute"),
             ("c  Donnan exclusion", "fixed charge $X_d$ (red wall)\nrepels like-charged solute"),
@@ -220,8 +238,8 @@ def fig_routes():
             mol_part(mol["ery"], (-0.45, 0.1, 1.42), rot("y", 80)),
             dict(sdf=arrow([0.83, -0.03, 0.85], [0.73, -0.03, -0.92], 0.035), color=BLUE)])
     text = (("R1  Dense RO", "partition into polymer, then diffusion"), ("R2  Neutral pore", "hindered pore flow + polymer matrix path"),
-            ("R3  Charged pore", "Donnan, Born and image terms"), ("R5  Zwitterion", "zero net charge, dielectric penalty stays"),
-            ("R6  PFAS", "dedicated size, charge and affinity"), ("R7  Sieve limit", "pore closed; defect passage only"))
+            ("R3  Charged pore", "Donnan, Born and image terms"), ("R4  Zwitterion", "zero net charge, dielectric penalty stays"),
+            ("R5  PFAS", "dedicated size, charge and affinity"), ("R6  Sieve limit", "pore closed; defect passage only"))
     for ax, im, (t, sub) in zip(axes.flat, (r1, r2, r3, r5, r6, r7), text):
         show(ax, im)
         ax.set_title(t, fontsize=9.4, loc="left", fontweight="semibold", pad=13, x=0.06)

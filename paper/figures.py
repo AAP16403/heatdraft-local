@@ -20,16 +20,18 @@ from heatdraft.engine import SequentialMembraneEngine, dataframe_to_batch
 from heatdraft.routing.router import RegimeRouter
 
 OUT = ROOT / "paper" / "figures_v3"
-RUN = ROOT / "runs" / "m9c_paired_oof"
+from paper import analysis as an
+RUN = an.RUN
 INK, MUTE, GRID = "#1d2733", "#5b6672", "#e4e7eb"
 # one colour per model, used in every figure
-REF, HD, HD0, XGB, XGBW, RF, ADD, MLP = ("Pure_Physics", "V24_Coupled_Ens_g0.45", "V24_Coupled_Ens_g0.0", "FAIR_XGBoost",
+REF, HD, HD0, XGB, XGBW, RF, ADD, MLP = ("ZeroCorrection", "V24_Coupled_Ens_g0.45", "V24_Coupled_Ens_g0.0", "FAIR_XGBoost",
     "FAIR_XGBoost_5BandW", "FAIR_RandomForest", "FAIR_UnconstrainedHybrid", "FAIR_BlackBoxMLP")
-M = {REF: ("Reference transport", "#6b7480", "s"), HD: ("HeatDraft (γ = 0.45)", "#257de0", "o"),
+M = {REF: ("Unfitted model", "#6b7480", "s"), HD: ("HeatDraft (γ = 0.45)", "#257de0", "o"),
      HD0: ("HeatDraft (γ = 0)", "#84b9f3", "o"), XGB: ("XGBoost", "#f47230", "^"), XGBW: ("Band-weighted XGBoost", "#b84c12", "v"),
      RF: ("Random forest", "#008a17", "D"), ADD: ("Additive network", "#c2468d", "X"),
-     MLP: ("Neural network", "#8a94a0", "P"), "TreeResidual_g0.45": ("Additive trees", "#6a4ce2", "P")}
-TREE = "TreeResidual_g0.45"
+     MLP: ("Neural network", "#8a94a0", "P"), "TreeResidual_g0.45": ("Additive trees", "#9c86ee", "P"),
+     "MatchedAdditive": ("Matched additive", "#4a2fc0", "h")}
+TREE, MATCH = "TreeResidual_g0.45", "MatchedAdditive"
 BANDS = ("<20", "20–40", "40–60", "60–80", "80–100")
 BLUES = LinearSegmentedColormap.from_list("b", ["#e8f2fe", "#9dc8f7", "#338ced", "#1757ac", "#0b2f62"])
 DIV = LinearSegmentedColormap.from_list("d", ["#1757ac", "#84b9f3", "#f2f2f2", "#f3a08c", "#c22f30"])
@@ -46,13 +48,10 @@ def save(fig, name):
     plt.close(fig)
 
 
-def engine():
-    return SequentialMembraneEngine(LiteratureClosures(False), RegimeRouter(learnable_sharpness=False)).eval()
-
-
 def run(df):
-    with torch.no_grad():
-        return engine()(dataframe_to_batch(df))
+    """The unfitted model: HeatDraft with every learned coordinate at zero."""
+    from paper.sensitivity import predict
+    return predict(df)
 
 
 def template(d, name, mem):
@@ -148,6 +147,10 @@ def fig_response():
     f["pressure_pa"] = 5e5
     Z3 = run(f).rejection_pct.numpy().reshape(n, n)
     print("surface ranges", [(round(z.min(), 1), round(z.max(), 1)) for z in (Z1, Z2, Z3)])
+    ob1 = d[(d.compound_name.str.lower() == "bromoacetic acid") & (d.membrane_name == "NF270")]
+    ob3 = d[(d.compound_name.str.lower() == "caffeine") & (d.membrane_name == "NF270")].groupby("reference").agg(p=("pressure_pa", "mean"), R=("rejection_frac", "mean"))
+    print("observed on the maps", ob1[["ph", "pressure_pa", "rejection_frac"]].values.tolist(), ob3.values.tolist())
+    OBS = ((ob1.ph.to_numpy(), np.full(len(ob1), 1.0), 100 * ob1.rejection_frac.to_numpy()), ((), (), ()), (ob3.p.to_numpy() / 1e5, np.full(len(ob3), 0.5), 100 * ob3.R.to_numpy()))
     spec = ((pH, lI, Z1, "a  Charged solute", "pH", "Ionic strength (mM)", (24, -128)),
             (re, rp, Z3, "b  Neutral solute size", "$r_e$ (nm)", "$r_p$ (nm)", (24, -140)),
             (P, u, Z2, "c  Operating conditions", "Pressure (bar)", "Cross-flow (m s$^{-1}$)", (24, -128)))
@@ -164,10 +167,13 @@ def fig_response():
         c = fig.add_axes([0.062 + 0.333 * i, 0.085, 0.255, 0.31])
         c.contourf(X, Y, Z, levels=np.arange(0, 101, 10), cmap=BLUES, vmin=0, vmax=100)
         cs = c.contour(X, Y, Z, levels=[40, 60, 80, 90] if i == 0 else [20, 40, 60, 80, 90], colors="white", linewidths=0.8)
-        for t_ in c.clabel(cs, fmt="%d%%", fontsize=7, colors="white"):
+        for t_ in c.clabel(cs, fmt="%d%%", fontsize=7, colors="white", manual=[(18, 0.72), (19, 0.21)] if i == 2 else False):
             t_.set_fontweight("semibold")
         c.set_xlabel(xl, fontsize=8.2, labelpad=1.5)
         c.set_ylabel(yl, fontsize=8.2, labelpad=1.5)
+        ob = OBS[i]
+        if len(ob[0]):
+            c.scatter(ob[0], ob[1], c=ob[2], cmap=BLUES, vmin=0, vmax=100, s=34, edgecolor="#e2703a", linewidth=1.3, zorder=5, clip_on=False)
         for q_ in (ax, c):
             if i == 0:
                 q_.set_yticks([0, 1, 2], ["1", "10", "100"])
@@ -191,8 +197,8 @@ def fig_psd():
     J, dxe, mu = 30 / 3.6e6, 6e-7, 8.90e-4
     kT = 1.380649e-23 * 298.15 / (6 * np.pi * mu)
     u2, u4 = np.exp(2 * s * s), np.exp(8 * s * s)
-    fig = plt.figure(figsize=(7.4, 3.0))
-    ax = fig.add_axes([0.0, 0.0, 0.50, 0.95], projection="3d")
+    fig = plt.figure(figsize=(7.4, 2.9))
+    ax = fig.add_axes([0.075, 0.145, 0.42, 0.76])
     cols = BLUES(np.linspace(0.95, 0.35, len(lams)))
 
     def pas(lam_i, re, v):
@@ -202,26 +208,17 @@ def fig_psd():
         phi = np.clip(1 - lam_i, 0, None) ** 2
         pe = kc * v * dxe / (kd * kT / (re * 1e-9))
         return np.clip(kc * phi / np.maximum(1 - (1 - kc * phi) * np.exp(-np.minimum(pe, 50)), 1e-12), 0, 1)
-    ax.plot(r, np.full_like(r, 0.42), flow, color="#9aa6b2", lw=1.1)
-    from mpl_toolkits.mplot3d.art3d import Poly3DCollection
-    peak = 0
-    for lam, c in list(zip(lams, cols))[::-1]:
+    ax.fill_between(r, flow, color="#e3e7ec", lw=0, label="all water")
+    for lam, c in zip(lams, cols):
         re = lam * rp0
         y = flow * pas(re / r, re, J * (r / rp0) ** 2 * u2 / u4)
-        peak = max(peak, y.max())
-        v = [(r[0], lam, 0)] + list(zip(r, np.full_like(r, lam), y)) + [(r[-1], lam, 0)]
-        ax.add_collection3d(Poly3DCollection([v], facecolor=(*c[:3], 0.62), edgecolor=c, linewidth=1.0))
-    ax.set(xlim=(0.12, 1.1), ylim=(0.42, 1.45), zlim=(0, flow.max() * 1.03))
-    ax.set_xlabel("Pore radius $r$ (nm)", labelpad=-5, fontsize=8)
-    ax.set_ylabel(r"$\lambda = r_e/r_p$", labelpad=-5, fontsize=8)
-    ax.set_zlabel("Flow-weighted density (nm$^{-1}$)", labelpad=-7, fontsize=8)
-    ax.view_init(23, -62)
-    ax.set_box_aspect((1.25, 1, 0.75), zoom=0.93)
-    for a in (ax.xaxis, ax.yaxis, ax.zaxis):
-        a.set_pane_color((1, 1, 1, 0))
-        a._axinfo["grid"].update(color="#dfe3e8", linewidth=0.5)
-    ax.tick_params(labelsize=7, pad=-2)
-    fig.text(0.015, 0.955, "a  Passage carried by each pore size", fontsize=9.2, fontweight="semibold")
+        ax.plot(r, y, color=c, lw=1.8, label=f"$\\lambda$ = {lam:.1f}")
+    ax.axvline(rp0, color="#8a94a0", lw=0.9, ls=":")
+    ax.text(rp0 - 0.012, flow.max() * 0.97, "median\npore", ha="right", va="top", fontsize=7.4, color=MUTE)
+    ax.set(xlim=(0.2, 1.1), ylim=(0, flow.max() * 1.03), xlabel="Pore radius $r$ (nm)", ylabel="Flow-weighted density (nm$^{-1}$)")
+    ax.grid(axis="y")
+    ax.legend(loc="upper right")
+    ax.set_title("a  Solute carried by each pore size")
     b = fig.add_axes([0.585, 0.145, 0.405, 0.76])
     lam = np.linspace(0.1, 1.8, 120)
     tt = lambda x: torch.tensor(np.broadcast_to(x, lam.shape).copy())
@@ -286,7 +283,7 @@ def fig_landscape():
     from heatdraft.data.open_loaders import load_est_inorg_ions_dataset, load_est_single_salt_dataset, load_est_trocs_dataset, load_zenodo_2025_dataset
     sets = (("Primary organics", d), ("Wang organics", load_est_trocs_dataset(nature_df=d)), ("Jeong mixed ions", load_est_inorg_ions_dataset()),
             ("Jeong single salts", load_est_single_salt_dataset()), ("Tomsovic PFAS", load_pfas_external_dataset(uncensored_only=True, verify_sha256=True)),
-            ("Šurlan CECs", load_zenodo_2025_dataset()))
+            ("Šurlan CECs", load_zenodo_2025_dataset().query("rejection_frac > 0")))
     b = fig.add_axes([0.70, 0.15, 0.295, 0.70])
     ramp = ["#a32c25", "#e08a72", "#e9d9c9", "#9dc8f7", "#1757ac"]
     for i, (nme, x) in enumerate(sets):
@@ -313,10 +310,10 @@ PROT = (("membrane_lomo", "New membranes"), ("reference", "New studies"), ("mole
 
 def fig_paired():
     A = ana()["cv"]
-    keys = [REF, TREE, ADD, XGB, XGBW, RF]
-    fig, ax = plt.subplots(2, 3, figsize=(7.4, 4.4), sharex="row", sharey=True, layout="constrained")
+    keys = [REF, MATCH, TREE, ADD, XGB, XGBW, RF]
+    fig, ax = plt.subplots(2, 3, figsize=(7.4, 4.7), sharex="row", sharey=True, layout="constrained")
     for j, (p, t) in enumerate(PROT):
-        for i, fld in enumerate(("hd_minus_this_by_study", "low_band_by_study")):
+        for i, fld in enumerate(("hd_minus_this", "low_band")):
             a = ax[i, j]
             for y, k in enumerate(keys[::-1]):
                 q, c = A[p][k][fld], M[k][1]
@@ -336,8 +333,8 @@ def fig_paired():
 
 def fig_bands():
     A = ana()["cv"]
-    keys = [REF, HD, TREE, ADD, XGB, XGBW, RF]
-    fig, ax = plt.subplots(1, 3, figsize=(7.4, 2.8), sharey=True, layout="constrained")
+    keys = [REF, HD, MATCH, TREE, ADD, XGB, XGBW, RF]
+    fig, ax = plt.subplots(1, 3, figsize=(7.4, 3.0), sharey=True, layout="constrained")
     n = {"membrane_lomo": (90, 84, 93, 172, 909)}
     for a, (p, t) in zip(ax, PROT):
         Z = np.array([A[p][k]["bands"] for k in keys])
@@ -364,34 +361,30 @@ def fig_bands():
 
 
 def fig_data():
-    m9b = json.loads((ROOT / "runs/m9b_expanded_corpus_v24/metrics.json").read_text(encoding="utf-8"))
-    H = ana()["holdout"]
-    fig, (a, b) = plt.subplots(1, 2, figsize=(7.4, 3.3), width_ratios=(1, 1.25), layout="constrained")
-    cur = m9b["scarcity_learning_curve_nature_ref"]
-    x = [12, 23.5, 46.5]
-    for k in (REF, HD, XGB, RF, ADD):
-        y = [cur[f"{f}pct_papers"][k]["mae"] for f in (25, 50, 100)]
-        a.plot(x, y, color=M[k][1], marker=M[k][2], ms=5, lw=1.8, ls="--" if k == REF else "-", label=M[k][0], mec="white", mew=0.6)
-    a.set(xlabel="Training studies per fold", ylabel="MAE on new studies (pp)", xticks=[12, 24, 47], ylim=(13, 20))
+    A = ana()
+    H, cur, n = A["holdout"], A["curve"]["models"], A["curve"]["studies"]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.4, 3.5), width_ratios=(1, 1.25), layout="constrained")
+    x = [n["25"], n["50"], 46.4]
+    for k, dx in ((REF, 0), (HD, 0), (TREE, .5), (MATCH, -.5), (XGB, .9), (RF, -.9)):
+        v = [cur[k][f] for f in ("25", "50", "100")]
+        xx = np.array(x) + dx
+        a.plot(xx, [q["mean"] for q in v], color=M[k][1], marker=M[k][2], ms=5, lw=1.8, ls="--" if k == REF else "-", label=M[k][0], mec="white", mew=0.6)
+        if k != REF:
+            a.vlines(xx, [q["lo"] for q in v], [q["hi"] for q in v], color=M[k][1], lw=1, alpha=0.75)
+    a.set(xlabel="Training studies per fold", ylabel="MAE on new studies (pp)", xticks=[round(q) for q in x])
     a.grid(axis="y")
-    a.legend(loc="upper right")
+    a.legend(loc="upper right", fontsize=7.2)
     a.set_title("a  Fewer training studies")
-    yl, yt = [], []
-    R = {p: np.load(ROOT / "runs" / "m9d_clean_transfer" / f"{p}.npz") for p in ("base", "expanded")}
-    y = 0
+    yl, yt, y = [], [], 0
     for h, t in (("ions", "Ions"), ("pfas", "PFAS"), ("cec", "CECs")):
         for p in ("base", "expanded"):
-            z = R[p]
-            m = ~z[f"{h}__abstain"]
-            e = lambda k, s=42: np.abs(z[f"{h}__pred__{k}" if s == 42 else f"{h}__seed{s}__{k}"][m] - z[f"{h}__y"][m]).mean()
-            five = lambda k: np.array([e(k, s) for s in (42, 1042, 2042, 3042, 4042)])
-            v = five(HD)
+            v = np.array(H[h][p][HD]["seeds"])
             b.plot([v.min(), v.max()], [y, y], color="#b6d5f8", lw=5, solid_capstyle="round", zorder=1)
-            b.plot(v, [y] * 5, "o", ms=3.6, color=M[HD][1], mec="white", mew=0.4, zorder=3, label="HeatDraft, five fits" if y == 0 else None)
+            b.plot(v, [y] * len(v), "o", ms=3.6, color=M[HD][1], mec="white", mew=0.4, zorder=3, label="HeatDraft, five fits" if y == 0 else None)
             b.plot([v.mean()] * 2, [y - .3, y + .3], color="#0e3d7e", lw=1.8, zorder=4)
-            for k, dy in ((XGB, -.3), (RF, .3), (TREE, -.3)):
-                b.plot(five(k).mean(), y + dy, M[k][2], ms=5, color=M[k][1], mec="white", mew=0.5, zorder=5, label=M[k][0] if y == 0 else None)
-            b.plot(e("ZeroCorrection"), y, "o", ms=6, mfc="white", mec=INK, mew=1.1, zorder=2, label="All coordinates zero" if y == 0 else None)
+            for k, dy in ((XGB, -.3), (RF, .3), (MATCH, -.3), (TREE, .3)):
+                b.plot(H[h][p][k]["mae"], y + dy, M[k][2], ms=5, color=M[k][1], mec="white", mew=0.5, zorder=5, label=M[k][0] if y == 0 else None)
+            b.plot(H[h][p][REF]["mae"], y, "s", ms=6, mfc="white", mec=INK, mew=1.1, zorder=2, label="Unfitted model" if y == 0 else None)
             yl.append(f"{t}, {p}"); yt.append(y)
             y += 1
         y += 0.6
@@ -400,32 +393,37 @@ def fig_data():
     b.tick_params(axis="y", length=0)
     b.spines["left"].set_visible(False)
     b.grid(axis="x")
-    b.set(xlabel="MAE on withheld studies (pp)", xlim=(7, 25))
+    b.set(xlabel="MAE on withheld studies (pp)")
     b.legend(loc="upper center", bbox_to_anchor=(0.42, -0.17), ncol=3, fontsize=7.2, columnspacing=1.0, handletextpad=0.2)
     b.set_title("b  Transfer with two training pools")
     save(fig, "f10_data")
 
 
-COORD = ("pore radius", "pore-size spread", "defect passage", "solute size, NF", "solute size, ions", "solute size, PFAS", "co-ion charge",
-         "counter-ion charge", "counter-ion exit factor", "dielectric, ions", "PFAS charge", "PFAS dielectric", "RO partition $K_m$",
-         "RO diffusivity $D_m$", "pore affinity, NF", "pore affinity, ions", "PFAS affinity", "NF matrix path", "mass transfer")
+COORD = ("pore radius", "pore-size spread", "defect passage", "solute size, neutral", "solute size, charged", "solute size, PFAS", "charge, repelled",
+         "charge, attracted", "counter-ion factor", "permittivity, charged", "PFAS charge", "PFAS permittivity", "RO partition $K_m$",
+         "RO diffusivity $D_m$", "wall affinity, neutral", "wall affinity, charged", "PFAS affinity", "polymer path, NF", "mass transfer")
 
 
 def fig_learned():
     from heatdraft.closures import coupled_tree_closures as ctc
     d = load_nature_dataset(validate=True)
-    z = np.load(RUN / "cv_reference_seed42.npz")
+    z = np.load(RUN / "cv_reference.npz")
     te = d.iloc[z["row"]].reset_index(drop=True)
-    b, delta = dataframe_to_batch(te), z["delta"]
+    b, deltas = dataframe_to_batch(te), z["delta"]
     f = lambda D: ctc._eval_engine_with_delta(b, D)[0]
-    r0, full = f(np.zeros_like(delta)), f(delta)
-    alone, drop = [], []
-    for j in range(19):
-        D = np.zeros_like(delta); D[:, j] = delta[:, j]
-        alone.append(np.abs(f(D) - r0).mean())
-        D = delta.copy(); D[:, j] = 0
-        drop.append(np.abs(full - z["y"]).mean() * -1 + np.abs(f(D) - z["y"]).mean())
-    alone, drop = np.array(alone), np.array(drop)
+    r0, fulls = f(np.zeros_like(deltas[0])), [f(q) for q in deltas]
+    alone, drop = np.zeros((len(deltas), 19)), np.zeros((len(deltas), 19))
+    for i, (delta, full) in enumerate(zip(deltas, fulls)):
+        for j in range(19):
+            D = np.zeros_like(delta); D[:, j] = delta[:, j]
+            alone[i, j] = np.abs(f(D) - r0).mean()
+            D = delta.copy(); D[:, j] = 0
+            drop[i, j] = np.abs(f(D) - z["y"]).mean() - np.abs(full - z["y"]).mean()
+    dlo, dhi = drop.min(0), drop.max(0)
+    alone, drop = alone.mean(0), drop.mean(0)
+    full = np.mean(fulls, axis=0)
+    print("shift per fit: mean", [round(float(np.abs(q - r0).mean()), 2) for q in fulls], "median", [round(float(np.median(np.abs(q - r0))), 2) for q in fulls])
+    print("removal range", {COORD[j]: (round(float(dlo[j]), 2), round(float(dhi[j]), 2)) for j in np.argsort(-alone)[:12]})
     o = np.argsort(-alone)[:12][::-1]
     print("alone", {COORD[j]: (round(alone[j], 2), round(drop[j], 2)) for j in o[::-1]}, "mean |R-R0|", np.abs(full - r0).mean().round(2), "median", np.median(np.abs(full-r0)).round(2))
     fig, (a, c, e) = plt.subplots(1, 3, figsize=(7.4, 3.1), width_ratios=(1, 0.8, 1.05), layout="constrained")
@@ -435,6 +433,7 @@ def fig_learned():
     a.set(xlabel="Mean shift alone (pp)")
     a.set_title("a  Size of each correction")
     c.barh(y, drop[o], color=np.where(drop[o] >= 0, "#257de0", "#d1483f"), height=0.62)
+    c.hlines(y, dlo[o], dhi[o], color=INK, lw=0.9)
     c.axvline(0, color="#8a94a0", lw=0.9)
     c.set_yticks([])
     c.set(xlabel="MAE rise if removed (pp)")
@@ -452,21 +451,9 @@ def fig_learned():
 
 def fig_between():
     d = load_nature_dataset(validate=True)
-    d["R"], d["ik"] = 100 * d.rejection_frac, d.inchikey.str[:14]
-    z = np.load(RUN / "cv_reference_seed42.npz")
-    te = d.iloc[z["row"]].reset_index(drop=True)
-    te["hd"] = z["pred__" + HD]
-    g = []
-    for (ik, m), x in te.groupby(["ik", "membrane_name"]):
-        s = list(x.groupby("reference"))
-        for i in range(len(s)):
-            for j in range(i + 1, len(s)):
-                for p in s[i][1].itertuples():
-                    for q in s[j][1].itertuples():
-                        if abs(p.ph - q.ph) <= .1 and abs(np.log(p.pressure_pa / q.pressure_pa)) <= .1:
-                            g.append((ik, m, s[i][0], s[j][0], abs(p.R - q.R) / 2, (abs(p.hd - p.R) + abs(q.hd - q.R)) / 2))
-    u = pd.DataFrame(g, columns="ik m a b half err".split()).groupby(["ik", "m", "a", "b"]).mean(numeric_only=True)
-    print("near-identical pairs", len(u), u.mean().round(2).to_dict())
+    d["R"] = 100 * d.rejection_frac
+    u = an.near_identical(d)
+    u["half"] = u.gap / 2
     fig, (a, b) = plt.subplots(1, 2, figsize=(7.4, 2.8), width_ratios=(1, 1), layout="constrained")
     ecdf = lambda x: (np.r_[0, np.sort(x)], np.arange(0, len(x) + 1) / len(x) * 100)
     for x, c, l in ((u.half, INK, "half the difference\nbetween two studies"), (u.err, M[HD][1], "HeatDraft error,\nsame observations")):
@@ -491,47 +478,156 @@ def fig_between():
 
 
 def fig_reliability():
-    from paper.analysis import band
-    z, t = np.load(RUN / "cv_reference_seed42.npz"), np.load(RUN / "tree_residual_reference.npz")
-    y = z["y"]
-    fig, (a, b) = plt.subplots(1, 2, figsize=(7.4, 3.0), width_ratios=(1, 1.25), layout="constrained")
+    A = ana()
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.4, 3.1), width_ratios=(1, 1.25), layout="constrained")
     a.plot([0, 100], [0, 100], "--", color="#aab2bb", lw=1)
-    for k, p in ((REF, z["pred__" + REF]), (HD, z["pred__" + HD]), (TREE, t["pred__" + TREE]), (XGB, z["pred__" + XGB])):
-        q = band(p)
-        X, Y, n = zip(*[(p[q == i].mean(), y[q == i].mean(), (q == i).sum()) for i in range(5)])
+    for k in (REF, HD, MATCH, XGB):
+        n, X, Y = np.array(A["flags"]["models"][k]["by_band"]).T
         a.plot(X, Y, color=M[k][1], lw=1.4, zorder=2)
-        a.scatter(X, Y, s=np.array(n) * 0.16 + 9, color=M[k][1], marker=M[k][2], edgecolor="white", linewidth=0.6, zorder=3, label=M[k][0])
+        a.scatter(X, Y, s=n * 0.16 + 9, color=M[k][1], marker=M[k][2], edgecolor="white", linewidth=0.6, zorder=3, label=M[k][0])
     a.set(xlabel="Mean predicted rejection (%)", ylabel="Mean observed rejection (%)", xlim=(0, 100), ylim=(0, 100))
     a.grid(); a.set_title("a  Reliability, new studies")
-    h = [plt.Line2D([], [], color=M[k][1], marker=M[k][2], ms=5, lw=1.4, mec="white") for k in (REF, HD, TREE, XGB)]
-    a.legend(h, [M[k][0] for k in (REF, HD, TREE, XGB)], loc="lower right", fontsize=7.2)
-    d = load_nature_dataset(validate=True)
-    keys = [REF, HD, TREE, ADD, XGB, XGBW, RF]
-    out = {}
-    for prot in ("reference", "membrane_lomo"):
-        q = dict(np.load(RUN / f"cv_{prot}_seed42.npz")) | {k: v for k, v in np.load(RUN / f"tree_residual_{prot}.npz").items() if k.startswith("pred")}
-        x, yy, ok = d.iloc[q["row"]].reset_index(drop=True), q["y"], {k: [] for k in keys}
-        for _, g in x.groupby(["reference", x.inchikey.str[:14]]):
-            ix = g.index.to_numpy()
-            for i, u in enumerate(ix):
-                for v in ix[i + 1:]:
-                    if x.membrane_name[u] != x.membrane_name[v] and abs(x.ph[u] - x.ph[v]) <= .3 and abs(yy[u] - yy[v]) >= 10:
-                        for k in keys:
-                            ok[k].append(np.sign(q["pred__" + k][u] - q["pred__" + k][v]) == np.sign(yy[u] - yy[v]))
-        out[prot] = [100 * np.mean(ok[k]) for k in keys]
+    h = [plt.Line2D([], [], color=M[k][1], marker=M[k][2], ms=5, lw=1.4, mec="white") for k in (REF, HD, MATCH, XGB)]
+    a.legend(h, [M[k][0] for k in (REF, HD, MATCH, XGB)], loc="lower right", fontsize=7.2)
+    keys = ["cutoff", "permeance", REF, HD, MATCH, TREE, ADD, XGB, RF]
+    M2 = M | {"cutoff": ("Lower cut-off (data sheet)", "#1d2733", "*"), "permeance": ("Lower permeance (data sheet)", "#1d2733", "*")}
+    out = {p: [A["ranking"][p]["share"][k] for k in keys] for p in ("reference", "membrane_lomo")}
     Y = np.arange(len(keys))[::-1]
     for i, k in enumerate(keys):
         p, q = out["reference"][i], out["membrane_lomo"][i]
         b.plot([p, q], [Y[i]] * 2, color="#d3d9df", lw=2, zorder=1)
-        b.plot(p, Y[i], "o", ms=7.5, color=M[k][1], mec="white", zorder=3)
-        b.plot(q, Y[i], "o", ms=6.5, mfc="white", mec=M[k][1], mew=1.6, zorder=3)
-    b.set_yticks(Y, [M[k][0] for k in keys], color=INK)
-    b.set(xlabel="Membrane pairs ordered correctly (%)", xlim=(60, 90), ylim=(-0.6, 6.6))
+        b.plot(p, Y[i], "o", ms=7.5, color=M2[k][1], mec="white", zorder=3)
+        b.plot(q, Y[i], "o", ms=6.5, mfc="white", mec=M2[k][1], mew=1.6, zorder=3)
+    b.set_yticks(Y, [M2[k][0] for k in keys], color=INK)
+    b.set(xlabel="Membrane pairs ordered correctly (%)", xlim=(60, 90), ylim=(-0.6, 8.6))
     b.grid(axis="x"); b.tick_params(axis="y", length=0); b.spines["left"].set_visible(False)
     b.legend([plt.Line2D([], [], marker="o", ls="", ms=7, color=MUTE), plt.Line2D([], [], marker="o", ls="", ms=6.5, mfc="white", mec=MUTE, mew=1.6)],
              ["new studies", "new membranes"], loc="lower right")
     b.set_title("b  Ranking of membranes")
     save(fig, "f14_reliability")
+
+
+def fig_sources():
+    """Neutral solutes against the size ratio, and the share of each source in five rejection bands."""
+    d = load_nature_dataset(validate=True)
+    o = run(d)
+    d["lam"], d["z"], d["R"], d["p"] = o.ledger["lambda"].numpy(), o.ledger["z_bar"].numpy(), 100 * d.rejection_frac, o.rejection_pct.numpy()
+    q = d[(d.membrane_class != "RO") & (d.z.abs() < 0.1) & (~d.is_pfas.astype(bool))]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.4, 3.3), width_ratios=(1.15, 1), layout="constrained")
+    for cl, c, m, t in (("tight-NF", "#0e3d7e", "o", "Tight NF"), ("loose-NF", "#f47230", "^", "Loose NF")):
+        x = q[q.membrane_class == cl]
+        a.scatter(x.lam, x.R, s=13, color=c, marker=m, edgecolor="white", linewidth=0.3, alpha=0.85, label=f"{t} ({len(x)})")
+        bins = pd.cut(x.lam, np.arange(0.3, 1.9, 0.15))
+        g = x.groupby(bins, observed=True).agg(l=("lam", "mean"), p=("p", "mean"), n=("p", "size"))
+        g = g[g.n >= 5]
+        a.plot(g.l, g.p, color=c, lw=1.9)
+    print("neutral NF rows", len(q), "bias", round(float((q.p - q.R).mean()), 2), "MAE", round(float((q.p - q.R).abs().mean()), 1), "spearman", round(float(q.lam.corr(q.R, method="spearman")), 2))
+    a.axvline(1, color="#8a94a0", lw=0.9, ls=":")
+    a.set(xlabel=r"Size ratio $\lambda = r_e/r_p$", ylabel="Observed rejection (%)", xlim=(0.3, 1.85), ylim=(-2, 102))
+    a.grid(axis="y"); a.legend(loc="lower right")
+    a.set_title("a  Neutral solutes on NF membranes")
+    from heatdraft.data.loaders import load_pfas_external_dataset
+    from heatdraft.data.open_loaders import load_est_inorg_ions_dataset, load_est_single_salt_dataset, load_est_trocs_dataset, load_zenodo_2025_dataset
+    sets = (("Primary organics", d), ("Wang organics", load_est_trocs_dataset(nature_df=d)), ("Jeong mixed ions", load_est_inorg_ions_dataset()),
+            ("Jeong single salts", load_est_single_salt_dataset()), ("Tomsovic PFAS", load_pfas_external_dataset(uncensored_only=True, verify_sha256=True)),
+            ("Šurlan CECs", load_zenodo_2025_dataset().query("rejection_frac > 0")))
+    for i, (nme, x) in enumerate(sets):
+        y = 100 * pd.to_numeric(x["rejection_frac"], errors="coerce").dropna().to_numpy()
+        h, L = np.bincount(an.band(np.clip(y, 0, 100)), minlength=5) / len(y) * 100, 0
+        print(nme, len(y), np.bincount(an.band(np.clip(y, 0, 100)), minlength=5))
+        for k in range(5):
+            b.barh(i, h[k], left=L, color=["#a32c25", "#e08a72", "#e9d9c9", "#9dc8f7", "#1757ac"][k], height=0.68, edgecolor="white", linewidth=0.9, label=BANDS[k] + "%" if i == 0 else None)
+            L += h[k]
+        b.text(100 - h[4] / 2, i, f"{h[4]:.0f}%", color="white", ha="center", va="center", fontsize=7.6)
+    b.set_yticks(range(6), [f"{nme}\n({len(x):,})" for nme, x in sets], fontsize=7.6, color=INK)
+    b.invert_yaxis()
+    b.set(xlim=(0, 100), xlabel="Share of observations (%)")
+    b.spines["left"].set_visible(False); b.tick_params(axis="y", length=0)
+    b.legend(ncol=5, loc="lower center", bbox_to_anchor=(0.42, 0.995), handlelength=0.8, columnspacing=0.7, handletextpad=0.3, fontsize=7)
+    b.set_title("b  Rejection bands by source", pad=19)
+    save(fig, "f7_sources")
+
+
+def fig_parity():
+    y, _, P, _ = an.cv("reference")
+    A = ana()["cv"]["reference"]
+    fig, ax = plt.subplots(1, 4, figsize=(7.5, 2.35), sharey=True, layout="constrained")
+    for i, (a, k) in enumerate(zip(ax, (REF, HD, MATCH, XGB))):
+        hb = a.hexbin(np.tile(y, len(P[k])), P[k].ravel(), C=np.full(P[k].size, 1 / len(P[k])), reduce_C_function=np.sum, gridsize=22, extent=(0, 100, 0, 100), cmap=BLUES, bins="log", vmin=1, vmax=120, linewidths=0.2)
+        a.plot([0, 100], [0, 100], "--", color="#d1483f", lw=1)
+        a.set(xlabel="Observed (%)", xlim=(-2, 102), ylim=(-2, 102), aspect="equal", xticks=[0, 50, 100], yticks=[0, 50, 100])
+        a.set_title(f"{'abcd'[i]}  {M[k][0].replace(' (γ = 0.45)', '')}", fontsize=8.8)
+        a.text(98, 4, f"MAE {A[k]['mae']:.1f}\nbias {A[k]['bias']:+.1f}".replace("-0.0", "0.0").replace("+0.0", "0.0").replace("-", "−"), ha="right", va="bottom", fontsize=7.4, color=INK, bbox=dict(fc="white", ec="none", alpha=0.8, pad=1.2))
+    ax[0].set_ylabel("Predicted (%)")
+    fig.colorbar(hb, ax=ax, label="Observations", pad=0.01, shrink=0.8).outline.set_visible(False)
+    save(fig, "f16_parity")
+
+
+def fig_sensitivity():
+    S = json.loads((ROOT / "paper" / "sensitivity.json").read_text(encoding="utf-8"))
+    V = S["variants"]
+    G = ("Membrane", "Charge", "Dielectric", "Solute", "RO", "Operation", "Routes")
+    C = dict(zip(G, ("#257de0", "#6a4ce2", "#c2468d", "#f47230", "#8a5a16", "#008a17", "#5b6672")))
+    fig, a = plt.subplots(figsize=(7.2, 5.7), layout="constrained")
+    y, yt, yl = 0, [], []
+    for g in G:
+        for v in (q for q in V if q["group"] == g):
+            a.plot([v["lo"], v["hi"]], [y, y], color=C[g], lw=1.8, alpha=0.65, solid_capstyle="round")
+            sure = v["lo"] > 0 or v["hi"] < 0
+            a.plot(v["diff"], y, "o", ms=5.2, mfc=C[g] if sure else "white", mec=C[g], mew=1.2)
+            yt.append(y); yl.append(v["label"]); y += 1
+        a.text(3.02, np.mean(yt[-sum(q["group"] == g for q in V):]), g, color=C[g], fontsize=8.2, fontweight="semibold", va="center", ha="right")
+        y += 0.5
+    a.axvline(0, color="#8a94a0", lw=0.9)
+    a.set_yticks(yt, yl, color=INK, fontsize=7.8)
+    a.invert_yaxis(); a.grid(axis="x"); a.tick_params(axis="y", length=0); a.spines["left"].set_visible(False)
+    a.set(xlabel=f"Change in MAE from {S['base']['mae']:.1f} pp (pp)", xlim=(-1.4, 3.05))
+    save(fig, "f17_sensitivity")
+
+
+def fig_values():
+    """Learned multipliers on new studies, and how well five fits agree on them."""
+    from heatdraft.closures import coupled_tree_closures as ctc
+    d = load_nature_dataset(validate=True)
+    z = np.load(RUN / "cv_reference.npz")
+    te = d.iloc[z["row"]].reset_index(drop=True)
+    b = dataframe_to_batch(te)
+    mask = ctc._compute_mechanism_mask(b, ctc._eval_engine_with_delta(b, np.zeros((len(te), ctc.N_PARAMS)))[2]) > 0
+    L = ctc.PARAM_LIMITS
+    D = L * np.tanh(z["delta"] / L)
+    dec = np.log(10)
+    show = (0, 3, 4, 6, 9, 12, 13, 14, 15, 17, 18)
+    fig, (a, c) = plt.subplots(1, 2, figsize=(7.4, 3.3), width_ratios=(1.7, 1), sharey=True, layout="constrained")
+    out = {}
+    for i, j in enumerate(show):
+        m, k = mask[:, j], (dec if j == 12 else 1.0)
+        v = D[:, m, j] * k
+        mean = v.mean(0)
+        q = np.percentile(mean, [5, 25, 50, 75, 95])
+        lim = L[j] * np.tanh(1) * k
+        a.plot([-lim, lim], [i, i], color="#e4e7eb", lw=9, solid_capstyle="butt", zorder=1)
+        a.plot(q[[0, 4]], [i, i], color="#84b9f3", lw=2.2, zorder=2)
+        a.plot(q[[1, 3]], [i, i], color="#257de0", lw=5.5, solid_capstyle="butt", zorder=3)
+        a.plot(q[2], i, "o", ms=4.6, color="white", mec="#0e3d7e", mew=1.2, zorder=4)
+        big = np.abs(mean) > np.log(1.05)
+        same = (np.sign(v[:, big]) == np.sign(mean[big])).all(0).mean() * 100 if big.any() else np.nan
+        cc = np.corrcoef(v)
+        r_ = cc[np.triu_indices(len(v), 1)].mean()
+        c.plot(r_, i, "o", ms=6, color="#257de0", mec="white")
+        out[COORD[j]] = dict(n=int(m.sum()), median=round(float(np.exp(q[2])), 2), p5=round(float(np.exp(q[0])), 2), p95=round(float(np.exp(q[4])), 2), beyond5=int(big.sum()), same_sign=round(float(same)), r=round(float(r_), 2))
+    print(json.dumps(out, indent=1, ensure_ascii=False))
+    a.axvline(0, color="#8a94a0", lw=0.9)
+    a.set_yticks(range(len(show)), [COORD[j] for j in show], color=INK)
+    t = [0.03, 0.1, 0.3, 1, 3, 10, 30]
+    a.set_xticks(np.log(t), [f"{x:g}" for x in t]); a.set_xlim(np.log(0.028), np.log(36))
+    a.invert_yaxis()
+    a.set_xlabel("Learned multiplier on the assumed value")
+    a.set_title("a  Values used on new studies")
+    c.set(xlabel="Mean correlation between two fits", xlim=(0, 1.02))
+    c.set_title("b  Agreement of five fits")
+    for q_ in (a, c):
+        q_.grid(axis="x"); q_.tick_params(axis="y", length=0); q_.spines["left"].set_visible(False)
+    save(fig, "f18_values")
 
 
 def fig_supporting():
@@ -546,24 +642,32 @@ def fig_development():
     L = ["No fit", "Global\nrefit", "One neural\nnetwork", "Networks by\nsolute class", "Ensemble of\nnetworks", "Networks,\nband weights", "Trees\n(this paper)"]
     D = {"membrane_lomo": [13.96, 14.98, 13.81, 13.86, 13.36, 13.59, 13.28], "reference": [14.69, 15.05, 14.96, 14.29, 14.50, 15.88, 13.63],
          "molecule": [14.69, 14.88, 14.30, 13.43, 13.11, 15.38, 12.92]}
+    for p in D:
+        D[p][-1] = ana()["cv"][p][HD]["mae"]
     fig, a = plt.subplots(figsize=(7.2, 2.6), layout="constrained")
     for (p, t), c, m in zip(PROT, ("#257de0", "#f47230", "#008a17"), "o^D"):
-        a.plot(range(7), D[p], color=c, marker=m, lw=1.8, ms=5.5, mec="white", mew=0.7, label=t)
+        a.plot(np.arange(7) + {"o": -.13, "^": 0, "D": .13}[m], D[p], color=c, marker=m, ls="", ms=6.5, mec="white", mew=0.7, label=t)
+        q = ana()["cv"][p][HD]
+        a.vlines(6 + {"o": -.13, "^": 0, "D": .13}[m], q["lo"], q["hi"], color=c, lw=1.2)
     a.set_xticks(range(7), L, color=INK)
-    a.set(ylabel="MAE (pp)", ylim=(12.5, 16.3), xlim=(-0.25, 6.25))
+    a.set(ylabel="MAE (pp)", ylim=(12.0, 16.4), xlim=(-0.25, 6.25))
+    for x in range(6):
+        a.axvline(x + .5, color=GRID, lw=0.8)
     a.grid(axis="y"); a.legend(ncol=3, loc="upper left")
     save(fig, "f13_development")
 
 
 def fig_intervals():
-    m9, m9b = (json.loads((ROOT / f"runs/m9d_clean_transfer/{p}.json").read_text(encoding="utf-8")) for p in ("base", "expanded"))
+    m9, m9b = (ana()["transfer_info"][p] for p in ("base", "expanded"))
     fig, ax = plt.subplots(1, 4, figsize=(7.4, 2.35), layout="constrained")
     H = (("ions", "Ions"), ("pfas", "PFAS"), ("cec", "CECs"))
     for q, off, c, l in ((m9, -.18, "#257de0", "base pool"), (m9b, .18, "#9dc8f7", "expanded pool")):
-        v = [q["conformal_eval_80pct"][k]["empirical_coverage_pct"] for k, _ in H]
+        w = np.array([[f["conformal_eval"][k]["empirical_coverage_pct"] for f in q] for k, _ in H])
+        v = w.mean(1)
         ax[0].bar(np.arange(3) + off, v, 0.33, color=c, label=l)
+        ax[0].vlines(np.arange(3) + off, w.min(1), w.max(1), color=INK, lw=0.9)
         for i, u in enumerate(v):
-            ax[0].text(i + off, u - 8, f"{u + 1e-6:.0f}", ha="center", fontsize=7, color="white" if off < 0 else INK)
+            ax[0].text(i + off, 5, f"{u + 1e-6:.0f}", ha="center", fontsize=7, color="white" if off < 0 else INK)
     ax[0].axhline(80, color=INK, lw=0.9, ls="--")
     ax[0].set_xticks(range(3), ["Ions", "PFAS", "CEC"], color=INK)
     ax[0].set(ylabel="Coverage (%)", ylim=(0, 112))
@@ -571,9 +675,11 @@ def fig_intervals():
     ax[0].set_title("a  Nominal 80%")
     for a, key, xk, t, xl in ((ax[1], "ph_sweep", "ph", "b  pH", "pH"), (ax[2], "ionic_strength_sweep", "I_mM", "c  Salinity", "Ionic strength (mM)"),
                               (ax[3], "pressure_sweep", "P_bar", "d  Pressure", "Pressure (bar)")):
-        for q, kk, c, m in ((m9, "physical_audit", "#257de0", "o"), (m9b, "physical_audit", "#9dc8f7", "^")):
-            r = q[kk][key]
-            a.plot([u[xk] for u in r], [u["rejection_pct"] for u in r], color=c, marker=m, ms=4, lw=1.6)
+        for q, c, m in ((m9, "#257de0", "o"), (m9b, "#9dc8f7", "^")):
+            r = np.array([[u["rejection_pct"] for u in f["audit"][key]] for f in q])
+            xs = [u[xk] for u in q[0]["audit"][key]]
+            a.fill_between(xs, r.min(0), r.max(0), color=c, alpha=0.25, lw=0)
+            a.plot(xs, r.mean(0), color=c, marker=m, ms=4, lw=1.6)
         a.set(xlabel=xl, ylim=(0, 100)); a.grid(axis="y"); a.set_title(t)
     ax[1].set_ylabel("Predicted rejection (%)")
     ax[2].set_xscale("log")

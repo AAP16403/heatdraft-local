@@ -111,7 +111,7 @@ _MEM_CLASSES: tuple[str, ...] = ("RO", "tight-NF", "loose-NF")
 _MEM_MATS: tuple[str, ...] = ("pip_pa", "mpd_pa", "spes", "ca", "rc", "unknown")
 _CELL_TYPES: tuple[str, ...] = ("crossflow_flat", "spacer_spiral", "dead_end", "unknown")
 _PFAS_HEADS: tuple[str, ...] = ("none", "carboxylate", "sulfonate", "sulfonamide", "ether", "other_pfas")
-_AB_TYPES: tuple[str, ...] = ("unknown", "neutral", "acid", "base", "amphoteric", "diacid", "dibasic", "inorganic_ion")
+_AB_TYPES: tuple[str, ...] = ("unknown", "neutral", "acid", "base", "amphoteric", "diacid", "dibasic", "inorganic_ion", "ampholyte_neutral")
 
 
 def _one_hot_cols(df: pd.DataFrame, col: str, vocab: tuple[str, ...], default: str) -> list[np.ndarray]:

@@ -42,7 +42,7 @@ footer{max-width:760px;margin:auto;padding:0 24px 48px;font-size:14.5px;color:va
 <h2>2. A physical calculation that always said 100%</h2>
 <p>The next version calculated rejection from physical laws. One size effect was multiplied into every path through the membrane, so if the pores were too small, nothing could pass in any other way. For most substances the result was close to 100%.</p>
 <p>A learned correction was then added to the result. The combination looked accurate, but the physics contributed almost nothing, and the correction hid the problem. On PFAS it did worse than always guessing the middle value.</p>
-<p><strong>Lesson:</strong> do not add a correction to the final answer, and always compare with a simple guess.</p>
+<p><strong>Lesson:</strong> always test the physics on its own before adding a correction, and always compare with a simple guess.</p>
 <h2>3. Mistakes in the equations</h2>
 <p>A review of the program found a wrong term in one equation. In one example it gave 92% rejection where the correct result is 48%. The correction for build-up at the membrane surface was missing. The salt content of the water had been taken from the amount of contaminant, which is thousands of times smaller.</p>
 <p><strong>Lesson:</strong> rebuild the calculation step by step and test each equation separately.</p>
@@ -51,12 +51,13 @@ footer{max-width:760px;margin:auto;padding:0 24px 48px;font-size:14.5px;color:va
 <p><strong>Lesson:</strong> limit each quantity, and let the pore size depend only on the membrane.</p>
 <h2>5. The present version</h2>
 <p>The networks were replaced by decision trees that learn from how strongly the prediction reacts to each quantity.</p>
-<figure class="in"><img src="assets/f13_development.jpg" alt="Line chart of the average miss in three tests for seven successive versions" loading="lazy"><figcaption>Average miss of successive versions, all using the corrected physics and the same tests. Lower is better. Progress was uneven: some versions were better in one test and worse in another.</figcaption></figure>
+<figure class="in"><img src="assets/f13_development.jpg" alt="Chart of the average miss in three tests for seven successive versions" loading="lazy"><figcaption>Average miss of successive versions, all using the corrected physics and the same tests. Lower is better. Progress was uneven: some versions were better in one test and worse in another.</figcaption></figure>
 <h2>6. Checking our own claims</h2>
 <p>Before finishing the thesis we repeated all comparisons and stored every single prediction. This changed several statements:</p>
 <ul>
-<li>We had written that HeatDraft clearly beats the other methods on new studies and membranes. The lead is real in our data but too small to be certain.</li>
-<li>We had not compared it with the same learning method applied to the final answer. That version is about as good on new studies and better on new substances.</li>
+<li>We had written that HeatDraft clearly beats the other methods on new studies and membranes. Its lead is too small to be certain.</li>
+<li>We had not compared it with the same learning method applied to the final answer. That version turned out to be at least as good.</li>
+<li>We had called the physics the best guide for ranking membranes. The size limit on the data sheet does it just as well.</li>
 <li>The PFAS result we had reported was the best of five possible runs.</li>
 <li>A final check of all older files found the wrong molecules and the duplicated studies described under <a href="data.html">The data</a>.</li>
 </ul>

@@ -593,9 +593,9 @@ def load_zenodo_2025_dataset(
             else:
                 is_mol_m3, is_src = float("nan"), "missing"
 
-            # Source header reads "(ng/L)" as a typo, while retentate=30-120 ng/mL & permeate=2-6 ng/mL
-            # proving actual feed is 0.3 mg/L (300 ng/mL) -> 1 mg/L = 1 g/m^3 -> conc / MW [mol/m^3] (P-113)
-            conc_mg_l = _f(r[conc_col])
+            # The column holds 0.3 under an "(ng/L)" heading; the article states 300 ng/L per compound, so the unit is ug/L.
+            # (P-113 had read it as mg/L.) The ng/mL columns are concentrations in the extracts, not in the feed.
+            conc_mg_l = _f(r[conc_col]) * 1.0e-3
             conc_mol_m3 = (
                 (conc_mg_l / chem.mw_g_mol)
                 if (math.isfinite(conc_mg_l) and conc_mg_l >= 0 and math.isfinite(chem.mw_g_mol) and chem.mw_g_mol > 0)

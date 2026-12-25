@@ -109,6 +109,24 @@ Adding `+2,315` ref-disjoint aqueous NF/RO rows (`Open Membrane DB NaCl` `1,078`
 
 ---
 
+## Final benchmark of the thesis paper (M10, 2026-12-25)
+
+`heatdraft/training/run_m10_final.py` repeats every comparison with five seeds after correcting the errors listed below. The thesis paper ([`paper/HeatDraft_v24_Manuscript.pdf`](paper/HeatDraft_v24_Manuscript.pdf)) and the plain-language pages use these results. They replace the scorecard above and the corrections of 2026-12-23. MAE in percentage points, mean of five fits:
+
+| Model | New membranes | New studies | New molecules | Ions (7 studies) | PFAS (16 studies) |
+|---|---:|---:|---:|---:|---:|
+| Transport model without learning | 13.8 | 14.6 | 14.6 | 23.7 | 9.0 |
+| HeatDraft, `γ = 0.45` | 13.3 | 13.8 | 12.6 | 17.9 | 14.3 |
+| Matched additive model | 13.6 | 13.2 | 11.0 | 18.8 | 9.8 |
+| XGBoost | 14.6 | 15.1 | 11.4 | 16.5 | 8.2 |
+| Random forest | 14.7 | 15.1 | 12.3 | 14.7 | 8.5 |
+
+- **Main result:** the matched additive model copies HeatDraft's procedure and corrects the rejection instead of the parameters. HeatDraft has no resolved lead over it in average error, and is worse on new molecules and PFAS.
+- **Ranking membranes:** the molecular-weight cut-off on the data sheet orders 84–86% of pairs correctly, HeatDraft 77–82%.
+- **Corrected before this run:** sulfonamides treated as zwitterions between their two pKa values, material and class labels lost by the tree features, nine wrong structures, a CEC feed concentration 1,000 times too high, and a PFAS strength factor that was not applied.
+
+---
+
 ## Corrections of 2026-12-23
 
 The benchmarks were repeated with every prediction stored (`runs/m9c_paired_oof/`), which reproduced the MAEs above and allowed paired comparisons. The thesis paper ([`paper/HeatDraft_v24_Manuscript.pdf`](paper/HeatDraft_v24_Manuscript.pdf)) reports the results in full and takes precedence over statements elsewhere in this repository, including the HTML reports.
@@ -118,7 +136,7 @@ The benchmarks were repeated with every prediction stored (`runs/m9c_paired_oof/
 - **PFAS:** the `9.08`/`9.19 pp` above came from the most favourable of five seeds. The five fits range from `9.2` to `17.4 pp`. With all learned coordinates at zero the error is `9.0 pp`.
 - **Pore radii:** `ρ(r_p) = 0.9965` follows from the bounds and the validation step, which rejected tree updates to membrane coordinates. It is not evidence that the radii are right.
 - **Training-pool errors in the multi-corpus test:** 102 rows of the ES&T 2024 source carried perfluorinated acids without fluorine, and two withheld PFAS studies also appeared in that source under a different citation format. `heatdraft/training/run_m9d_clean_transfer.py` repairs the structures, removes the shared and repeated rows (62) and repeats the test with five seeds (`runs/m9d_clean_transfer/`). PFAS MAE is then `9.3`–`17.4 pp` (mean `12.7`) and ion MAE `16.5`–`19.0 pp` (mean `17.8`). The multi-corpus tables above are from the uncorrected pool.
-- **Known defect:** the tree features use material names (`aromatic_pa`, `pes`) that do not match the data (`mpd_pa`, `spes`). Correcting them changes the MAE by at most `0.2 pp`; the reported runs keep the original encoding.
+- **Material names:** the tree features used names (`aromatic_pa`, `pes`) that do not match the data (`mpd_pa`, `spes`). This was corrected for M10.
 
 ---
 

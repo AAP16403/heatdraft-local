@@ -37,7 +37,7 @@ footer{max-width:760px;margin:auto;padding:0 24px 48px;font-size:14.5px;color:va
 
 <p class="lead">All data come from published studies. Collecting them was only part of the work. Checking them took longer and changed the results.</p>
 <h2>Where the data come from</h2>
-<div class="scroll"><table><thead><tr><th>Source</th><th>Measurements</th><th>Above 80% rejection</th></tr></thead><tbody><tr><td>Organic contaminants (main set, 58 studies)</td><td>1,501</td><td>65%</td></tr><tr><td>Organic contaminants, second collection</td><td>2,160</td><td>67%</td></tr><tr><td>Mixed dissolved salts</td><td>941</td><td>52%</td></tr><tr><td>Single dissolved salts</td><td>644</td><td>60%</td></tr><tr><td>PFAS chemicals</td><td>2,210</td><td>83%</td></tr><tr><td>Medicines, pesticides and PFAS from one 2025 study</td><td>120</td><td>68%</td></tr><tr><td>Additional records, mainly table salt and dyes</td><td>2,315</td><td>65%</td></tr></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>Source</th><th>Measurements</th><th>Above 80% rejection</th></tr></thead><tbody><tr><td>Organic contaminants (main set, 58 studies)</td><td>1,501</td><td>65%</td></tr><tr><td>Organic contaminants, second collection</td><td>2,160</td><td>67%</td></tr><tr><td>Mixed dissolved salts</td><td>941</td><td>52%</td></tr><tr><td>Single dissolved salts</td><td>644</td><td>60%</td></tr><tr><td>PFAS chemicals</td><td>2,210</td><td>83%</td></tr><tr><td>Medicines, pesticides and PFAS from one 2025 study</td><td>114</td><td>71%</td></tr><tr><td>Additional records, mainly table salt and dyes</td><td>2,315</td><td>65%</td></tr></tbody></table></div>
 <p class="cap">Some measurements appear in more than one collection, so the numbers should not be added together.</p>
 
 <h2>What the studies leave out</h2>
@@ -48,11 +48,12 @@ footer{max-width:760px;margin:auto;padding:0 24px 48px;font-size:14.5px;color:va
 <li><strong>Mixed units.</strong> One column listed how fast molecules spread in water. Part of it was in square metres per second and part in square centimetres per second, a factor of 10,000 apart, under one heading.</li>
 <li><strong>Estimated sizes presented as data.</strong> Pore and molecule radii had been calculated from other columns on two scales that did not match. As a result, the molecule appeared wider than the pore in 78% of the measurements.</li>
 <li><strong>Wrong molecules.</strong> In one collection, 102 entries for PFAS chemicals described molecules without any fluorine. The listed molecular weights had the same mistake, so our automatic check did not notice.</li>
-<li><strong>The same study under two names.</strong> Two PFAS studies set aside for testing were also in the training data, cited by title in one collection and by author in another. We removed them, along with a few repeated measurements, and ran that test again. The conclusions did not change.</li>
-<li><strong>Zeros that are not zeros.</strong> Six results were listed as 0% rejection although the substance could not be detected on either side of the membrane. We report results with and without them.</li>
+<li><strong>The same study under two names.</strong> Two PFAS studies set aside for testing were also in the training data, cited by title in one collection and by author in another. We removed them, along with a few repeated measurements, and ran that test again.</li>
+<li><strong>Zeros that are not zeros.</strong> Six results were listed as 0% rejection although the substance could not be detected on either side of the membrane. We left them out.</li>
+<li><strong>Mistakes of our own.</strong> The last review found some in the program too. It had treated a group of antibiotics (sulfonamides) as electrically charged at acidities where they are neutral, drawn nine molecules wrongly, and read one concentration as a thousand times too high. We corrected these and repeated every test.</li>
 </ul>
 <h2>More data did not always help</h2>
-<p>We added 2,315 measurements from other sources to the training data. The average miss for salts fell from 17.8 to 16.2 points, but with seven test studies this is not certain. For PFAS and for the 2025 study, the results became worse. Extra data help when they resemble the cases to be predicted.</p>
+<p>We added 2,315 measurements from other sources to the training data. The average miss for salts fell from 17.9 to 16.0 points, but with seven test studies this is not certain. For PFAS and for the 2025 study, the results became worse. Extra data help when they resemble the cases to be predicted.</p>
 <div class="pn"><a href="limits.html">← Limits</a><a href="history.html">How it was built →</a></div></main>
 <footer>Numbers come from the same files as the <a href="../paper/HeatDraft_v24_Manuscript.pdf">thesis paper (PDF)</a>, which has the full detail.
 Development reports with all equations and tables are in <a href="technical/index.html">technical reports</a>.</footer></body></html>

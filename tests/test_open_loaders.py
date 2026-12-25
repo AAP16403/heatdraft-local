@@ -113,7 +113,7 @@ def test_est_single_salt_preserves_counter_ion_and_exact_pct():
 
 @pytest.mark.skipif(not ZENODO_2025_PATH.exists(), reason="Zenodo 2025 workbook absent")
 def test_zenodo_2025_fixes_dk_conc_provenance_and_weak_bases():
-    """Verify P-082 (Desal-5 DK -> DK), P-112 (Acetamiprid/Propiconazole neutral), P-113 (0.3 mg/L), P-117."""
+    """Verify P-082 (Desal-5 DK -> DK), P-112 (Acetamiprid/Propiconazole neutral), P-113 (300 ng/L), P-117."""
     df = load_zenodo_2025_dataset(validate=True)
     assert len(df) == 120
     assert validate_canonical_frame(df, strict_chemistry=True) == []
@@ -128,8 +128,8 @@ def test_zenodo_2025_fixes_dk_conc_provenance_and_weak_bases():
     assert (wb["reported_charge"].abs() < 0.01).all()
     assert (wb["acid_base_type"] == "base").all()
 
-    # P-113: Feed concentration ~0.3 mg/L / MW (~5e-4 .. 2e-3 mol/m^3, NOT 1e-9 mol/m^3!)
-    assert float(df["feed_conc_mol_m3"].median()) > 5.0e-4
+    # P-113 (revised): 300 ng/L per compound as stated in the article -> ~4e-7 .. 2e-6 mol/m^3
+    assert np.allclose(df["feed_conc_mol_m3"] * df["mw_g_mol"], 3.0e-4)
 
     # P-117: Missing NaCl sheets (Desal-5 DK, NF270 = 72 rows) marked NaN/"missing", zero fake 1.0 mM!
     miss_is = df[df["ionic_strength_source"] == "missing"]

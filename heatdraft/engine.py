@@ -56,6 +56,7 @@ from heatdraft.physics.membrane_state import (
     hagen_poiseuille_thickness,
 )
 from heatdraft.physics.speciation import (
+    AB_AMPHOTERIC,
     AB_UNKNOWN,
     ACID_BASE_TYPE_MAP,
     debye_length_m,
@@ -252,6 +253,10 @@ def dataframe_to_batch(
     else:
         ab_ids = [AB_UNKNOWN] * len(df)
     batch["acid_base_type_id"] = torch.tensor(ab_ids, device=dev, dtype=torch.long)
+    # Amino acids listed with their acid pKa only: use 9.3, typical of an alpha-amine, so that they are not read as plain acids
+    lone = (batch["acid_base_type_id"] == AB_AMPHOTERIC) & (batch["has_pka1"] > 0.5) & (batch["has_pka2"] < 0.5) & (batch["pka1"] < 4.5) & (batch["reported_charge"] > -0.9)
+    batch["pka2"] = torch.where(lone, torch.full_like(batch["pka2"], 9.3), batch["pka2"])
+    batch["has_pka2"] = torch.where(lone, torch.ones_like(batch["has_pka2"]), batch["has_pka2"])
 
     batch["identity_valid"] = _strict_bool_tensor(df["identity_valid"], dev)
     batch["is_tier_t3"] = torch.tensor((df["input_tier"] == "T3").to_numpy(), device=dev, dtype=torch.bool)

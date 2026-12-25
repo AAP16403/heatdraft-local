@@ -40,6 +40,16 @@ VERIFIED_SMILES_REPAIRS: dict[str, str] = {
     "benzyl alcohol": "OCc1ccccc1",
     "trichloroacetic acid": "O=C(O)C(Cl)(Cl)Cl",
     "urea": "NC(N)=O",
+    # Wang et al. (2024) compilation: perfluorinated acids written without fluorine (molar mass column has the same error)
+    "pfoa": "O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "perfluorohexanoate": "O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "perfluorononanoate": "O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "perfluorodecanoate": "O=C(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "perfluorobutane sulfonate": "O=S(=O)(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "perfluorohexane sulfonate": "O=S(=O)(O)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)F",
+    "antipyrine": "Cc1cc(=O)n(-c2ccccc2)n1C",
+    "diphenylaminosulfonic acid": "O=S(=O)(O)c1ccc(Nc2ccccc2)cc1",
+    "n-nitrosomethylethylamine": "CCN(C)N=O",
 }
 
 # Known synonym normalization (P-079: covers active cross-corpus spelling/synonym collisions)
@@ -315,10 +325,22 @@ _ALIPHATIC_AMINE_SMARTS = Chem.MolFromSmarts(
 )
 
 
+# An ampholyte is a zwitterion between its two pKa values only if the acid is stronger than the conjugate acid of the base.
+# That holds for a carboxylic, sulfonic or phosphonic acid with an aliphatic amine, amidine or guanidine (amino acids,
+# fluoroquinolones, beta-lactams). It does not hold for sulfonamides, whose lower pKa belongs to the aniline.
+_STRONG_ACID_SMARTS = tuple(Chem.MolFromSmarts(q) for q in ("[CX3](=O)[OX2H1,OX1-]", "[SX4](=O)(=O)[OX2H1,OX1-]", "[PX4](=O)[OX2H1,OX1-]", "[CX4](F)[SX4](=O)(=O)[NX3;H1,H2]"))
+_STRONG_BASE_SMARTS = (_ALIPHATIC_AMINE_SMARTS, Chem.MolFromSmarts("[NX3][CX3]=[NX2;!$(N[#7,#8]);!$(NS)]"), Chem.MolFromSmarts("[CX4][NX4+]"))
+
+
+def forms_zwitterion(mol: Chem.Mol) -> bool:
+    return any(mol.HasSubstructMatch(p) for p in _STRONG_ACID_SMARTS) and any(mol.HasSubstructMatch(p) for p in _STRONG_BASE_SMARTS)
+
+
 def classify_acid_base_type(mol: Chem.Mol | None) -> str:
     """Classify an RDKit molecule into its deterministic aqueous ionizable class (fixes P-013).
 
-    Returns one of: 'neutral', 'acid', 'base', 'amphoteric', 'diacid', 'dibasic', 'unknown'.
+    Returns one of: 'neutral', 'acid', 'base', 'amphoteric' (zwitterion between its pKa values), 'ampholyte_neutral'
+    (uncharged between them, e.g. sulfonamides), 'diacid', 'dibasic', 'unknown'.
     """
     if mol is None:
         return "unknown"
@@ -337,9 +359,9 @@ def classify_acid_base_type(mol: Chem.Mol | None) -> str:
         return "diacid"
     if na >= 2 and nb >= 1:
         has_strong_base = _ALIPHATIC_AMINE_SMARTS is not None and mol.HasSubstructMatch(_ALIPHATIC_AMINE_SMARTS)
-        return "amphoteric" if has_strong_base else "diacid"
+        return ("amphoteric" if forms_zwitterion(mol) else "ampholyte_neutral") if has_strong_base else "diacid"
     if na == 1 and nb >= 1:
-        return "amphoteric"
+        return "amphoteric" if forms_zwitterion(mol) else "ampholyte_neutral"
     if na == 1 and nb == 0:
         return "acid"
     if na == 0 and nb >= 2:

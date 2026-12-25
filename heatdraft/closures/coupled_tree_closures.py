@@ -140,10 +140,11 @@ _NON_PFAS_SET_INDICES: tuple[int, ...] = tuple(i for i in range(3, N_PARAMS) if 
 _EB_PARAM_INDICES: tuple[int, ...] = (0, 2, 14, 17)
 
 _MEM_CLASS_CATS = ("RO", "tight-NF", "loose-NF")
-_MEM_MAT_CATS = ("aromatic_pa", "pip_pa", "ca", "pes", "rc", "unknown")
+# Labels must match heatdraft.data.schema (up to M9 this list held "aromatic_pa"/"pes", so mpd_pa and spes were lost)
+_MEM_MAT_CATS = ("mpd_pa", "pip_pa", "ca", "spes", "rc", "unknown")
 _CELL_CATS = ("crossflow_flat", "spacer_spiral", "dead_end", "unknown")
-_PFAS_HEAD_CATS = ("none", "carboxylate", "sulfonate", "sulfonamide", "ether", "other")
-_AB_CATS = ("unknown", "neutral", "acid", "base", "amphoteric", "diacid", "dibasic")
+_PFAS_HEAD_CATS = ("none", "carboxylate", "sulfonate", "sulfonamide", "ether", "other_pfas")
+_AB_CATS = ("unknown", "neutral", "acid", "base", "amphoteric", "diacid", "dibasic", "inorganic_ion", "ampholyte_neutral")
 
 
 class ParameterOverrideClosures(nn.Module):
@@ -798,6 +799,8 @@ class CoupledAutogradTreeEngine:
         max_step: float = 0.55,
         val_group_col: str = "reference",
         seed: int = 42,
+        fixed_schedule: list[tuple[float, float, float]] | None = None,
+        fixed_strengths: tuple[float, float] = (1.0, 1.0),
     ) -> None:
         self.algorithm = algorithm
         self.n_rounds = int(n_rounds)
@@ -811,6 +814,11 @@ class CoupledAutogradTreeEngine:
         self.max_step = float(max_step)
         self.val_group_col = val_group_col
         self.seed = int(seed)
+        # Step sizes (main, membrane, PFAS) per round taken from an earlier validated fit: all rows are then used for fitting
+        self.fixed_schedule = fixed_schedule
+        self.fixed_strengths = fixed_strengths
+        if fixed_schedule is not None:
+            self.n_rounds = len(fixed_schedule)
 
         self.eb_membrane_priors_: dict[str, np.ndarray] = {}
         self.ood_q_lo_: np.ndarray | None = None
@@ -876,7 +884,7 @@ class CoupledAutogradTreeEngine:
         y_v_pct = 100.0 * df_v["rejection_frac"].to_numpy(dtype=np.float64)
 
         groups = cv_group_labels(df_v, self.val_group_col)
-        use_val = len(np.unique(groups)) >= 3 and len(df_v) >= 60
+        use_val = len(np.unique(groups)) >= 3 and len(df_v) >= 60 and self.fixed_schedule is None
         if use_val:
             tr_idx, va_idx = _stratified_group_val_split(df_v, groups, test_size=0.18, seed=self.seed)
             df_fit = df_v.iloc[tr_idx].reset_index(drop=True)
@@ -1017,6 +1025,8 @@ class CoupledAutogradTreeEngine:
             chosen_eta_main = 0.65
             chosen_eta_m = 0.65
             chosen_eta_pfas = 0.65 if pfas_model is not None else 0.0
+            if self.fixed_schedule is not None:
+                chosen_eta_main, chosen_eta_m, chosen_eta_pfas = self.fixed_schedule[r_idx]
 
             if (
                 df_val is not None
@@ -1149,13 +1159,14 @@ class CoupledAutogradTreeEngine:
                     best_s_score = sc
                     best_s = s_cand
             self.global_strength_ = best_s
+            self.pfas_strength_ = best_s  # the strength was validated on all coordinates, including the PFAS ones
             best_val_score = best_s_score
 
             if use_dedicated_pfas and int(np.sum(pfas_val_mask)) >= 12:
                 base_d = np.clip(eb_val + best_s * g_val[:, None] * raw_tree_val, -PARAM_LIMITS, PARAM_LIMITS)
                 pv0, av0, _, _ = _eval_engine_with_delta(b_val, base_d, need_grad=False)
                 best_pf_sc = _composite_val_score(y_val_pct, pv0, av0, macro_weight=0.08, row_mask=pfas_val_mask)
-                best_sp = 1.0
+                best_sp = best_s
                 for s_cand in (0.50, 0.75, 1.00, 1.20):
                     cand_d = base_d.copy()
                     cand_d[:, _PFAS_PARAM_INDICES] = np.clip(
@@ -1169,6 +1180,9 @@ class CoupledAutogradTreeEngine:
                         best_pf_sc = sc
                         best_sp = s_cand
                 self.pfas_strength_ = best_sp
+
+        if self.fixed_schedule is not None:
+            self.global_strength_, self.pfas_strength_ = self.fixed_strengths
 
         hit_frac = {
             name: round(float(np.mean(np.abs(delta_fit[:, i]) >= 0.95 * PARAM_LIMITS[i])), 4)

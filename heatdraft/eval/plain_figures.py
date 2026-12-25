@@ -24,6 +24,7 @@ WORDS = {
     "Film layer: $c$ rises from $c_b$ to $c_m$\nat the wall; $k_{mt}$ sets its thickness": "Build-up layer: more of the\nsubstance close to the surface",
     "Selective layer, thickness $\\delta_m$;\npore radii $r_i$ spread about $r_p$": "Thin filtering layer\nwith pores of different sizes",
     "Porous support\n(no rejection assigned)": "Support layer: gives strength,\ndoes not filter", "Permeate, $c_p$\n$R = 1 - c_p/c_b$": "Filtered water", "$J_w$": "flow",
+    "bulk": "incoming\nwater", "film": "build-up\nlayer", "layer": "filtering\nlayer", "permeate": "filtered\nwater", "$c_b$": "", "$c_m$": "high", "$c_p$": "low",
     # mechanisms
     "a  Steric access": "a  Size", "centre confined to $r_p - r_e$\n$\\Phi_s=(1-\\lambda)^2$": "a molecule's centre cannot\nreach the wall",
     "b  Pore-size spread": "b  Unequal pores", "velocity $\\propto r^2$, flow $\\propto r^4$\nwide pores carry the solute": "wider pores carry\nmuch more water",
@@ -32,8 +33,8 @@ WORDS = {
     # routes
     "R1  Dense RO": "1  Dense membrane", "partition into polymer, then diffusion": "dissolves in the plastic, moves slowly", "R2  Neutral pore": "2  Uncharged molecule",
     "hindered pore flow + polymer matrix path": "through a pore, or through the plastic", "R3  Charged pore": "3  Charged molecule", "Donnan, Born and image terms": "repelled by charges on the wall",
-    "R5  Zwitterion": "4  Both charges at once", "zero net charge, dielectric penalty stays": "avoids the ordered water at the wall", "R6  PFAS": "5  PFAS chemical",
-    "dedicated size, charge and affinity": "long, charged and water-repelling", "R7  Sieve limit": "6  Too wide for the pore", "pore closed; defect passage only": "passes only through flaws",
+    "R4  Zwitterion": "4  Both charges at once", "zero net charge, dielectric penalty stays": "avoids the ordered water at the wall", "R5  PFAS": "5  PFAS chemical",
+    "dedicated size, charge and affinity": "long, charged and water-repelling", "R6  Sieve limit": "6  Too wide for the pore", "pore closed; defect passage only": "passes only through flaws",
     # chain
     "Recorded inputs": "What you enter", "structure, membrane, pH, pressure or flux, ionic strength, temperature, cross-flow, time": "molecule, membrane, acidity (pH), pressure, salt content, temperature, water speed, test duration",
     "Identity\nand units": "Check the\ninput", "Fluid and\nsolute size": "Water and\nmolecule", "Speciation,\nscreening": "Molecule's\ncharge", "Pore and\ncharge": "Pores and\ntheir charge",
@@ -46,7 +47,7 @@ WORDS = {
     # landscape
     "a  Neutral solutes on NF membranes": "Uncharged molecules, nanofiltration", "b  Rejection bands by source": "Measured rejection by source", "$r_e$ (nm)": "molecule radius (nm)", "$r_p$ (nm)": "pore radius (nm)",
     "Primary organics\n(1,501)": "Organic, main set\n(1,501)", "Wang organics\n(2,160)": "Organic, second set\n(2,160)", "Jeong mixed ions\n(941)": "Mixed salts\n(941)", "Jeong single salts\n(644)": "Single salts\n(644)",
-    "Tomsovic PFAS\n(2,210)": "PFAS\n(2,210)", "Šurlan CECs\n(120)": "2025 study\n(120)", "Share of observations (%)": "Share of measurements (%)",
+    "Tomsovic PFAS\n(2,210)": "PFAS\n(2,210)", "Šurlan CECs\n(114)": "2025 study\n(114)", "Share of observations (%)": "Share of measurements (%)",
     # development
     "No fit": "Physics\nonly", "Global\nrefit": "One common\nadjustment", "One neural\nnetwork": "One neural\nnetwork", "Networks by\nsolute class": "Networks by\nsubstance type",
     "Networks,\nband weights": "Networks, more\nweight on low", "Trees\n(this paper)": "Trees\n(present)", "MAE (pp)": "Average miss (points)", "New molecules": "New substances",

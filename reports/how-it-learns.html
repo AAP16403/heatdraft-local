@@ -53,12 +53,12 @@ footer{max-width:760px;margin:auto;padding:0 24px 48px;font-size:14.5px;color:va
 <p>Some rules keep the adjustments sensible. The adjustment to pore size may depend only on the membrane, because the pores do not change with the molecule being filtered. Acidity and salt content are kept from the learning part, since the physical calculation already handles them.</p>
 
 <h2>What it changed in practice</h2>
-<p>On studies it had not seen, learning moved the prediction by 6 to 8 points on average, depending on the training run. Half of the predictions moved by only about 3 points or less, so most of the change falls on a minority of cases. The largest adjustments were to the effective size of molecules.</p>
+<p>On studies it had not seen, learning moved the prediction by 6 to 8 points on average, depending on the training run. Half of the predictions moved by less than 3 points, so most of the change falls on a minority of cases. The largest adjustments were to the effective size of molecules. For uncharged molecules they made the predictions slightly better. For charged ones they made them slightly worse, although every training run found nearly the same adjustment.</p>
 <div class="box"><p><strong>An adjusted number is not a measurement.</strong> Different combinations of adjustments can give the same rejection. If the model uses a slightly larger molecule, this may stand in for something else that is missing from the calculation.</p></div>
 
 <h2>Is it better than correcting the answer directly?</h2>
-<p>We tested this with the same tree-based methods. In one version they adjust the physical quantities, as in HeatDraft. In the other they correct the final percentage. For new studies the two were about equally accurate. For new substances on familiar membranes, correcting the answer was better by 1.5 points.</p>
-<p>So the reason to adjust physical quantities is not accuracy. It is that you can see which quantity was changed and by how much, and that the order of membranes was predicted somewhat better.</p>
+<p>No. We tested this with the same learning procedure. In one version it adjusts the 19 physical quantities, as in HeatDraft. In the other it corrects the final percentage. For new membranes the two were about equally accurate. For new studies, correcting the answer was better by 0.6 points, which is within the uncertainty. For new substances on familiar membranes it was better by 1.6 points, and this difference is reliable.</p>
+<p>So the reason to adjust physical quantities is not accuracy. It is that you can see which quantity was changed and by how much, and compare it with known values. The result also still follows the physical laws in the model.</p>
 <div class="pn"><a href="how-it-works.html">← How it works</a><a href="results.html">Results →</a></div></main>
 <footer>Numbers come from the same files as the <a href="../paper/HeatDraft_v24_Manuscript.pdf">thesis paper (PDF)</a>, which has the full detail.
 Development reports with all equations and tables are in <a href="technical/index.html">technical reports</a>.</footer></body></html>

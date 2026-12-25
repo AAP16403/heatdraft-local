@@ -37,17 +37,17 @@ footer{max-width:760px;margin:auto;padding:0 24px 48px;font-size:14.5px;color:va
 
 <p class="lead">A model is only useful if its weak points are known. These are the ones we found.</p>
 <h2>Salts are treated too simply</h2>
-<p>We also tested the model on dissolved salts from seven studies. Learning reduced the average miss from 23.7 to 17.8 points, but a random forest, a learning method that does not use the physical equations, reached 14.7. With only seven studies, that difference is not certain.</p>
+<p>We also tested the model on dissolved salts from seven studies. The physics alone did no better than always guessing the middle value (23.7 against 21.1 points). Learning reduced the average miss to 17.9 points. A random forest, a learning method that does not use the physical equations, reached 14.7. With only seven studies, that difference is not certain.</p>
 <p>A likely reason is that the calculation treats each ion (an electrically charged atom or molecule) on its own. In real salt water, positive and negative ions must pass in balance. If one kind is held back strongly, another can be pulled through. The equations do not include this, and adding it is the most important improvement to the physics.</p>
 
 <h2>Learning did not help for PFAS</h2>
-<p>PFAS are very stable industrial chemicals. Before learning, the calculation missed by 9.0 points. After learning, the result depended on chance: we trained the model five times with different random starting points, and the average miss ranged from 9.3 to 17.4 points.</p>
-<p>Almost all PFAS measurements lie above 80% rejection. There are too few low values to learn from, so the training picked up patterns that did not hold in other studies. For PFAS we recommend using the model without its learned PFAS adjustments. An earlier version of our reports quoted only the best of these runs.</p>
+<p>PFAS are very stable industrial chemicals. Before learning, the calculation missed by 9.0 points. After learning, the result depended on chance: we trained the model five times with different random starting points, and the average miss ranged from 9.3 to 20.1 points. When the same method corrected the final answer instead, the miss stayed close to 9.8 points.</p>
+<p>Almost all PFAS measurements lie above 80% rejection. There are too few low values to learn from, so the training picked up patterns that did not hold in other studies. The main one made the molecules 3 to 9% smaller. That sounds minor, but these molecules are about as wide as the pores, so a small change lets many more of them through. For PFAS we recommend using the model without its learned PFAS adjustments. An earlier version of our reports quoted only the best of these runs.</p>
 
 <h2>Laboratories disagree</h2>
 <p>Published results for the same substance on the same type of membrane can differ greatly:</p>
 <div class="scroll"><table><thead><tr><th>Substance on NF270</th><th>Lowest study average</th><th>Highest study average</th></tr></thead><tbody><tr><td>Carbamazepine (epilepsy medicine)</td><td>6%</td><td>87%</td></tr><tr><td>Sulfamethoxazole (antibiotic)</td><td>10%</td><td>95%</td></tr><tr><td>Caffeine</td><td>12%</td><td>82%</td></tr></tbody></table></div>
-<p>Some of this comes from different acidity and pressure. But even among 48 pairs of studies with nearly equal acidity and pressure, results differed by 9.6 points on average. Half of the pairs agreed within 1.5 points, and a few disagreed strongly. A model that knows only the substance, the membrane, the acidity and the pressure must give both studies about the same answer, so it cannot match both. For these cases, about a third of HeatDraft’s error cannot be avoided this way.</p>
+<p>Some of this comes from different acidity and pressure. But even among 48 pairs of studies with nearly equal acidity and pressure, results differed by 9.6 points on average. Half of the pairs agreed within 1.5 points, and a few disagreed strongly. A model that knows only the substance, the membrane, the acidity and the pressure must give both studies about the same answer, so it cannot match both. For these cases, 4.8 of HeatDraft’s average miss of 15.8 points cannot be avoided this way.</p>
 <p>Better reporting would help. Studies seldom state the water flow, the salt content, the temperature or how the individual piece of membrane performed in a standard salt test.</p>
 
 <h2>Other limits</h2>
@@ -55,10 +55,10 @@ footer{max-width:760px;margin:auto;padding:0 24px 48px;font-size:14.5px;color:va
 <li><strong>Clean membranes only.</strong> The model does not cover membranes that have become dirty or old.</li>
 <li><strong>Laboratory scale.</strong> It does not describe how the water becomes more concentrated along a full-size filter.</li>
 <li><strong>Typical membrane values.</strong> Pore sizes come from data sheets and earlier studies, not from the pieces that were tested.</li>
-<li><strong>Uncertainty ranges are too narrow.</strong> Ranges meant to contain the true value 80% of the time did so in only 61% to 77% of cases, depending on the substances and the training data.</li>
+<li><strong>Uncertainty ranges are too narrow.</strong> Ranges meant to contain the true value 80% of the time did so in only 59% to 79% of cases, depending on the substances and the training data.</li>
 <li><strong>Not yet tested on new measurements.</strong> All tests use published data that were available while the model was being built.</li>
 </ul>
-<div class="box"><p><strong>Sensible uses:</strong> comparing membranes for a substance, planning which conditions to test, and seeing which mechanism matters most.</p><p><strong>Not suitable:</strong> guaranteeing drinking-water quality, setting limits, or replacing a pilot test.</p></div>
+<div class="box"><p><strong>Sensible uses:</strong> a first estimate for a new study or membrane, planning which conditions to test, and seeing which mechanism matters most.</p><p><strong>Not suitable:</strong> guaranteeing drinking-water quality, setting limits, or replacing a pilot test.</p></div>
 <div class="pn"><a href="results.html">← Results</a><a href="data.html">The data →</a></div></main>
 <footer>Numbers come from the same files as the <a href="../paper/HeatDraft_v24_Manuscript.pdf">thesis paper (PDF)</a>, which has the full detail.
 Development reports with all equations and tables are in <a href="technical/index.html">technical reports</a>.</footer></body></html>
